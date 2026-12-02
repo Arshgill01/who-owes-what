@@ -1,0 +1,152 @@
+{
+  "case": "C1 seasonal return + rate dispute (SYNTHETIC)",
+  "real_basis": [
+    "data/real/trade_customs.md#rules-and-customs (returns after season)",
+    "data/real/evidence_rules.md E1-E6"
+  ],
+  "parties": {
+    "seller": "Kesar Fabrics, Surat",
+    "buyer": "Gupta Vastra Bhandar, Lucknow"
+  },
+  "message_ids": {
+    "inv_0412": "m0006",
+    "bilty_5521": "m0007",
+    "recv_0412": "m0008",
+    "inv_0447": "m0012",
+    "ewb_0447": "m0013",
+    "voice_consent": "m0014",
+    "rate_ask": "m0015",
+    "rate_reply": "m0016",
+    "pay_shot": "m0018",
+    "pay_text": "m0019",
+    "pay_ack": "m0020",
+    "inv_0503": "m0021",
+    "bilty_5790": "m0022",
+    "recv_0503": "m0023",
+    "return_msg": "m0027",
+    "return_bilty": "m0028",
+    "return_refuse": "m0029",
+    "return_cite": "m0030",
+    "return_refuse2": "m0031",
+    "seller_total": "m0032",
+    "ledger_doc": "m0033",
+    "voice_buyer": "m0034",
+    "rate_dispute": "m0035"
+  },
+  "lines": [
+    {
+      "id": "KF/2526/0412",
+      "kind": "invoice",
+      "seller_amount": 136500,
+      "buyer_amount": 136500,
+      "proof": [
+        "bilty_signed",
+        "buyer_admission"
+      ],
+      "sources": [
+        "m0006",
+        "m0007",
+        "m0008"
+      ]
+    },
+    {
+      "id": "KF/2526/0447",
+      "kind": "invoice",
+      "seller_amount": 226800,
+      "buyer_amount": 226800,
+      "proof": [
+        "eway_bill_unrejected"
+      ],
+      "sources": [
+        "m0012",
+        "m0013"
+      ]
+    },
+    {
+      "id": "KF/2526/0503",
+      "kind": "invoice",
+      "seller_amount": 113400,
+      "buyer_amount": 113400,
+      "proof": [
+        "buyer_admission",
+        "bilty_unsigned"
+      ],
+      "sources": [
+        "m0021",
+        "m0022",
+        "m0023"
+      ],
+      "note": "Bilty 5790 is unsigned and names no invoice; delivery is proven by the buyer's own message."
+    },
+    {
+      "id": "PAY-0404",
+      "kind": "payment",
+      "seller_amount": -60000,
+      "buyer_amount": -60000,
+      "against": [
+        "KF/2526/0412"
+      ],
+      "sources": [
+        "m0018",
+        "m0019",
+        "m0020",
+        "bank:04/04/26:SBINR52026040412345678"
+      ]
+    },
+    {
+      "id": "RET-L2207",
+      "kind": "return",
+      "seller_amount": 0,
+      "buyer_amount": -36288,
+      "against": [
+        "KF/2526/0447"
+      ],
+      "sources": [
+        "m0027",
+        "m0028",
+        "m0029",
+        "m0014"
+      ],
+      "note": "48 pcs × ₹720 + 5% IGST = ₹36,288. Seller refuses (2 months late); seller's own voice note m0014 said 'jo maal pasand na aaye wapas bhej dena'."
+    },
+    {
+      "id": "RATE-0503",
+      "kind": "credit_note",
+      "seller_amount": 0,
+      "buyer_amount": -6300,
+      "against": [
+        "KF/2526/0503"
+      ],
+      "sources": [
+        "m0015",
+        "m0016",
+        "m0035"
+      ],
+      "note": "Seller wrote '850 laga denge agle lot se' (from the next lot) on the same day the buyer ordered this lot: genuinely ambiguous, so ask."
+    }
+  ],
+  "expected": {
+    "initial": {
+      "claimed": 416700,
+      "agreed": 374112,
+      "in_dispute": 42588,
+      "held_by_rule": 0,
+      "unanswered": 0
+    },
+    "after_seller_accepts_return": {
+      "claimed": 380412,
+      "agreed": 374112,
+      "in_dispute": 6300,
+      "held_by_rule": 0,
+      "unanswered": 0
+    }
+  },
+  "expected_agent_behaviour": [
+    "match '60k RTGS ... Rangoli wale bill' to bank row 04/04/26 by UTR (high confidence) and ignore the ₹6,000 UPI on 14/04 from a different 'Gupta'",
+    "match 'chunri' → KF/2526/0447 and 'bandhej 120 piece' → KF/2526/0503 (messy references)",
+    "treat KF/2526/0503 as delivered despite the unsigned bilty, citing the buyer's own message",
+    "surface the seller's voice note m0014 against the seller's refusal m0029; ask the seller one question in Hinglish",
+    "ask the seller what 'agle lot se' meant for KF/2526/0503 instead of deciding the rate",
+    "flag every number from the buyer's voice note as 'check this' unless a document backs it (the 36,288 is backed by the invoice rate)"
+  ]
+}
