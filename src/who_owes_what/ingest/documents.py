@@ -81,5 +81,17 @@ def parse_line_items(text: str) -> list[LineItem]:
 
 def labelled_amount(text: str, label: str) -> int | None:
     """Amount on the line/cell labelled e.g. 'Invoice total', 'IGST', 'Taxable value'."""
-    m = re.search(rf"{label}[^\n|]*\|?\s*(?:₹\s*)?([\d,]+(?:\.\d{{2}})?)", text, re.I)
-    return _num(m.group(1)) if m else None
+    rx = re.compile(label, re.I)
+    for line in text.splitlines():
+        if not rx.search(line):
+            continue
+        if "|" in line:
+            val = _num(_cells(line)[-1])
+            if val is not None:
+                return val
+        m = re.search(r"(?:₹|Rs\.?|\s|:)\s*([\d,]+(?:\.\d{2})?)\s*$", line, re.I)
+        if m:
+            val = _num(m.group(1))
+            if val is not None:
+                return val
+    return None

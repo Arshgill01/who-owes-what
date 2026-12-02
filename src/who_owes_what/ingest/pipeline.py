@@ -18,6 +18,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from ..sie import cache
+from .documents import labelled_amount, parse_line_items
 from .normalize import amount, count
 from .whatsapp import load_export
 
@@ -37,9 +38,8 @@ MESSAGE_SCHEMA = {"type": "object", "properties": {
 }}
 
 DOC_SCHEMAS = {
-    "invoice": {"invoice_number": "string", "invoice_date": "string", "seller": "string", "buyer": "string",
-                "goods": "string", "quantity": "string", "rate": "string", "taxable_value": "string",
-                "total_amount": "string"},
+    # Invoice tables/totals are parsed deterministically by documents.py (GLiNER2 mislabels HSN/GST%).
+    "invoice": {"invoice_number": "string", "invoice_date": "string", "seller": "string", "buyer": "string"},
     "bilty": {"lr_number": "string", "date": "string", "consignor": "string", "consignee": "string",
               "packages": "string", "invoice_reference": "string", "freight": "string"},
     "eway_bill": {"eway_bill_number": "string", "document_number": "string", "value": "string",
@@ -105,6 +105,51 @@ def _ocr(path: Path) -> tuple[str, str]:
     return "", OCR
 
 
+def _parse_invoice(e: Evidence, text: str) -> None:
+    """Populate invoice line items and totals deterministically; flag arithmetic mismatches."""
+    items = parse_line_items(text)
+    e.values["line_items"] = [asdict(i) for i in items]
+    if not items or not all(i.consistent for i in items):
+        e.flags.append("check_this:line_items")
+    else:
+        if len(items) == 1:
+            e.values["quantity"] = items[0].qty
+            e.values["rate"] = items[0].rate
+        else:
+            e.values["quantity"] = sum(i.qty for i in items if i.qty is not None)
+        descs = [i.description for i in items if i.description]
+        if descs:
+            e.fields["goods"] = "; ".join(descs)
+        else:
+            e.flags.append("check_this:goods")
+
+    taxable = labelled_amount(text, r"taxable\s+value")
+    total = labelled_amount(text, r"(?:invoice|grand|net)\s+total")
+    taxes = [v for lbl in (r"\bIGST\b", r"\bCGST\b", r"\bSGST\b") if (v := labelled_amount(text, lbl)) is not None]
+    tax = sum(taxes) if taxes else None
+
+    if taxable is not None:
+        e.values["taxable_value"] = taxable
+        if items and all(i.consistent for i in items) and sum(i.amount or 0 for i in items) != taxable:
+            e.flags.append("check_this:taxable_value")
+    else:
+        e.flags.append("check_this:taxable_value")
+
+    if tax is not None:
+        e.values["tax"] = tax
+
+    if total is not None:
+        e.values["total_amount"] = total
+        if taxable is not None and tax is not None and taxable + tax != total:
+            e.flags.append("check_this:total_amount")
+    else:
+        e.flags.append("check_this:total_amount")
+
+    if "invoice_number" not in e.fields:
+        if m := re.search(r"invoice\s+no\.?:?\s*([A-Z0-9][A-Z0-9/_-]{2,})", text, re.I):
+            e.fields["invoice_number"] = m.group(1)
+
+
 def _doc(e: Evidence, path: Path) -> Evidence:
     text, model = _ocr(path)
     e.model.append(model)
@@ -121,12 +166,20 @@ def _doc(e: Evidence, path: Path) -> Evidence:
             e.flags.append("extract_failed")
         e.values = _values(e.fields)
     # facts that are decided by plain rules, not a model
+    if e.doc_type == "invoice":
+        _parse_invoice(e, text)
     if e.doc_type == "bilty":
         signed = bool(re.search(r"received in good condition", text, re.I)) and "not signed" not in text.lower()
         e.values["consignee_signed"] = signed
     if e.doc_type == "eway_bill":
         m = re.search(r"rejected by recipient:?\s*(yes|no)", text, re.I)
         e.values["rejected_by_recipient"] = None if not m else m.group(1).lower() == "yes"
+        if "document_number" not in e.fields:
+            if dm := re.search(r"document:\s*(?:tax\s+)?invoice\s+([A-Z0-9][A-Z0-9/_-]{2,})", text, re.I):
+                e.fields["document_number"] = dm.group(1)
+        if "generated_on" not in e.fields:
+            if gm := re.search(r"generated:\s*([^\n]+)", text, re.I):
+                e.fields["generated_on"] = gm.group(1).strip()
     for k in DOC_SCHEMAS.get(e.doc_type, {}):
         if k not in e.fields:
             e.flags.append(f"check_this:{k}")
