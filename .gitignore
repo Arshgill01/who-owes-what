@@ -6,3 +6,4 @@ __pycache__/
 data/samples/voice/
 data/downloads/
 data/cases/**/*.opus
+.cache/
