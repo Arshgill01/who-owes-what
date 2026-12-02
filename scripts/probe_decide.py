@@ -3,7 +3,8 @@ import os
 from sie_sdk import SIEClient
 from sie_sdk.types import Item
 
-c = SIEClient(os.getenv("SIE_URL", "http://127.0.0.1:8090"), api_key=os.getenv("SIE_API_KEY"), timeout_s=900)
+from who_owes_what.sie import client as _client
+c = _client()
 VARIANTS = {
     "hinglish": "Bhai 40 taka quality kharab thi wo 12 June ko transport se wapas bheja hai. Baaki ka 30,000 RTGS kar diya.",
     "english": "Brother, 40 pieces were bad quality, I sent them back by transport on 12 June. I paid the remaining 30,000 by RTGS.",

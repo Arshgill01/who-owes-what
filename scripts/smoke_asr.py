@@ -3,7 +3,8 @@ import os, sys, time
 from pathlib import Path
 from sie_sdk import SIEClient
 
-c = SIEClient(os.getenv("SIE_URL", "http://127.0.0.1:8090"), api_key=os.getenv("SIE_API_KEY"), timeout_s=900)
+from who_owes_what.sie import client as _client
+c = _client()
 for p in sys.argv[1:]:
     t = time.time()
     r = c.extract("openai/whisper-large-v3-turbo", {"audio": Path(p)})

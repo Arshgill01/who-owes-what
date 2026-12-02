@@ -10,7 +10,8 @@ import time
 from sie_sdk import SIEClient
 from sie_sdk.types import Item
 
-client = SIEClient(os.getenv("SIE_URL", "http://127.0.0.1:8090"), api_key=os.getenv("SIE_API_KEY"), timeout_s=900)
+from who_owes_what.sie import client as _client
+client = _client()
 
 MSG = ("Bhai 120 taka ka maal aaya tha bill no 2514 dt 30/04, usme se 40 taka "
        "quality kharab thi wo 12 June ko VRL transport se wapas bheja hai, bilty no 88123. "

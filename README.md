@@ -25,8 +25,8 @@ Superlinked has permission to republish this project as an example.
 ```bash
 uv sync
 uv run pytest                      # ledger vs real court cases
-sie-server serve --port 8090       # or use SIE Serverless: SIE_URL + SIE_API_KEY in .env
-SIE_URL=http://127.0.0.1:8090 uv run python scripts/smoke_sie.py
+sie-server serve --port 8090       # or use SIE Serverless: SIE_API_KEY in .env (set SIE_BASE_URL for local)
+uv run python scripts/smoke_sie.py
 ```
 
 ## Layout
