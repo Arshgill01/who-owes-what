@@ -40,6 +40,7 @@ MESSAGE_SCHEMA = {"type": "object", "properties": {
 DOC_SCHEMAS = {
     # Invoice tables/totals are parsed deterministically by documents.py (GLiNER2 mislabels HSN/GST%).
     "invoice": {"invoice_number": "string", "invoice_date": "string", "seller": "string", "buyer": "string"},
+    "credit_note": {"credit_note_number": "string", "invoice_reference": "string", "date": "string", "total_amount": "string"},
     "bilty": {"lr_number": "string", "date": "string", "consignor": "string", "consignee": "string",
               "packages": "string", "invoice_reference": "string", "freight": "string"},
     "eway_bill": {"eway_bill_number": "string", "document_number": "string", "value": "string",
@@ -48,6 +49,7 @@ DOC_SCHEMAS = {
 }
 DOC_MARKERS = [  # (doc type, regex on OCR text): deterministic, checked in order
     ("eway_bill", r"e-?way bill"),
+    ("credit_note", r"\bcredit\s+note\b"),
     ("bilty", r"lorry receipt|consignment note|\bbilty\b|\bLR No"),
     ("invoice", r"tax invoice|invoice no"),
     ("payment", r"transaction successful|\bUTR\b|paid successfully"),
@@ -168,15 +170,23 @@ def _doc(e: Evidence, path: Path) -> Evidence:
     # facts that are decided by plain rules, not a model
     if e.doc_type == "invoice":
         _parse_invoice(e, text)
+    if e.doc_type == "credit_note":
+        if (tot := labelled_amount(text, r"(?:credit\s+note\s+)?total|credit\s+amount")) is not None:
+            e.values["total_amount"] = tot
+        if "credit_note_number" not in e.fields:
+            if cm := re.search(r"credit\s+note\s+no\.?:?\s*([A-Z0-9][A-Z0-9/_-]{2,})", text, re.I):
+                e.fields["credit_note_number"] = cm.group(1)
+        if "invoice_reference" not in e.fields:
+            if im := re.search(r"against\s+invoice:?\s*([A-Z0-9][A-Z0-9/_-]{2,})", text, re.I):
+                e.fields["invoice_reference"] = im.group(1)
     if e.doc_type == "bilty":
         signed = bool(re.search(r"received in good condition", text, re.I)) and "not signed" not in text.lower()
         e.values["consignee_signed"] = signed
     if e.doc_type == "eway_bill":
         m = re.search(r"rejected by recipient:?\s*(yes|no)", text, re.I)
         e.values["rejected_by_recipient"] = None if not m else m.group(1).lower() == "yes"
-        if "document_number" not in e.fields:
-            if dm := re.search(r"document:\s*(?:tax\s+)?invoice\s+([A-Z0-9][A-Z0-9/_-]{2,})", text, re.I):
-                e.fields["document_number"] = dm.group(1)
+        if dm := re.search(r"document:\s*(?:tax\s+)?invoice\s+([A-Z0-9][A-Z0-9/_-]{2,})", text, re.I):
+            e.fields["document_number"] = dm.group(1)
         if "generated_on" not in e.fields:
             if gm := re.search(r"generated:\s*([^\n]+)", text, re.I):
                 e.fields["generated_on"] = gm.group(1).strip()

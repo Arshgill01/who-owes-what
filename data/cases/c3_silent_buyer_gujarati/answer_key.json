@@ -1,0 +1,51 @@
+{
+  "case": "C3 silent buyer in Gujarati (SYNTHETIC)",
+  "real_basis": [
+    "data/real/cases/samunder_saree_v_jannat_2025.json",
+    "data/real/evidence_rules.md E1, E9"
+  ],
+  "message_ids": {
+    "inv_201": "m0003",
+    "lr_201": "m0004",
+    "inv_218": "m0005",
+    "ewb_218": "m0006",
+    "inv_233": "m0007",
+    "guj_voice": "m0008"
+  },
+  "lines": [
+    {
+      "id": "PSM/2526/0201",
+      "kind": "invoice",
+      "seller_amount": 105000,
+      "buyer_amount": null,
+      "proof": [
+        "bilty_signed"
+      ]
+    },
+    {
+      "id": "PSM/2526/0218",
+      "kind": "invoice",
+      "seller_amount": 147000,
+      "buyer_amount": null,
+      "proof": [
+        "eway_bill_unrejected"
+      ]
+    },
+    {
+      "id": "PSM/2526/0233",
+      "kind": "invoice",
+      "seller_amount": 63000,
+      "buyer_amount": null,
+      "proof": []
+    }
+  ],
+  "expected": {
+    "initial": {
+      "claimed": 315000,
+      "agreed": 0,
+      "in_dispute": 0,
+      "held_by_rule": 63000,
+      "unanswered": 252000
+    }
+  }
+}

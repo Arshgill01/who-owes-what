@@ -1,0 +1,27 @@
+{
+  "case": "C5 broker-introduced buyer overdue >6 months (SYNTHETIC)",
+  "real_basis": [
+    "data/real/trade_customs.md (Loktej 27 Sep 2024; SMA 6-month blacklist)"
+  ],
+  "message_ids": {
+    "broker_vouch": "m0002",
+    "inv_801": "m0003",
+    "lr_801": "m0004",
+    "inv_844": "m0005",
+    "ewb_844": "m0006",
+    "inv_890": "m0007",
+    "lr_890": "m0008",
+    "overdue_notice": "m0009"
+  },
+  "expected": {
+    "initial": {
+      "claimed": 315000,
+      "agreed": 0,
+      "in_dispute": 0,
+      "held_by_rule": 0,
+      "unanswered": 315000
+    },
+    "escalated": true,
+    "settlement_draft_count": 0
+  }
+}

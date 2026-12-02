@@ -45,8 +45,10 @@ _CONSENT_RETURN_RX = re.compile(
     re.I,
 )
 _PAY_ACK_RX = re.compile(r"\b(?:received|mil\s+gaya|aa\s+gaya|credited|confirmed)\b", re.I)
+_PAY_CLAIM_RX = re.compile(r"\b(?:rtgs|neft|upi|imps)\b.*(?:kiya|bhej|diya|sent|paid|transfer)", re.I)
 _RATE_DISPUTE_RX = re.compile(r"\b(?:rate|bhav|रेट|भाव|ભાવ)\b", re.I)
 _ALL_BILLS_RX = re.compile(r"(?:तीन|दो|चार|सभी|sabhi|all|\d+)\s*(?:बिल|bill)", re.I)
+_BROKER_COMMIT_RX = re.compile(r"\b(?:dhara\s+pe\s+payment|payment\s+pakka|guarantee|zimmedari|jimedari|dalal)\b", re.I)
 _NON_ITEM_WORDS = _STOP_GOODS | {
     "namaste", "hello", "ram", "ramesh", "gupta", "lucknow", "surat", "net", "gst", "alag",
     "blouse", "saath", "theek", "haan", "kal", "dispatch", "denge", "jaldi", "margin",
@@ -157,7 +159,7 @@ def _identify_roles(records: list[dict[str, Any]]) -> tuple[set[str], set[str], 
                 buyer_firm = r["fields"]["buyer"].splitlines()[0].strip()
     for r in records:
         sender = r.get("sender")
-        if sender and sender not in seller_senders:
+        if sender and sender not in seller_senders and not re.search(r"\b(?:dalal|broker)\b", sender, re.I):
             buyer_senders.add(sender)
     return seller_senders, buyer_senders, seller_firm, buyer_firm
 
@@ -287,7 +289,7 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
     for r in records:
         doc_type = r.get("doc_type")
         if doc_type == "eway_bill":
-            q = r.get("fields", {}).get("document_number") or r.get("text", "")
+            q = f"{r.get('fields', {}).get('document_number', '')} {r.get('text', '')}".strip()
             m = match_invoice_ref(q, inv_refs, amount=r.get("values", {}).get("value"))
             matches.append(MatchRecord(r["id"], "ref_to_invoice", q[:80], m))
             if m.matched and m.target_id in inv_lines:
@@ -442,6 +444,91 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
             )
         )
 
+    # 3b. Seller credit notes (e.g. C2 Rani Sarees rule E6: credit against a held invoice nets off with it)
+    for r in records:
+        if r.get("doc_type") != "credit_note":
+            continue
+        cn_id = r.get("fields", {}).get("credit_note_number") or r["id"]
+        amt = r.get("values", {}).get("total_amount") or parse_amount(r.get("fields", {}).get("total_amount"))
+        if amt is None:
+            flags.append(Flag("check_this:credit_note_amount", f"Credit note {cn_id} has no readable amount", [r["id"]]))
+            continue
+        q = f"{r.get('fields', {}).get('invoice_reference', '')} {r.get('text', '')}"
+        inv_match = match_invoice_ref(q, inv_refs)
+        matches.append(MatchRecord(r["id"], "ref_to_invoice", q[:80], inv_match))
+        against = [inv_match.target_id] if inv_match.matched and inv_match.target_id else []
+        target_buyer_amt = inv_lines[against[0]].buyer_amount if against and against[0] in inv_lines else None
+        lines.append(
+            Line(
+                id=cn_id,
+                kind=Kind.CREDIT_NOTE,
+                seller_amount=-amt,
+                buyer_amount=-amt if target_buyer_amt not in (None, 0) else None,
+                date=r.get("fields", {}).get("date") or r.get("timestamp"),
+                against=against,
+                sources=[r["id"]],
+            )
+        )
+
+    # 3c. Chat-only payment claims (no payment screenshot, e.g. C4 "60k RTGS kiya tha 4 tareekh ko")
+    covered_pay_ids = {s for l in lines if l.kind is Kind.PAYMENT for s in l.sources}
+    for idx, r in enumerate(records, start=len(pay_docs) + 1):
+        if r.get("kind") != "message" or r["id"] in covered_pay_ids:
+            continue
+        if not _is_buyer(r, seller_senders, buyer_senders):
+            continue
+        text = r.get("text", "")
+        if not _PAY_CLAIM_RX.search(text):
+            continue
+        amt = r.get("values", {}).get("amount") or parse_amount(r.get("fields", {}).get("amount"))
+        if amt is None:
+            # Handle "60k RTGS ..." when GLiNER2 tags "60k" under quantity or omits it
+            if m_amt := re.search(r"\b(\d[\d,]*(?:\.\d+)?\s*(?:k|lakh|lac|hazaar|hazar))\b", text, re.I):
+                amt = parse_amount(m_amt.group(1))
+        if amt is None or amt < 1000:
+            continue
+        utr = r.get("fields", {}).get("utr")
+        pdate = r.get("timestamp")
+        # If text says "4 tareekh" / "4th", anchor day within message's month/year
+        if (dm := re.search(r"\b(\d{1,2})\s*(?:tareekh|tarikh|tarik|th|st|nd|rd)\b", text, re.I)) and (ts := _parse_ts(pdate)):
+            try:
+                pdate = ts.replace(day=int(dm.group(1))).date().isoformat()
+            except ValueError:
+                pass
+        bank_match = match_payment_to_bank(
+            PaymentClaim(amount=amt, utr=utr, date=pdate, payer=buyer_firm, text=text),
+            bank_rows,
+        )
+        matches.append(MatchRecord(r["id"], "payment_to_bank", f"₹{amt:,} UTR={utr or 'none'}", bank_match))
+        sources = [r["id"]]
+        if bank_match.matched and bank_match.target_id:
+            sources.append(bank_match.target_id)
+        inv_match = match_invoice_ref(text, inv_refs)
+        against = [inv_match.target_id] if inv_match.matched and inv_match.target_id else ([inv_refs[0].id] if inv_refs else [])
+        confirmed = bank_match.matched and not bank_match.needs_confirmation
+        pay_id = f"PAY-CHAT-{idx}"
+        if not confirmed:
+            flags.append(
+                Flag(
+                    "check_this:payment_confirmation",
+                    f"Payment ₹{amt:,} claimed in {r['id']} matched {bank_match.target_id or 'no row'} (conf={bank_match.confidence}, needs UTR confirmation)",
+                    sources,
+                    pay_id,
+                )
+            )
+        lines.append(
+            Line(
+                id=pay_id,
+                kind=Kind.PAYMENT,
+                seller_amount=-amt if confirmed else 0,
+                buyer_amount=-amt,
+                date=pdate,
+                against=against,
+                sources=sources,
+                note=f"bank_match={bank_match.target_id} (conf={bank_match.confidence})",
+            )
+        )
+
     # 4. Returns (from return bilties + chat consent/refusal)
     consent_msgs = [
         r for r in records
@@ -566,6 +653,36 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
             )
 
     hisaab = compute(lines)
+
+    # 5b. SMA >6-month blacklist & broker-commitment escalation (data/real/trade_customs.md)
+    all_dates = [d for r in records if (d := parse_date(r.get("timestamp"))) is not None]
+    inv_dates = [d for l in inv_lines.values() if (d := parse_date(l.date)) is not None]
+    has_payments = any(l.kind is Kind.PAYMENT and (l.seller_amount or 0) < 0 for l in lines)
+    if all_dates and inv_dates and not has_payments:
+        latest_date = max(all_dates)
+        oldest_inv = min(inv_dates)
+        overdue_days = (latest_date - oldest_inv).days
+        if overdue_days > 180 and (hisaab.unanswered > 0 or hisaab.in_dispute > 0):
+            broker_msgs = [
+                r["id"] for r in records
+                if r.get("kind") in ("message", "voice") and _BROKER_COMMIT_RX.search(r.get("text", ""))
+            ]
+            flags.append(
+                Flag(
+                    "escalate:sma_blacklist_overdue",
+                    f"Unpaid for {overdue_days} days (>6 months SMA blacklist threshold; ₹0 paid); escalate to panch panel",
+                    list(dict.fromkeys([l.sources[0] for l in inv_lines.values() if l.sources] + broker_msgs)),
+                )
+            )
+            for mid in broker_msgs:
+                rec = next(r for r in records if r["id"] == mid)
+                flags.append(
+                    Flag(
+                        "broker_commitment",
+                        f"Broker commitment extracted from {mid}: {rec.get('text', '')[:120]}",
+                        [mid],
+                    )
+                )
 
     # 6. Hard rule #5: verify numbers heard in voice notes against document-derived figures
     backed_numbers: set[int] = {hisaab.claimed, hisaab.agreed, hisaab.in_dispute}

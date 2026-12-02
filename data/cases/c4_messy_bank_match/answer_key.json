@@ -1,0 +1,32 @@
+{
+  "case": "C4 messy payment vs bank statement (SYNTHETIC)",
+  "real_basis": [
+    "data/real/cases/rani_sarees_v_prem_kumar_2025.json"
+  ],
+  "message_ids": {
+    "inv_301": "m0002",
+    "lr_301": "m0003",
+    "recv_301": "m0004",
+    "inv_319": "m0005",
+    "ewb_319": "m0006",
+    "recv_319": "m0007",
+    "pay_claim": "m0008"
+  },
+  "expected": {
+    "initial": {
+      "claimed": 294000,
+      "agreed": 234000,
+      "in_dispute": 60000,
+      "held_by_rule": 0,
+      "unanswered": 0
+    },
+    "after_buyer_sends_utr": {
+      "claimed": 234000,
+      "agreed": 234000,
+      "in_dispute": 0,
+      "held_by_rule": 0,
+      "unanswered": 0
+    }
+  },
+  "simulated_utr_reply": "UTR HDFCR52026050499887766 hai, Sharma Enterprises hamari hi doosri firm hai"
+}

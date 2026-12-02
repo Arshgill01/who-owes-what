@@ -1,0 +1,66 @@
+{
+  "case": "C2 unsigned bilties held by rule (SYNTHETIC)",
+  "real_basis": [
+    "data/real/cases/rani_sarees_v_prem_kumar_2025.json",
+    "data/real/evidence_rules.md E1, E2, E6"
+  ],
+  "message_ids": {
+    "inv_110": "m0002",
+    "lr_110": "m0003",
+    "recv_110": "m0004",
+    "inv_145": "m0005",
+    "lr_145": "m0006",
+    "inv_162": "m0007",
+    "lr_162": "m0008",
+    "cn_162": "m0009",
+    "buyer_deny": "m0010"
+  },
+  "lines": [
+    {
+      "id": "NS/2526/0110",
+      "kind": "invoice",
+      "seller_amount": 126000,
+      "buyer_amount": 126000,
+      "proof": [
+        "bilty_signed",
+        "buyer_admission"
+      ]
+    },
+    {
+      "id": "NS/2526/0145",
+      "kind": "invoice",
+      "seller_amount": 94500,
+      "buyer_amount": null,
+      "proof": [
+        "bilty_unsigned"
+      ]
+    },
+    {
+      "id": "NS/2526/0162",
+      "kind": "invoice",
+      "seller_amount": 84000,
+      "buyer_amount": null,
+      "proof": [
+        "bilty_unsigned"
+      ]
+    },
+    {
+      "id": "CN-0162",
+      "kind": "credit_note",
+      "seller_amount": -21000,
+      "buyer_amount": null,
+      "against": [
+        "NS/2526/0162"
+      ]
+    }
+  ],
+  "expected": {
+    "initial": {
+      "claimed": 283500,
+      "agreed": 126000,
+      "in_dispute": 0,
+      "held_by_rule": 157500,
+      "unanswered": 0
+    }
+  }
+}
