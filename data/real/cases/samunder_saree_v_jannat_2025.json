@@ -1,0 +1,15 @@
+{
+  "case": "Samunder Saree Centre v. M/s Jannat (The Wedding Mall)",
+  "court": "District Judge (Commercial)-11, Central, Tis Hazari, Delhi. CS Comm 4908/2021, decided 13.08.2025",
+  "source_url": "https://indiankanoon.org/doc/86671684/",
+  "provenance": "Real public judgment. Buyer never appeared (ex parte).",
+  "summary": "Saree wholesaler claims a debit balance of Rs 4,84,752. Six of seven invoices have transport bilties; one (DDH14002, Rs 86,514) has none. Court: an invoice alone does not prove delivery. Decree for the balance minus that invoice.",
+  "expected": {"claimed": 484752, "agreed": 0, "held_by_rule": 86514, "in_dispute": 0, "unanswered": 398238,
+               "court_decree_principal": 398238},
+  "lines": [
+    {"id": "BALANCE-EX-DDH14002", "kind": "opening_balance", "seller_amount": 398238, "buyer_amount": null,
+     "note": "Running account FY2016-17..2019-20 and six invoices with bilties (DDH13855, 13856, 13882, 13948, 16015, 16017). Buyer silent; the court decreed it because the buyer defaulted. Our agent would ask instead."},
+    {"id": "DDH14002", "kind": "invoice", "seller_amount": 86514, "buyer_amount": null, "date": "2018-07-19", "proof": [],
+     "note": "No bilty, no receipt. Disallowed by the court."}
+  ]
+}

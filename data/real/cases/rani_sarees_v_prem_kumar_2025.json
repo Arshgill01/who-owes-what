@@ -1,0 +1,26 @@
+{
+  "case": "Rani Sarees Pvt Ltd v. Prem Kumar (prop. Punam Suit Mahal, Patna)",
+  "court": "District Judge (Commercial Court)-01, Central, Tis Hazari, Delhi. CS(COMM) 378/2023, decided 19.03.2025",
+  "source_url": "https://indiankanoon.org/doc/163267754/",
+  "provenance": "Real public judgment. Figures transcribed from the judgment; anything not stated there is marked in `note`.",
+  "summary": "Saree wholesaler (Delhi) sues Patna retailer on a running ledger. Buyer says he stopped dealing in July 2018 and never received six later invoices. Seller's delivery proof for those six is bilties with no consignee signature, no invoice numbers and no freight. Court strips the six invoices (net of credits applied against them) and decrees only the undisputed balance.",
+  "expected": {"claimed": 448871, "agreed": 282191, "held_by_rule": 166680, "in_dispute": 0, "unanswered": 0,
+               "court_decree_principal": 282191},
+  "lines": [
+    {"id": "UNDISPUTED", "kind": "opening_balance", "seller_amount": 282191, "buyer_amount": 282191,
+     "note": "Admitted invoices less payments (incl. Rs 30,000 ICICI 04.05.2019 and Rs 14,262 cash 28.05.2019). Not itemised in the judgment; equals pleaded principal 4,48,871 minus the net disputed 1,66,680. Buyer's denial was not specific (treated as admitted)."},
+    {"id": "D1", "kind": "invoice", "seller_amount": 63286, "buyer_amount": 0, "date": "2018-07..2019-04", "proof": ["bilty_unsigned"],
+     "note": "One of B/2131, B/2132, B/2215, B/2309, B/2411; the judgment does not map amounts to numbers."},
+    {"id": "D2", "kind": "invoice", "seller_amount": 69530, "buyer_amount": 0, "proof": ["bilty_unsigned"]},
+    {"id": "D3", "kind": "invoice", "seller_amount": 43042, "buyer_amount": 0, "proof": ["bilty_unsigned"]},
+    {"id": "D4", "kind": "invoice", "seller_amount": 109290, "buyer_amount": 0, "proof": ["bilty_unsigned"]},
+    {"id": "D5", "kind": "invoice", "seller_amount": 91885, "buyer_amount": 0, "proof": ["bilty_unsigned"]},
+    {"id": "B/2514", "kind": "invoice", "seller_amount": 28073, "buyer_amount": 0, "date": "2019-04-30", "proof": ["bilty_unsigned"]},
+    {"id": "CR-2018-12-10", "kind": "credit_note", "seller_amount": -52926, "buyer_amount": -52926, "date": "2018-12-10", "against": ["D1"],
+     "note": "Judgment: credit against B/2131. Which of D1..D5 is B/2131 is not stated; anchoring to D1 does not change totals."},
+    {"id": "CN/1080/19-20", "kind": "credit_note", "seller_amount": -119756, "buyer_amount": -119756, "date": "2019-06-29", "against": ["D4"],
+     "note": "Buyer admitted this CN. Court deducted it from the disputed bills; bill number not stated."},
+    {"id": "CN/1081/19-20", "kind": "credit_note", "seller_amount": -65744, "buyer_amount": -65744, "date": "2019-06-29", "against": ["D5"],
+     "note": "As above."}
+  ]
+}
