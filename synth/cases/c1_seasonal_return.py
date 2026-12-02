@@ -6,7 +6,7 @@ because of that). Delivery evidence follows the court rules in data/real/evidenc
 
 All names, GSTINs, UTRs and documents are fictional and watermarked SYNTHETIC.
 
-Run: uv run python -m synth.c1_seasonal_return          (add --no-voice to skip TTS)
+Run: uv run python -m synth.cases.c1_seasonal_return          (add --no-voice to skip TTS)
 """
 from __future__ import annotations
 

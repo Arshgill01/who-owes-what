@@ -3,7 +3,7 @@ import os, sys, time
 from pathlib import Path
 from sie_sdk import SIEClient
 
-from who_owes_what.sie import client as _client
+from who_owes_what.sie.client import client as _client
 c = _client()
 for p in sys.argv[1:]:
     t = time.time()

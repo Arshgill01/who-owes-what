@@ -4,7 +4,7 @@ import sys
 import time
 from pathlib import Path
 
-from who_owes_what.sie import client
+from who_owes_what.sie.client import client
 
 D = Path("data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow")
 DOCS = {  # file -> strings that must appear in the OCR text

@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from who_owes_what.io import load_case
+from who_owes_what.ledger import load_case
 from who_owes_what.ledger import compute
 
-CASES = sorted((Path(__file__).parent.parent / "data/real/cases").glob("*.json"))
+CASES = sorted((Path(__file__).parents[2] / "data/real/cases").glob("*.json"))
 
 
 @pytest.mark.parametrize("path", CASES, ids=lambda p: p.stem)

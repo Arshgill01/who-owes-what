@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from who_owes_what.io import load_case
+from who_owes_what.ledger import load_case
 from who_owes_what.ledger import compute
-from who_owes_what.whatsapp import load_export
+from who_owes_what.ingest.whatsapp import load_export
 
-C1 = Path(__file__).parent.parent / "data/cases/c1_seasonal_return"
-pytestmark = pytest.mark.skipif(not C1.exists(), reason="run: uv run python -m synth.c1_seasonal_return")
+C1 = Path(__file__).parents[2] / "data/cases/c1_seasonal_return"
+pytestmark = pytest.mark.skipif(not C1.exists(), reason="run: uv run python -m synth.cases.c1_seasonal_return")
 
 FIELDS = ("claimed", "agreed", "in_dispute", "held_by_rule", "unanswered")
 

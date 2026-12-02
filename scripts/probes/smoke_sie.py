@@ -10,7 +10,7 @@ import time
 from sie_sdk import SIEClient
 from sie_sdk.types import Item
 
-from who_owes_what.sie import client as _client
+from who_owes_what.sie.client import client as _client
 client = _client()
 
 MSG = ("Bhai 120 taka ka maal aaya tha bill no 2514 dt 30/04, usme se 40 taka "

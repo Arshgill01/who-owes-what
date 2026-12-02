@@ -6,7 +6,7 @@
     bank CSV    → rows as-is (deterministic)
 
 Every record carries its source id (message id, file, CSV row) so every ledger line can cite it.
-Run: uv run python -m who_owes_what.ingest data/cases/c1_seasonal_return
+Run: uv run python -m who_owes_what.ingest.pipeline data/cases/c1_seasonal_return
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import cache
+from ..sie import cache
 from .normalize import amount, count
 from .whatsapp import load_export
 

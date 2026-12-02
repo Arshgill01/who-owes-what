@@ -1,6 +1,6 @@
 import pytest
 
-from who_owes_what.normalize import amount, count
+from who_owes_what.ingest.normalize import amount, count
 
 
 @pytest.mark.parametrize("text,want", [

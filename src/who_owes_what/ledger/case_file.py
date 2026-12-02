@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .ledger import Kind, Line, Proof
+from .engine import Kind, Line, Proof
 
 
 def load_case(path: str | Path) -> dict:

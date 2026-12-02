@@ -3,7 +3,7 @@ import os
 from sie_sdk import SIEClient
 from sie_sdk.types import Item
 
-from who_owes_what.sie import client as _client
+from who_owes_what.sie.client import client as _client
 c = _client()
 VARIANTS = {
     "hinglish": "Bhai 40 taka quality kharab thi wo 12 June ko transport se wapas bheja hai. Baaki ka 30,000 RTGS kar diya.",

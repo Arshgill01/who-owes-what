@@ -1,7 +1,7 @@
 from datetime import datetime
 from pathlib import Path
 
-from who_owes_what.whatsapp import load_export, parse_text
+from who_owes_what.ingest.whatsapp import load_export, parse_text
 
 FX = Path(__file__).parent / "fixtures"
 
