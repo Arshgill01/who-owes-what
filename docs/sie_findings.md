@@ -12,11 +12,18 @@ Local server: `sie-server serve --host 127.0.0.1 --port 8090` (v0.11.5, macOS ar
 | `openai/whisper-large-v3-turbo` | transcription | WhatsApp-style .opus voice notes | ❌ local Mac install lacks `sie_audio_prep` (not on PyPI) → use SIE Serverless for audio |
 | `openai/whisper-large-v3-turbo` (Serverless) | transcription | 2 Hindi .opus notes (`scripts/smoke_asr.py`), 1.6–3.0 s | ✅ words near-perfect, ⚠️ **numbers wrong**: "चालीस थान" (40 pieces) → "40,000"; bilty "88123" → "88,130". |
 
+| `zai-org/GLM-OCR` (Serverless) | doc → text | C1 invoice, 2 bilties, payment screenshot (`scripts/probe_ocr.py`) | ✅ 13/13 key fields on clean renders, ~1 s/page; 10/10 on phone-photo-style degradation; 7/10 at heavy blur (barely human-legible). 25 credits/page. Text is in `entities[0].text`. |
+| `lightonai/LightOnOCR-3-4B` (Serverless) | doc → text | same | ✅ 13/13 clean, 10/10 moderate, 5/10 heavy; ~5 s/page |
+| `PaddlePaddle/PaddleOCR-VL-1.5` | doc → text | same | ❌ not available on Serverless |
+| `openai/whisper-large-v3-turbo` (Serverless) | transcription | C1 neural-TTS Hindi notes with amounts (₹36,288, ₹3,74,112, 850, 900) | ✅ every number exact. The earlier errors were on macOS-TTS audio with a rare word ("थान") |
+
 ### Design decisions from this
 0. **A number heard in a voice note is never trusted alone.** It needs a matching document (bill, bilty, bank row) or it is shown as "check this" and asked about.
 1. **Translate/normalise Hinglish → English (madlad400) before any Decide call**, or don't use Decide for
    facts at all: GLiNER2 extracts the facts, the deterministic ledger makes the call.
 2. **Audio and OCR run on SIE Serverless**; text models can run locally for fast iteration.
+4. **GLM-OCR is the primary OCR model** (same accuracy, 7× faster); LightOnOCR-3 is the fallback. A field OCR can't read becomes "check this" plus a request for a clearer photo, never a guess.
+5. **Cache every SIE response on disk** (hash of model + input) so demos are repeatable and don't burn credits.
 3. From a participant in the official group: `GLiNER2.5-Decide` is serverless-only, `bge-reranker-v2-m3`
    is self-host-only.
 

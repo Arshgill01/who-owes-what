@@ -1049,6 +1049,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "edge-tts" },
+    { name = "pillow" },
     { name = "pytest" },
 ]
 
@@ -1061,6 +1062,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "edge-tts", specifier = ">=7.4.2" },
+    { name = "pillow", specifier = ">=13.0.0" },
     { name = "pytest", specifier = ">=9.2.0" },
 ]
 
