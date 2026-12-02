@@ -3,20 +3,22 @@
 - **Workflow:** A trade association's case desk (e.g. Surat's textile associations, which take 10–15 payment complaints a day and settle about 1 in 3) prepares each seller-vs-buyer dispute by hand: reading both sides' WhatsApp chats, voice notes, bills and bilties to work out what is actually owed.
 - **Input:** Both sides' WhatsApp exports (Hinglish/Hindi/Gujarati text), voice notes, photos of bills, challans and bilties, and bank/UPI statements.
 - **Action:** Builds one two-sided ledger, stating what was claimed, what both sides' own evidence agrees on, what is in dispute and what a rule holds back. Then it asks each side one specific question per open item, in their language, and drafts a settlement for a person to approve.
-- **Proof:** Every number opens its arithmetic and sources, and the ledger is plain code, not a model. It reproduces real commercial-court computations to the rupee (`tests/test_real_cases.py`: *Rani Sarees v. Prem Kumar*, 2025 → ₹2,82,191 undisputed).
+- **Proof:** Every number opens its arithmetic and sources, and the ledger is plain code, not a model. It reproduces real commercial-court computations to the rupee (`tests/ledger/test_real_cases.py`: *Rani Sarees v. Prem Kumar*, 2025 → ₹2,82,191 undisputed).
 
 Superlinked has permission to republish this project as an example.
 
 ---
 
-## Status (build day 3)
+## Status
 
-- [x] Deterministic ledger with delivery-evidence rules drawn from real judgments (`src/who_owes_what/ledger.py`)
+- [x] Deterministic ledger with delivery-evidence rules drawn from real judgments (`src/who_owes_what/ledger/engine.py`)
 - [x] Two real court cases as regression tests (`data/real/cases/`)
 - [x] Researched domain rules and vocabulary with sources (`data/real/`)
-- [x] SIE extraction tested on Hinglish (`docs/sie_findings.md`)
-- [ ] Synthetic case set (5 demo cases) seeded from `data/real/`
-- [ ] Ingest: WhatsApp export parser, Whisper (voice), OCR (bills/bilties) on SIE
+- [x] SIE extraction, OCR, ASR, and Decide evaluated (`docs/sie_findings.md`)
+- [x] Ingest: WhatsApp export parser, Whisper (voice), GLM-OCR + deterministic invoice table parser, bank CSV (`src/who_owes_what/ingest/`)
+- [x] Hero synthetic case C1 with answer key (`data/cases/c1_seasonal_return/`)
+- [x] Reference/bank matching & evidence-to-ledger compilation (`src/who_owes_what/ledger/match.py`, `compile.py`)
+- [ ] Synthetic cases C2–C5 (`docs/synthetic_spec.md`)
 - [ ] Agent loop: ask the right side, re-run the ledger on replies, guard check, human approval
 - [ ] UI: three numbers, items with both sides' proof, source pane
 
@@ -24,18 +26,23 @@ Superlinked has permission to republish this project as an example.
 
 ```bash
 uv sync
-uv run pytest                      # ledger vs real court cases
-sie-server serve --port 8090       # or use SIE Serverless: SIE_API_KEY in .env (set SIE_BASE_URL for local)
-uv run python scripts/smoke_sie.py
+uv run pytest                                                          # offline test suite
+scripts/vm/tunnel.sh                                                   # forward VM SIE text server to :8090
+uv run python -m who_owes_what.ingest.pipeline data/cases/c1_seasonal_return
 ```
 
 ## Layout
 
 ```
-src/who_owes_what/ledger.py   deterministic hisaab: claimed / agreed / in dispute / held by rule
-data/real/                    researched, sourced: court evidence rules, trade customs, datasets, real cases
-docs/sie_findings.md          what each SIE model did on our inputs
-scripts/                      SIE smoke tests
+src/who_owes_what/
+  ledger/    deterministic hisaab: claimed / agreed / in dispute / held by rule
+  ingest/    WhatsApp export parser, amount normaliser, invoice table parser, case → evidence.jsonl
+  sie/       SIE client router (VM text + Serverless OCR/ASR) + disk cache
+synth/       synthetic demo case generators (watermarked docs, TTS voice notes)
+data/real/   researched, sourced: court evidence rules, trade customs, datasets, real cases
+data/cases/  synthetic demo cases + answer keys
+docs/        ARCHITECTURE, DECISIONS, ROADMAP, infra, sie_findings, synthetic_spec
+scripts/     probes/ (SIE experiments), vm/ (remote SIE server + tunnel)
 ```
 
 ## License
