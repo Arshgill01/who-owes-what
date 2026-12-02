@@ -1,0 +1,22 @@
+[project]
+name = "who-owes-what"
+version = "0.1.0"
+description = "Two-sided trade dispute ledger agent on SIE"
+readme = "README.md"
+authors = [
+    { name = "Arshdeep singh", email = "arshgill6120@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "python-dotenv>=1.2.4",
+    "sie-sdk>=0.11.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.29,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
