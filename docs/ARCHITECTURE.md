@@ -40,20 +40,25 @@
      • Reproduces real commercial-court decrees to the rupee (tests/ledger/test_real_cases.py)
           │
           ▼
-  4. Agent Loop (planned)
-     • Identifies open items (`in_dispute`, `unanswered`, `check_this:*` flags)
-     • Drafts one specific question per open item in the party's language (Hinglish/Hindi/Gujarati)
-     • Runs SIE guard checks on outgoing messages
-     • Re-computes `Hisaab` on replies; settlement drafts wait for human approval
+  4. Agent Loop (who_owes_what/agent/)
+     ├── loop.py       Detects open items (`in_dispute`, `unanswered`, `held_by_rule`, `escalate:*`)
+     │                 Drafts one specific question per open item in the party's language
+     │                 (Hinglish/Hindi/Gujarati) via SIE `google/gemma-4-31B-it`
+     │                 Applies replies and re-runs `ledger/engine.py` deterministically
+     │                 Settlement drafts ALWAYS wait for explicit human approval (`approved_by`)
+     └── guard.py      Dual guardrail on every outgoing message:
+                       • Deterministic Python check (all numbers grounded, no threats/coercion)
+                       • SIE safety check (`Qwen/Qwen3Guard-Gen-4B`, disk-cached)
 ```
 
 ## Package boundaries
 
 | Package | Responsibility | Model calls? |
 |---|---|---|
-| `who_owes_what.sie` | Single `SIEClient` router (`client.py`) and SHA-256 disk cache (`cache.py`) | Yes (sole gateway) |
+| `who_owes_what.sie` | Single `SIEClient` router (`client.py`) and SHA-256 disk cache (`cache.py`: `extract`, `chat`, `guard`) | Yes (sole gateway) |
 | `who_owes_what.ingest` | Parsers (WhatsApp, invoice tables, currency/count) and case → `evidence.jsonl` pipeline | Via `sie.cache.extract` only |
-| `who_owes_what.ledger` | Deterministic `Hisaab` engine (`engine.py`), JSON case loader (`case_file.py`), reference/bank matcher, evidence compiler | No (plain Python) |
+| `who_owes_what.ledger` | Deterministic `Hisaab` engine (`engine.py`), JSON case loader (`case_file.py`), reference/bank matcher (`match.py`), evidence compiler (`compile.py`) | No (plain Python) |
+| `who_owes_what.agent` | Question planner, reply re-computation, approval gate (`loop.py`), dual grounding + safety guard (`guard.py`) | Via `sie.cache.chat` / `guard` |
 | `synth/` | Watermarked synthetic case generators (HTML→PNG, camera degradation, TTS) | No |
 
 ## Core invariants

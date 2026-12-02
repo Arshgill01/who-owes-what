@@ -6,12 +6,12 @@
 |---|---|---|
 | Developer laptop (Mac) | 8 GB RAM | Code editing, tests, WhatsApp bridge, UI dev. **Never run model servers or Docker here** (local `sie-server` consumed 7.8 GB of 8 GB RAM and caused heavy swap thrashing). |
 | CPU VM (`deskline-01`) | GCP Ubuntu 24.04, 8 vCPU (Intel Xeon @ 2.80 GHz), 31 GB RAM | Runs `ghcr.io/superlinked/sie-server:latest-cpu-default` in Docker (`--memory 24g`, bound to `127.0.0.1:8090`). Serves all text models in <1 s for free with no rate limits. |
-| SIE Serverless | Hosted GPU | Serves OCR (`zai-org/GLM-OCR`, `lightonai/LightOnOCR-3-4B`) and ASR (`openai/whisper-large-v3-turbo`). |
+| SIE Serverless | Hosted GPU | Serves OCR (`zai-org/GLM-OCR`, `lightonai/LightOnOCR-3-4B`), ASR (`openai/whisper-large-v3-turbo`), multilingual drafting (`google/gemma-4-31B-it`), and safety guardrails (`Qwen/Qwen3Guard-Gen-4B`). |
 
 ## Model routing (`src/who_owes_what/sie/client.py`)
 
-- When `SIE_TEXT_URL` is set (default `http://127.0.0.1:8090`), all models **except** `SERVERLESS_ONLY` prefixes (`zai-org/GLM-OCR`, `lightonai/`, `openai/whisper`, `PaddlePaddle/`, `fastino/GLiNER2.5-`) route to the VM.
-- OCR and speech models always route to SIE Serverless via `SIE_API_KEY`.
+- When `SIE_TEXT_URL` is set (default `http://127.0.0.1:8090`), all encoder/extractor/reranker models **except** `SERVERLESS_ONLY` prefixes route to the VM.
+- OCR, speech, generative drafting, and guard models always route to SIE Serverless via `SIE_API_KEY`.
 - If `SIE_TEXT_URL` is unset, every call falls back to Serverless.
 
 ## Operating the VM SIE server

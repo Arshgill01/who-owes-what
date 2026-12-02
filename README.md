@@ -18,9 +18,15 @@ Superlinked has permission to republish this project as an example.
 - [x] Ingest: WhatsApp export parser, Whisper (voice), GLM-OCR + deterministic invoice table parser, bank CSV (`src/who_owes_what/ingest/`)
 - [x] Hero synthetic case C1 with answer key (`data/cases/c1_seasonal_return/`)
 - [x] Reference/bank matching & evidence-to-ledger compilation (`src/who_owes_what/ledger/match.py`, `compile.py`)
-- [ ] Synthetic cases C2–C5 (`docs/synthetic_spec.md`)
-- [ ] Agent loop: ask the right side, re-run the ledger on replies, guard check, human approval
+- [x] Synthetic cases C2–C5 (`data/cases/c2_unsigned_bilties/` … `c5_broker_default_escalate/`)
+- [x] Agent loop: multilingual question drafting (`Gemma-4-31B`), dual guard (`Qwen3Guard-Gen-4B` + grounding guard), reply re-computation, human approval gate (`src/who_owes_what/agent/`)
 - [ ] UI: three numbers, items with both sides' proof, source pane
+
+## Closest existing product (and what we handle that it doesn't)
+
+- **Khatabook / Vyapar / TallyPrime** maintain a **single-sided ledger** that assumes someone manually types every invoice and payment. They cannot ingest a dispute's raw WhatsApp export (Hinglish/Hindi/Gujarati chats, voice notes, photos of bills/bilties, bank CSVs), reconcile conflicting claims from both sides, or hold back invoices lacking delivery proof under Indian commercial-court rules.
+- **Association complaint portals & ODR platforms (FOSTTA app, Sama, Presolv360)** digitise filing and arbitrator scheduling, but a human clerk still reads every screenshot, listens to voice notes, and reconciles the hisaab by hand before the panel meets.
+- **What Who Owes What handles that they don't:** turns both sides' messy multimodal evidence into one audited ledger (`claimed / agreed / in dispute / held by rule / unanswered`) with zero LLM arithmetic, matches messy references and bank rows with explicit confidence scores (saying "no match" instead of guessing), asks each side one guard-checked question per open item in their own language, and holds every money-committing settlement draft for human approval.
 
 ## Run
 

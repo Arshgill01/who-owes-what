@@ -16,6 +16,8 @@ Local server: `sie-server serve --host 127.0.0.1 --port 8090` (v0.11.5, macOS ar
 | `lightonai/LightOnOCR-3-4B` (Serverless) | doc → text | same | ✅ 13/13 clean, 10/10 moderate, 5/10 heavy; ~5 s/page |
 | `PaddlePaddle/PaddleOCR-VL-1.5` | doc → text | same | ❌ not available on Serverless |
 | `openai/whisper-large-v3-turbo` (Serverless) | transcription | C1 neural-TTS Hindi notes with amounts (₹36,288, ₹3,74,112, 850, 900) | ✅ every number exact. The earlier errors were on macOS-TTS audio with a rare word ("थान") |
+| `google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec` (Serverless) | chat_completions (multilingual message drafting) | C1 Hinglish seller questions & Devanagari Hindi buyer settlement draft | ✅ crisp, polite trade-desk messages; all rupee amounts grounded; ~2 credits/call; cached in `.cache/sie` |
+| `Qwen/Qwen3Guard-Gen-4B` (Serverless) | outgoing message safety guard | C1 outgoing questions & settlement draft | ✅ structured `Safety: Safe / Categories: None / Refusal: No` output; ~4 credits/call; paired with deterministic number-grounding guard in `agent/guard.py` |
 
 ### Design decisions from this
 0. **A number heard in a voice note is never trusted alone.** It needs a matching document (bill, bilty, bank row) or it is shown as "check this" and asked about.

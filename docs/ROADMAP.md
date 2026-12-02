@@ -18,14 +18,14 @@ Target: **Infer-a-thon 2026 (Track 1: Agentic Businesses in India)** — deadlin
 - [x] Clone repo onto `deskline-01` VM and verify test run there
 - [x] Messy reference & bank-row matcher with confidence scores and explicit no-match (`ledger/match.py`)
 - [x] Evidence → `Line` compiler feeding `ledger/engine.py` (`ledger/compile.py`), verified to the rupee against C1 answer key
+- [x] Agent loop: detect open items → draft one question per item in party's language (`google/gemma-4-31B-it`) → dual guard check (`agent/guard.py` + `Qwen/Qwen3Guard-Gen-4B`) → re-run ledger on reply → settlement draft gated on human approval (`src/who_owes_what/agent/`)
+- [x] Synthetic demo cases C2–C5 (`synth/cases/build_c2_to_c5.py`, `tests/cases/test_all_cases.py`):
+  - [x] C2: unsigned bilties held by rule + credit note netting (E1/E2/E6)
+  - [x] C3: silent buyer + Gujarati questions + missing-bilty rule hold
+  - [x] C4: messy payment vs bank statement (different firm name + ₹6,000 distractor → UTR confirmation loop)
+  - [x] C5: broker-introduced buyer (>6 months overdue → SMA blacklist escalation, no auto-settlement)
 
 ## In progress / next
 
-- [ ] Agent loop: detect open items → draft one question per item in party's language (Hinglish/Hindi/Gujarati) → SIE guard check → re-run ledger on reply → settlement draft gated on human approval
-- [ ] Synthetic demo cases C2–C5 (`docs/synthetic_spec.md`):
-  - [ ] C2: unsigned bilties held by rule
-  - [ ] C3: silent buyer + Gujarati questions
-  - [ ] C4: messy payment vs bank statement (different firm name + ambiguous ₹6,000 distractor)
-  - [ ] C5: broker-introduced buyer (>6 months overdue → SMA blacklist escalation, no auto-settlement)
 - [ ] UI: three headline numbers (`claimed / agreed / in dispute + held`), line items with both sides' proof, clickable source citations, approval gate
 - [ ] Submission pack: README polish (closest existing product comparison), demo video, ≤10-slide deck
