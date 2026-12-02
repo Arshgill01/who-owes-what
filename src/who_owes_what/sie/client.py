@@ -15,7 +15,22 @@ from sie_sdk import SIEClient
 
 load_dotenv()
 
-SERVERLESS_ONLY = ("zai-org/GLM-OCR", "lightonai/", "openai/whisper", "PaddlePaddle/", "fastino/GLiNER2.5-")
+SERVERLESS_ONLY = (
+    "zai-org/GLM-OCR",
+    "zai-org/GLM-5",
+    "lightonai/",
+    "openai/whisper",
+    "PaddlePaddle/",
+    "fastino/GLiNER2.5-",
+    "google/gemma-4-",
+    "google/madlad400",
+    "Qwen/Qwen3.5-",
+    "Qwen/Qwen3.8-",
+    "Qwen/Qwen3Guard-",
+    "ibm-granite/granite-guardian-",
+    "deepseek-ai/",
+    "tencent/Hy-MT",
+)
 
 
 @lru_cache(maxsize=2)

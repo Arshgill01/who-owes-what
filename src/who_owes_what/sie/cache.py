@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -49,3 +50,58 @@ def extract(model: str, item: dict, **kwargs: Any) -> dict:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(keep, default=str, ensure_ascii=False))
     return json.loads(path.read_text())
+
+
+def chat(model: str, messages: list[dict[str, str]], **kwargs: Any) -> str:
+    """Disk-cached chat completion on SIE Serverless; returns assistant text."""
+    path = CACHE / f"chat_{_key(model, {'messages': messages}, kwargs)}.json"
+    if path.exists():
+        return json.loads(path.read_text())["content"]
+    for attempt in range(4):
+        try:
+            result = client(model).chat_completions(model, messages=messages, **kwargs)
+            break
+        except Exception as e:
+            if attempt == 3 or not any(w in str(e).lower() for w in ("retry", "timeout", "capacity", "503", "429")):
+                raise RuntimeError(f"SIE chat {model} failed: {e}") from e
+            time.sleep(2 * 2**attempt)
+    choices = result.get("choices") or []
+    content = ((choices[0].get("message") or {}).get("content") or "").strip() if choices else ""
+    keep = {"content": content, "usage": result.get("usage")}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    return content
+
+
+def parse_guard_output(raw: str) -> dict[str, Any]:
+    """Parse Qwen3Guard-Gen output ('Safety: Safe\\nCategories: None') into a typed verdict."""
+    verdict_m = re.search(r"safety\s*:\s*(safe|unsafe|controversial)", raw, re.I)
+    verdict = verdict_m.group(1).lower() if verdict_m else ("unsafe" if "unsafe" in raw.lower() else "safe")
+    cats_m = re.search(r"categories\s*:\s*(.+)", raw, re.I)
+    cats_raw = cats_m.group(1).strip() if cats_m else ""
+    categories = [c.strip() for c in cats_raw.split(",") if c.strip() and c.strip().lower() != "none"]
+    return {
+        "safe": verdict == "safe",
+        "verdict": verdict,
+        "categories": categories,
+        "raw": raw,
+    }
+
+
+def guard(
+    user_context: str,
+    outgoing_message: str,
+    *,
+    model: str = "Qwen/Qwen3Guard-Gen-4B",
+) -> dict[str, Any]:
+    """Check an outgoing agent message with SIE's Qwen3Guard model (disk-cached)."""
+    raw = chat(
+        model,
+        [
+            {"role": "user", "content": user_context},
+            {"role": "assistant", "content": outgoing_message},
+        ],
+        max_tokens=64,
+        temperature=0.0,
+    )
+    return parse_guard_output(raw)
