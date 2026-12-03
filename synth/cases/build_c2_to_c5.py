@@ -13,6 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 from synth.cases.c1_seasonal_return import bilty_html, inr
+from synth.degrade import phone_photo
 from synth.render import html_page, render_png, tts_opus
 
 ROOT = Path("data/cases")
@@ -71,7 +72,15 @@ Place of delivery {dest} · Document: Tax Invoice {inv_no} dt {inv_dt} · Value 
 """)
 
 
-def _write_chat(media: Path, chat_name: str, docs: dict[str, str], entries: list[tuple], *, voice: bool) -> dict[str, str]:
+def _write_chat(
+    media: Path,
+    chat_name: str,
+    docs: dict[str, str],
+    entries: list[tuple],
+    *,
+    voice: bool,
+    phone_docs: set[str] | None = None,
+) -> dict[str, str]:
     media.mkdir(parents=True, exist_ok=True)
     lines = ["01/01/26, 9:00\u202fam - Messages and calls are end-to-end encrypted."]
     ids: dict[str, str] = {}
@@ -85,13 +94,17 @@ def _write_chat(media: Path, chat_name: str, docs: dict[str, str], entries: list
             wa_seq[day] = wa_seq.get(day, 0) + 1
         stamp = dt.strftime("%d/%m/%y, ") + dt.strftime("%I:%M").lstrip("0") + "\u202f" + dt.strftime("%p").lower()
         if text.startswith("IMG:"):
+            doc_key = text[4:]
             name = f"IMG-{day}-WA{wa_seq[day]:04d}.jpg"
-            png = render_png(docs[text[4:]], media / (text[4:] + ".png"))
-            subprocess.run(
-                ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "70", str(png), "--out", str(media / name)],
-                check=True,
-                capture_output=True,
-            )
+            png = render_png(docs[doc_key], media / (doc_key + ".png"))
+            if phone_docs and doc_key in phone_docs:
+                phone_photo(png, media / name, seed=len(doc_key), strength=0.65)
+            else:
+                subprocess.run(
+                    ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "70", str(png), "--out", str(media / name)],
+                    check=True,
+                    capture_output=True,
+                )
             png.unlink()
             body = f"{name} (file attached)"
         elif text.startswith("VOICE:"):
@@ -136,7 +149,14 @@ def build_c2(voice: bool = True) -> None:
         ("2026-08-10 12:00", s_name, "IMG:cn_162", "cn_162"),
         ("2026-09-05 14:20", b_name, "हमने जुलाई के बाद कोई माल नहीं लिया, सिर्फ बिल NS/2526/0110 का माल मिला था", "buyer_deny"),
     ]
-    ids = _write_chat(out / "seller" / "WhatsApp Chat with Mahajan Ji Jaipur", "Mahajan Ji Jaipur", docs, chat, voice=voice)
+    ids = _write_chat(
+        out / "seller" / "WhatsApp Chat with Mahajan Ji Jaipur",
+        "Mahajan Ji Jaipur",
+        docs,
+        chat,
+        voice=voice,
+        phone_docs={"inv_110"},
+    )
     key = {
         "case": "C2 unsigned bilties held by rule (SYNTHETIC)",
         "real_basis": ["data/real/cases/rani_sarees_v_prem_kumar_2025.json", "data/real/evidence_rules.md E1, E2, E6"],
@@ -217,7 +237,14 @@ def build_c4(voice: bool = True) -> None:
         ("2026-04-28 11:00", b_name, "Organza 150 piece mil gaya", "recv_319"),
         ("2026-05-06 15:30", b_name, "60k RTGS kiya tha 4 tareekh ko Zari bill ka", "pay_claim"),
     ]
-    ids = _write_chat(out / "seller" / "WhatsApp Chat with Agarwal Ji Kanpur", "Agarwal Ji Kanpur", docs, chat, voice=voice)
+    ids = _write_chat(
+        out / "seller" / "WhatsApp Chat with Agarwal Ji Kanpur",
+        "Agarwal Ji Kanpur",
+        docs,
+        chat,
+        voice=voice,
+        phone_docs={"inv_301"},
+    )
     rows = [
         {"Date": "04/05/26", "Narration": "RTGS CR-HDFC0001234-SHARMA ENTERPRISES", "Chq./Ref.No.": "HDFCR52026050499887766", "Value Dt": "04/05/26", "Withdrawal Amt.": "", "Deposit Amt.": "60000.00", "Closing Balance": "460000.00"},
         {"Date": "14/05/26", "Narration": "UPI-AGARWAL CLOTH HOUSE-agarwal@okhdfc", "Chq./Ref.No.": "613499887766", "Value Dt": "14/05/26", "Withdrawal Amt.": "", "Deposit Amt.": "6000.00", "Closing Balance": "466000.00"},

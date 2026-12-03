@@ -126,9 +126,11 @@ Subject to Surat jurisdiction.</p>
 
 
 def bilty_html(lr: str, date: str, frm: tuple, to: tuple, pkgs: str, goods: str, inv_ref: str | None,
-               freight: str | None, signed: bool, transporter: str) -> str:
-    sign = ('<span class="stamp">RECEIVED IN GOOD CONDITION<br>Gupta Vastra Bhandar</span> '
-            '<span class="hand">S. Gupta 07/03</span>') if signed else '<span style="color:#999">(not signed)</span>'
+               freight: str | None, signed: bool, transporter: str,
+               signed_by: str | None = None) -> str:
+    sig_line = signed_by or ("S. Gupta 07/03" if to[0] == "Gupta Vastra Bhandar" else f"Recd. {date[:5].replace('-', '/')}")
+    sign = (f'<span class="stamp">RECEIVED IN GOOD CONDITION<br>{to[0]}</span> '
+            f'<span class="hand">{sig_line}</span>') if signed else '<span style="color:#999">(not signed)</span>'
     return html_page(f"""
 <div class="c b" style="font-size:22px">{transporter}</div>
 <div class="c">Fleet owners & transport contractors · GSTIN 24AAXFS0000T1Z4</div>
