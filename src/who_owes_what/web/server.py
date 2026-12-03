@@ -28,7 +28,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from ..agent import (
     DRAFT_MODEL,
@@ -39,10 +39,16 @@ from ..agent import (
     anonymize_brief,
     apply_reply,
     approve_action,
+    bridge_status,
     check_outgoing_message,
+    fetch_latest_reply,
+    list_recent_chats,
+    render_settlement_packet,
     retrieve_relevant_evidence,
     run_agent,
+    send_action_via_whatsapp,
 )
+from ..evals import run_offline_benchmarks
 from ..ingest.normalize import amount as parse_amount
 from ..ingest.whatsapp import load_export, parse_text
 from ..ledger import compile_evidence, compute, load_case, load_evidence
@@ -367,6 +373,45 @@ class CaseStore:
             redacted = re.sub(r"\b\d{10}\b", "[PHONE]", redacted)
             return {"model": "fallback_regex", "source": f"offline ({e})", "original": raw_brief, "redacted": redacted, "entities": []}
 
+    def get_eval_results(self) -> dict[str, Any]:
+        eval_path = ROOT / "data" / "eval_results.json"
+        if eval_path.exists():
+            return json.loads(eval_path.read_text(encoding="utf-8"))
+        return run_offline_benchmarks()
+
+    def render_packet_html(self, case_id: str, *, anonymize: bool = False) -> str:
+        state, records = self._load_case(case_id)
+        meta = CASE_META.get(case_id) or self._custom_meta.get(case_id) or {"title": case_id}
+        return render_settlement_packet(state, records, meta=meta, anonymize=anonymize)
+
+    def send_whatsapp_action(self, case_id: str, *, action_id: str, recipient: str) -> dict[str, Any]:
+        state, _ = self._load_case(case_id)
+        act = next((a for a in state.actions if a.id == action_id), None)
+        if act is None:
+            raise KeyError(f"Unknown action: {action_id}")
+        res = send_action_via_whatsapp(act, recipient)
+        return {"whatsapp": res, "case": self.get_case_payload(case_id)}
+
+    def poll_whatsapp_reply(
+        self,
+        case_id: str,
+        *,
+        action_id: str,
+        chat_jid: str,
+        sender_party: str,
+        after_timestamp: str | None = None,
+    ) -> dict[str, Any]:
+        msg = fetch_latest_reply(chat_jid, after_timestamp=after_timestamp, transcribe_voice=True)
+        if not msg or not msg.get("text"):
+            return {"found": False, "message": None, "case": self.get_case_payload(case_id)}
+        updated = self.submit_reply(
+            case_id,
+            action_id=action_id,
+            sender_party=sender_party,
+            reply_text=msg["text"],
+        )
+        return {"found": True, "message": msg, "case": updated}
+
     def create_custom_case(
         self,
         *,
@@ -523,8 +568,31 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     self._send_json({"ok": True})
                     return
 
+                if path == "/api/evals":
+                    self._send_json(store.get_eval_results())
+                    return
+
+                if path == "/api/whatsapp/status":
+                    st = bridge_status()
+                    st["recent_chats"] = list_recent_chats(limit=12) if st["db_exists"] else []
+                    self._send_json(st)
+                    return
+
                 if path == "/api/cases":
                     self._send_json(store.list_cases())
+                    return
+
+                pm = re.fullmatch(r"/api/cases/([^/]+)/packet", path)
+                if pm:
+                    case_id = pm.group(1)
+                    qs = parse_qs(parsed.query)
+                    anon = (qs.get("anonymized") or ["0"])[0] in ("1", "true", "yes")
+                    html_out = store.render_packet_html(case_id, anonymize=anon).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(html_out)))
+                    self.end_headers()
+                    self.wfile.write(html_out)
                     return
 
                 if path.startswith("/api/cases/"):
@@ -600,6 +668,30 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     )
                     self._send_json(payload, HTTPStatus.CREATED)
                     return
+
+                wm = re.fullmatch(r"/api/cases/([^/]+)/whatsapp/(send|poll)", path)
+                if wm:
+                    case_id, verb = wm.group(1), wm.group(2)
+                    if verb == "send":
+                        self._send_json(
+                            store.send_whatsapp_action(
+                                case_id,
+                                action_id=str(body["action_id"]),
+                                recipient=str(body["recipient"]),
+                            )
+                        )
+                        return
+                    if verb == "poll":
+                        self._send_json(
+                            store.poll_whatsapp_reply(
+                                case_id,
+                                action_id=str(body["action_id"]),
+                                chat_jid=str(body["chat_jid"]),
+                                sender_party=str(body.get("sender_party") or "seller"),
+                                after_timestamp=body.get("after_timestamp"),
+                            )
+                        )
+                        return
 
                 m = re.fullmatch(r"/api/cases/([^/]+)/(reply|approve|reset|rerank|anonymize)", path)
                 if m:

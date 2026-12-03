@@ -124,3 +124,18 @@ def test_real_court_case_and_guard_red_team_and_custom_upload(server_url):
     with pytest.raises(urllib.error.HTTPError) as exc:
         _get(f"{server_url}/api/media/c1_seasonal_return/../../.env")
     assert exc.value.code == 404
+
+
+def test_evals_packet_and_whatsapp_status_endpoints(server_url):
+    st, raw, _ = _get(f"{server_url}/api/evals")
+    assert st == 200
+    ev = json.loads(raw)
+    assert ev["cases_and_courts"]["passed"] == 7
+    assert ev["adversarial_security"]["passed"] == 18
+
+    st, pkt, ct = _get(f"{server_url}/api/cases/c1_seasonal_return/packet")
+    assert st == 200 and "text/html" in ct
+    assert b"Section 65B" in pkt and b"Evidence SHA-256" in pkt and b"3,74,112" in pkt
+
+    st, raw_wa, _ = _get(f"{server_url}/api/whatsapp/status")
+    assert st == 200 and "reachable" in json.loads(raw_wa)

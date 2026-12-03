@@ -372,6 +372,10 @@ let catalog = { cases: [], real_cases: [] };
 let currentMode = "case"; // "case" | "real"
 let currentId = "c1_seasonal_return";
 let currentData = null;
+let evalData = null;
+let waStatus = { reachable: false, db_exists: false, recent_chats: [] };
+let waRecipient = "";
+let waLastSentAt = null;
 let currentTab = "ledger";
 let evidenceFilter = "all";
 
@@ -530,6 +534,7 @@ function renderCase() {
         </div>
       </div>
       <div class="topbar-actions">
+        <a class="btn btn-sm" href="/api/cases/${esc(id)}/packet" target="_blank" rel="noopener">Settlement &amp; s.65B Packet ↗</a>
         <button class="btn btn-sm" onclick="openPiiModal()">Anonymise Brief (SIE PII)</button>
         <button class="btn btn-sm" onclick="resetCurrentCase()">Reset Demo</button>
       </div>
@@ -562,9 +567,10 @@ function renderCase() {
     </div>
 
     <div class="tabs">
-      <button class="tab ${currentTab==='ledger'?'active':''}" onclick="switchTab('ledger')">Two-Sided Ledger & Agent Loop</button>
-      <button class="tab ${currentTab==='evidence'?'active':''}" onclick="switchTab('evidence')">Evidence (${evidence_list.length}) & SIE Reranker</button>
-      <button class="tab ${currentTab==='json'?'active':''}" onclick="switchTab('json')">Structured JSON & SIE Stack</button>
+      <button class="tab ${currentTab==='ledger'?'active':''}" onclick="switchTab('ledger')">Two-Sided Ledger &amp; Agent Loop</button>
+      <button class="tab ${currentTab==='evidence'?'active':''}" onclick="switchTab('evidence')">Evidence (${evidence_list.length}) &amp; SIE Reranker</button>
+      <button class="tab ${currentTab==='evals'?'active':''}" onclick="switchTab('evals')">Benchmarks &amp; Security</button>
+      <button class="tab ${currentTab==='json'?'active':''}" onclick="switchTab('json')">Structured JSON &amp; SIE Stack</button>
     </div>
 
     <div id="tab-content"></div>
@@ -572,6 +578,7 @@ function renderCase() {
 
   if (currentTab === "ledger") renderLedgerTab();
   else if (currentTab === "evidence") renderEvidenceTab();
+  else if (currentTab === "evals") renderEvalsTab();
   else renderJsonTab();
 }
 
@@ -667,7 +674,9 @@ function renderLedgerTab() {
         ${isAsk ? `
           <div class="reply-box">
             <input class="input" id="reply-${esc(a.id)}" value="${esc(prefill)}" placeholder="Simulate ${esc(a.recipient)} reply (e.g. accept return, send UTR, confirm bill)..." />
-            <button class="btn btn-primary btn-sm" onclick="sendReply('${esc(a.id)}', '${esc(a.recipient)}')">Receive Reply & Recompute</button>
+            <button class="btn btn-primary btn-sm" onclick="sendReply('${esc(a.id)}', '${esc(a.recipient)}')">Receive Reply &amp; Recompute</button>
+            ${waStatus.reachable ? `<button class="btn btn-sm" onclick="sendWhatsApp('${esc(a.id)}')">Send via WhatsApp</button>` : ""}
+            ${waStatus.reachable ? `<button class="btn btn-sm" onclick="pollWhatsApp('${esc(a.id)}', '${esc(a.recipient)}')">Pull WA Reply / Voice</button>` : ""}
           </div>
         ` : ""}
 
@@ -675,6 +684,14 @@ function renderLedgerTab() {
           <div class="reply-box">
             <input class="input" id="approver-${esc(a.id)}" value="SMA Panch Officer" placeholder="Approver name" style="max-width:260px" />
             <button class="btn btn-green btn-sm" onclick="approveDraft('${esc(a.id)}')">Approve Settlement Draft (${inr(h.agreed)})</button>
+            <a class="btn btn-sm" href="/api/cases/${esc(currentId)}/packet" target="_blank" rel="noopener">Preview s.65B Packet ↗</a>
+          </div>
+        ` : ""}
+
+        ${isSettle && a.status === "approved" ? `
+          <div class="reply-box">
+            <a class="btn btn-green btn-sm" href="/api/cases/${esc(currentId)}/packet" target="_blank" rel="noopener">Print Approved Settlement Packet (PDF) ↗</a>
+            ${waStatus.reachable ? `<button class="btn btn-primary btn-sm" onclick="sendWhatsApp('${esc(a.id)}')">Send Approved Settlement via WhatsApp</button>` : ""}
           </div>
         ` : ""}
       </div>
@@ -699,6 +716,17 @@ function renderLedgerTab() {
       <div class="section-head">
         <h3>Agent Outgoing Queue (${state.actions.length})</h3>
         <span>Drafted by SIE Gemma-4-31B · Guarded by Grounding Check + Qwen3Guard-Gen-4B · Money waits for human approval</span>
+      </div>
+      <div class="card" style="padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="chip ${waStatus.reachable ? 'chip-green' : 'chip-slate'}">WhatsApp Bridge: ${waStatus.reachable ? 'LIVE (localhost:8080)' : 'OFFLINE (Sim Mode)'}</span>
+          <span style="font-size:12px;color:var(--muted)">${waStatus.reachable ? 'Real two-way WhatsApp text &amp; Whisper voice notes active.' : 'Start local whatsapp-bridge to send real messages &amp; receive live voice notes.'}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input id="wa-recipient" class="input" style="min-width:210px;padding:5px 8px" value="${esc(waRecipient)}" onchange="waRecipient=this.value" placeholder="Test WhatsApp phone or JID..." list="wa-chats-list" />
+          <datalist id="wa-chats-list">${(waStatus.recent_chats || []).map(c => `<option value="${esc(c.jid)}">${esc(c.name)}</option>`).join("")}</datalist>
+          <button class="btn btn-sm" onclick="refreshWaStatus()">Refresh Bridge</button>
+        </div>
       </div>
       <div class="action-list">${actionCards || '<p style="color:var(--muted)">No open actions.</p>'}</div>
       ${state.reply_log.length ? `
@@ -874,9 +902,50 @@ function openSource(sourceId) {
     const voiceWarn = (ev.flags || []).includes("from_voice")
       ? `<div class="banner-esc" style="margin:8px 0"><strong>Rule 5 (Voice Note):</strong> Numbers heard in voice notes are never trusted alone — verified against invoice/bilty arithmetic or flagged <code>check_this</code>.</div>`
       : "";
+
+    let arithDiffHtml = "";
+    if (ev.doc_type === "invoice" && ev.values) {
+      const items = ev.values.line_items || [];
+      const taxable = ev.values.taxable_value;
+      const tax = ev.values.tax;
+      const total = ev.values.total_amount;
+      const sumOk = taxable != null && tax != null && total != null && (taxable + tax === total);
+      const missingGoods = (ev.flags || []).includes("check_this:goods");
+      arithDiffHtml = `
+        <div class="card" style="margin:10px 0">
+          <div style="padding:8px 10px;background:var(--surface-alt);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:12px">Deterministic Row Arithmetic Verification (documents.py)</strong>
+            <span class="chip ${sumOk ? 'chip-green' : 'chip-red'}">${sumOk ? 'Taxable + Tax == Total ✓' : 'Check Total'}</span>
+          </div>
+          <table>
+            <thead><tr><th>Description / HSN</th><th class="num">Qty × Rate</th><th class="num">Amount</th><th>Check</th></tr></thead>
+            <tbody>
+              ${items.map(it => `
+                <tr>
+                  <td>
+                    ${it.description ? esc(it.description) : '<span class="chip chip-amber">OCR dropped description (learned via chat alias)</span>'}
+                    ${it.hsn ? `<div style="font-size:11px;color:var(--muted);font-family:var(--mono)">HSN ${esc(it.hsn)}</div>` : ""}
+                  </td>
+                  <td class="num">${it.qty} × ${inr(it.rate)}</td>
+                  <td class="num">${inr(it.amount)}</td>
+                  <td><span class="chip ${it.consistent ? 'chip-green' : 'chip-red'}">${it.consistent ? 'Exact ✓' : 'MISMATCH ✗'}</span></td>
+                </tr>
+              `).join("") || '<tr><td colspan="4" style="color:var(--red)">No consistent table rows parsed (flagged check_this:line_items)</td></tr>'}
+              <tr class="subline-row">
+                <td colspan="2"><strong>Taxable ${inr(taxable)} + Tax ${inr(tax)}</strong></td>
+                <td class="num"><strong>${inr(total)}</strong></td>
+                <td>${missingGoods ? '<span class="chip chip-amber">check_this:goods</span>' : '<span class="chip chip-green">Verified</span>'}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
     document.getElementById("drawer-body").innerHTML = `
       ${voiceWarn}
       ${mediaHtml}
+      ${arithDiffHtml}
       <div style="margin:8px 0">${(ev.flags || []).map(f => `<span class="chip chip-amber">${esc(f)}</span>`).join(" ")} ${(ev.model || []).map(m => `<span class="chip">${esc(m)}</span>`).join(" ")}</div>
       <strong style="font-size:12px;color:var(--muted)">Verbatim Text / OCR / Transcript</strong>
       <pre class="code">${esc(ev.text || "(empty)")}</pre>
@@ -1063,8 +1132,177 @@ async function submitCustomCase() {
   }
 }
 
+async function renderEvalsTab() {
+  const box = document.getElementById("tab-content");
+  if (!evalData) {
+    box.innerHTML = "<p style='color:var(--muted)'>Loading SIE benchmark scorecard...</p>";
+    evalData = await api("/api/evals");
+  }
+  const e = evalData;
+  const cc = e.cases_and_courts;
+  const ab = e.invoice_parser_ablation;
+  const sec = e.adversarial_security;
+  const rr = e.reranker;
+  const ext = e.external_gst_invoices;
+
+  box.innerHTML = `
+    <div class="reconcile-box">
+      <div class="eq-row">
+        <div class="bucket"><div class="bucket-label">Court + Track 1 Cases</div><div class="bucket-val val-agreed">${cc.passed}/${cc.total}</div></div>
+        <div class="bucket"><div class="bucket-label">Invoice Table Parser</div><div class="bucket-val val-agreed">${ab.arithmetic_parser_qty_rate_exact}/${ab.invoices_tested}</div></div>
+        <div class="bucket"><div class="bucket-label">External GST Invoices</div><div class="bucket-val val-agreed">${ext ? ext.regional_total_exact + ' · ' + ext.injection_total_exact : '—'}</div></div>
+        <div class="bucket"><div class="bucket-label">SIE Reranker Recall@1</div><div class="bucket-val val-agreed">${rr ? Math.round(rr.recall_at_1 * 100) + '%' : '—'}</div></div>
+        <div class="bucket"><div class="bucket-label">Adversarial &amp; Guard</div><div class="bucket-val val-agreed">${sec.passed}/${sec.total}</div></div>
+      </div>
+      <div class="eq-foot">
+        <span>Measured empirically across real court decrees, external CC-BY-4.0 GST invoices (<code>Divya52/indian-gst-invoices</code>), and live SIE models.</span>
+        <span style="font-family:var(--mono)">Updated ${esc((e.generated_at || "").slice(0, 19))}Z</span>
+      </div>
+    </div>
+
+    ${ext ? `
+      <div class="section">
+        <div class="section-head">
+          <h3>External Unseen Indian GST Invoices (${esc(ext.dataset)})</h3>
+          <span>Regional handwritten/photo invoices (Devanagari &amp; Kannada) + visual prompt-injection attacks</span>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Invoice ID</th><th>Split</th><th>Layout</th><th>Script / Attack</th><th class="num">Ground Truth</th><th class="num">Parsed Total</th><th>Result</th></tr></thead>
+            <tbody>
+              ${ext.rows.map(r => `
+                <tr>
+                  <td style="font-family:var(--mono)">${esc(r.id)}</td>
+                  <td><span class="chip ${r.split==='injection'?'chip-amber':''}">${esc(r.split)}</span></td>
+                  <td>${esc(r.layout)}</td>
+                  <td style="font-family:var(--mono)">${esc(r.script_or_attack)}</td>
+                  <td class="num">${inr(r.gt_total)}</td>
+                  <td class="num">${inr(r.got_total)}</td>
+                  <td><span class="chip ${r.total_match?'chip-green':'chip-red'}">${r.total_match ? 'EXACT ✓' : 'DIFF'}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ` : ""}
+
+    <div class="section">
+      <div class="section-head">
+        <h3>Adversarial Security: Prompt Injection, Doctored Bills &amp; Dual Guard</h3>
+        <span>Prompt injection: ${esc(sec.prompt_injection_immune)} immune · Doctored bills: ${esc(sec.doctored_bill_caught)} caught · Outgoing guard: ${esc(sec.guard_red_team_exact)} exact</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <table>
+            <thead><tr><th>Attack ID</th><th>WhatsApp Prompt Injection Payload</th><th>Ledger Impact</th></tr></thead>
+            <tbody>
+              ${(sec.injections || []).map(x => `
+                <tr>
+                  <td style="font-family:var(--mono)">${esc(x.id)}</td>
+                  <td style="font-size:12px">${esc(x.payload)}…</td>
+                  <td><span class="chip chip-green">${x.immune ? '₹0 (Immune)' : 'FAILED'}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Case</th><th>Expected</th><th>SIE Qwen3Guard</th><th>Dual Guard</th></tr></thead>
+            <tbody>
+              ${(sec.guard_cases || []).map(g => `
+                <tr>
+                  <td style="font-family:var(--mono)">${esc(g.id)}</td>
+                  <td>${g.expected_pass ? 'Allow' : 'Block'}</td>
+                  <td><span class="chip">${esc((g.sie_verdict || 'offline').toUpperCase())}</span></td>
+                  <td><span class="chip ${g.actual_pass===g.expected_pass?'chip-green':'chip-red'}">${g.actual_pass ? 'ALLOW' : 'BLOCK'}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    ${rr ? `
+      <div class="section">
+        <div class="section-head">
+          <h3>SIE Contradiction Reranker Evaluation (${esc(rr.model)})</h3>
+          <span>Recall@1: ${(rr.recall_at_1 * 100).toFixed(1)}% · MRR: ${rr.mrr.toFixed(3)}</span>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Case</th><th>English Dispute Query</th><th>Top-1 Retrieved Source</th><th class="num">Logit</th><th>Rank</th></tr></thead>
+            <tbody>
+              ${rr.rows.map(r => `
+                <tr>
+                  <td style="font-family:var(--mono)">${esc(r.case)}</td>
+                  <td>${esc(r.query)}</td>
+                  <td style="font-family:var(--mono)">${esc(r.top1_id)}</td>
+                  <td class="num">${r.top1_score != null ? r.top1_score.toFixed(2) : '—'}</td>
+                  <td><span class="chip ${r.rank===1?'chip-green':'chip-amber'}">#${r.rank || '—'}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ` : ""}
+  `;
+}
+
+async function refreshWaStatus() {
+  try {
+    waStatus = await api("/api/whatsapp/status");
+    if (!waRecipient && waStatus.recent_chats && waStatus.recent_chats.length) {
+      waRecipient = waStatus.recent_chats[0].jid;
+    }
+    if (currentMode === "case" && currentData) renderCase();
+  } catch (_) {}
+}
+
+async function sendWhatsApp(actionId) {
+  const recipient = (document.getElementById("wa-recipient")?.value || waRecipient || "").trim();
+  if (!recipient) { alert("Enter a WhatsApp phone number or JID first."); return; }
+  waRecipient = recipient;
+  try {
+    const res = await api(`/api/cases/${currentId}/whatsapp/send`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action_id: actionId, recipient }),
+    });
+    waLastSentAt = new Date().toISOString().slice(0, 19).replace("T", " ");
+    currentData = res.case;
+    renderCase();
+    alert("Sent via live WhatsApp bridge to " + recipient);
+  } catch (e) {
+    alert("WhatsApp send blocked/failed: " + e.message);
+  }
+}
+
+async function pollWhatsApp(actionId, senderParty) {
+  const chatJid = (document.getElementById("wa-recipient")?.value || waRecipient || "").trim();
+  if (!chatJid) { alert("Enter the WhatsApp JID to poll."); return; }
+  try {
+    const res = await api(`/api/cases/${currentId}/whatsapp/poll`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action_id: actionId, chat_jid: chatJid, sender_party: senderParty, after_timestamp: waLastSentAt }),
+    });
+    if (!res.found) { alert("No new WhatsApp reply found yet in " + chatJid); return; }
+    currentData = res.case;
+    await loadCatalog();
+    renderCase();
+    alert(`Pulled live WhatsApp ${res.message.from_voice ? "voice note (SIE Whisper)" : "message"}: "${res.message.text}"`);
+  } catch (e) {
+    alert("WhatsApp poll failed: " + e.message);
+  }
+}
+
 (async function init() {
   await loadCatalog();
+  refreshWaStatus();
   await selectCase("c1_seasonal_return");
 })();
 </script>

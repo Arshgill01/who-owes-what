@@ -21,7 +21,18 @@ Superlinked has permission to republish this project as an example.
 - [x] Synthetic cases C2–C5 (`data/cases/c2_unsigned_bilties/` … `c5_broker_default_escalate/`)
 - [x] Agent loop: multilingual question drafting (`Gemma-4-31B`), dual guard (`Qwen3Guard-Gen-4B` + grounding guard), reply re-computation, human approval gate (`src/who_owes_what/agent/`)
 - [x] Additional SIE CPU-VM capabilities: semantic contradiction reranking (`Qwen/Qwen3-Reranker-0.6B`) + PII-redacted panel briefs (`superlinked/pii-redact`)
-- [x] Interactive Case-Desk Web UI: all 5 cases + 2 real court decrees, clickable source/photo/audio viewer, live reply recompute, guard red-team tester, custom upload (`src/who_owes_what/web/`)
+- [x] Interactive Case-Desk Web UI: all 5 cases + 2 real court decrees, clickable source/photo/audio viewer with deterministic Bill↔Arithmetic diff, live reply recompute, guard red-team tester, custom upload, printable **Panch Panel Settlement & s.65B Audit Packet**, and optional **live two-way WhatsApp bridge** hookup (`src/who_owes_what/web/`)
+- [x] Quantitative SIE & adversarial benchmark suite (`src/who_owes_what/evals/suite.py`, `data/eval_results.json`)
+
+## Measured Benchmarks (`data/eval_results.json`)
+
+| Evaluation | Result | Notes |
+|---|---|---|
+| Real Delhi Commercial Court decrees (2025) + Track 1 cases C1–C5 | **7 / 7** (`₹0` diff) | *Rani Sarees* (`₹2,82,191`), *Samunder Saree* (`₹3,98,238`), C1–C5 exact |
+| Invoice table parser ablation (`documents.py` vs raw GLiNER2) | **14 / 14** (`100%`) | Raw GLiNER2 got `0/3` qty/rate on C1 (HSN→qty, GST%→rate) |
+| External unseen Indian GST invoices (`Divya52/indian-gst-invoices`, CC-BY-4.0) | **5 / 5** regional · **5 / 5** injection | Devanagari handwritten + Kannada photos + `total_zero`/`gstin_swap` visual prompt injections |
+| SIE Semantic Contradiction Reranker (`Qwen/Qwen3-Reranker-0.6B`, CPU VM) | **100% Recall@1** (`MRR 1.000`) | 6/6 English queries over Hinglish, Hindi voice transcripts, and chats |
+| Adversarial Security Suite (Prompt Injections + Doctored Bills + Dual Guard) | **18 / 18** (`100%`) | 6/6 WhatsApp prompt injections `₹0` impact; 4/4 tampered bills flagged; 8/8 `Qwen3Guard` + grounding checks exact |
 
 ## Closest existing product (and what we handle that it doesn't)
 
