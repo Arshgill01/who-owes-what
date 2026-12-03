@@ -105,3 +105,67 @@ def guard(
         temperature=0.0,
     )
     return parse_guard_output(raw)
+
+
+def rerank(
+    query: str,
+    texts: list[str],
+    *,
+    model: str = "Qwen/Qwen3-Reranker-0.6B",
+    instruction: str | None = None,
+) -> list[float]:
+    """Disk-cached cross-encoder reranking via SIE (runs free on CPU VM)."""
+    if not texts:
+        return []
+    kwargs: dict[str, Any] = {"instruction": instruction} if instruction else {}
+    path = CACHE / f"rerank_{_key(model, {'query': query, 'texts': texts}, kwargs)}.json"
+    if path.exists():
+        return json.loads(path.read_text())["scores"]
+    result = client(model).score(
+        model,
+        {"text": query},
+        [{"text": t} for t in texts],
+        **(kwargs),
+    )
+    raw_scores = result.get("scores") if isinstance(result, dict) else getattr(result, "scores", [])
+    ordered = [0.0] * len(texts)
+    for pos, entry in enumerate(raw_scores or []):
+        if isinstance(entry, dict):
+            item_id = str(entry.get("item_id", f"item-{pos}"))
+            idx = int(item_id.rsplit("-", 1)[-1]) if "-" in item_id else pos
+            val = float(entry.get("score", 0.0))
+            if 0 <= idx < len(ordered):
+                ordered[idx] = round(val, 4)
+        else:
+            ordered[pos] = round(float(entry), 4)
+    scores = ordered
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"scores": scores}, ensure_ascii=False))
+    return scores
+
+
+def redact_pii(text: str, *, model: str = "superlinked/pii-redact") -> dict[str, Any]:
+    """Disk-cached PII redaction via SIE (runs free on CPU VM) for anonymised panel briefs."""
+    if not text.strip():
+        return {"redacted": text, "entities": []}
+    res = extract(model, {"text": text})
+    data = res.get("data") or {}
+    entities = res.get("entities") or []
+    redacted = data.get("redacted_text") or data.get("text")
+    if not redacted:
+        # Merge overlapping spans before replacing right-to-left
+        raw_spans = sorted(
+            (e for e in entities if isinstance(e, dict) and "start" in e and "end" in e),
+            key=lambda e: (e["start"], -e["end"]),
+        )
+        merged: list[dict[str, Any]] = []
+        for sp in raw_spans:
+            if not merged or sp["start"] >= merged[-1]["end"]:
+                merged.append(dict(sp))
+            elif sp["end"] > merged[-1]["end"]:
+                merged[-1]["end"] = sp["end"]
+        redacted = text
+        for sp in reversed(merged):
+            lbl = str(sp.get("label") or sp.get("type") or "PII").upper()
+            redacted = redacted[: sp["start"]] + f"[{lbl}]" + redacted[sp["end"] :]
+    return {"redacted": redacted, "entities": entities}

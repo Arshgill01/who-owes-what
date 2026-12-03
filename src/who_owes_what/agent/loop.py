@@ -199,6 +199,11 @@ def plan_actions(
     escalated = bool(esc_flags)
     esc_reason = "; ".join(f.message for f in esc_flags) if esc_flags else None
     if escalated:
+        esc_nums = {compiled.hisaab.claimed, compiled.hisaab.agreed, compiled.hisaab.held_by_rule, compiled.hisaab.unanswered}
+        for n_str in re.findall(r"\b\d[\d,]*\b", esc_reason or ""):
+            val = int(n_str.replace(",", ""))
+            if val >= 100:
+                esc_nums.add(val)
         actions.append(
             OutgoingAction(
                 id=next_id("ESC"),
@@ -207,7 +212,7 @@ def plan_actions(
                 language="english",
                 line_id=None,
                 sources=list(dict.fromkeys(s for f in esc_flags for s in f.sources)),
-                allowed_numbers=[compiled.hisaab.claimed, compiled.hisaab.agreed, compiled.hisaab.held_by_rule, compiled.hisaab.unanswered],
+                allowed_numbers=sorted(esc_nums),
                 fact_brief=(
                     f"Case escalated to panch panel: {esc_reason}. "
                     f"Claimed ₹{inr(compiled.hisaab.claimed)}, Agreed ₹{inr(compiled.hisaab.agreed)}, "
