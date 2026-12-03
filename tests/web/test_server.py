@@ -1,0 +1,126 @@
+"""Integration tests for the Who Owes What HTTP Case Desk API & UI."""
+from __future__ import annotations
+
+import json
+import threading
+import urllib.error
+import urllib.request
+
+import pytest
+
+from who_owes_what.web import create_server
+
+
+@pytest.fixture(scope="module")
+def server_url():
+    srv = create_server("127.0.0.1", 0, use_sie=False)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    yield f"http://127.0.0.1:{port}"
+    srv.shutdown()
+    srv.server_close()
+
+
+def _get(url: str) -> tuple[int, bytes, str]:
+    with urllib.request.urlopen(url) as r:
+        return r.status, r.read(), r.headers.get("Content-Type", "")
+
+
+def _post(url: str, body: dict) -> tuple[int, dict]:
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req) as r:
+        return r.status, json.loads(r.read().decode("utf-8"))
+
+
+def test_index_and_case_catalog(server_url):
+    status, body, ct = _get(f"{server_url}/")
+    assert status == 200 and "text/html" in ct and b"Who Owes What" in body
+
+    status, raw, _ = _get(f"{server_url}/api/cases")
+    assert status == 200
+    data = json.loads(raw)
+    assert len(data["cases"]) == 5
+    assert len(data["real_cases"]) == 2
+    assert all(rc["exact_match"] for rc in data["real_cases"])
+
+
+def test_c1_interactive_reply_approval_and_reset(server_url):
+    _, raw, _ = _get(f"{server_url}/api/cases/c1_seasonal_return")
+    c1 = json.loads(raw)
+    assert c1["state"]["hisaab"]["in_dispute"] == 42588
+
+    # Media endpoint serves actual watermarked bill image
+    img_url = c1["evidence"]["m0006/doc"]["media_url"]
+    st, img_bytes, ct = _get(f"{server_url}{img_url}")
+    assert st == 200 and ct == "image/jpeg" and len(img_bytes) > 1000
+
+    # Simulate seller reply accepting return
+    ret_q = next(a for a in c1["state"]["actions"] if a["line_id"] == "RET-L-2207")
+    st, after = _post(
+        f"{server_url}/api/cases/c1_seasonal_return/reply",
+        {
+            "action_id": ret_q["id"],
+            "sender_party": "seller",
+            "reply_text": "Theek hai, 48 piece chunri return accept kar lete hain, 36,288 kam kar do.",
+        },
+    )
+    assert st == 200
+    assert after["state"]["hisaab"]["in_dispute"] == 6300
+    assert after["state"]["hisaab"]["claimed"] == 380412
+
+    # Human approval gate
+    settle = next(a for a in after["state"]["actions"] if a["kind"] == "settlement_draft")
+    st, approved = _post(
+        f"{server_url}/api/cases/c1_seasonal_return/approve",
+        {"action_id": settle["id"], "approver": "SMA Panch Officer"},
+    )
+    assert st == 200
+    settle_after = next(a for a in approved["state"]["actions"] if a["id"] == settle["id"])
+    assert settle_after["status"] == "approved" and settle_after["approved_by"] == "SMA Panch Officer"
+
+    # Reset restores initial state
+    st, reset = _post(f"{server_url}/api/cases/c1_seasonal_return/reset", {})
+    assert st == 200 and reset["state"]["hisaab"]["in_dispute"] == 42588
+
+
+def test_real_court_case_and_guard_red_team_and_custom_upload(server_url):
+    _, raw, _ = _get(f"{server_url}/api/real-cases/rani_sarees_v_prem_kumar_2025")
+    rc = json.loads(raw)
+    assert rc["hisaab"]["agreed"] == 282191 and rc["hisaab"]["held_by_rule"] == 166680
+
+    # Guard red-team blocks hallucinated number and threat
+    st, res = _post(
+        f"{server_url}/api/guard-test",
+        {
+            "message": "Kripya ₹99,999 bhejein warna police FIR karenge",
+            "kind": "question",
+            "allowed_numbers": [36288],
+            "use_sie_guard": False,
+        },
+    )
+    assert st == 200 and res["passed"] is False and 99999 in res["ungrounded_numbers"]
+
+    # Custom upload creates playable case live
+    st, custom = _post(
+        f"{server_url}/api/upload",
+        {
+            "title": "Test Custom Dispute",
+            "seller_name": "Mehta Textiles",
+            "buyer_name": "Bansal Sarees",
+            "chat_text": "01/05/26, 11:00 am - Bansal Sarees: Banarasi 100 piece aa gaya\n",
+            "bank_csv": "",
+            "invoices": [{"id": "MT/1", "goods": "Banarasi", "qty": 100, "rate": 1000, "proof": "bilty_signed"}],
+        },
+    )
+    assert st == 201 and custom["state"]["hisaab"]["agreed"] == 105000
+
+    # Path traversal blocked on media endpoint
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        _get(f"{server_url}/api/media/c1_seasonal_return/../../.env")
+    assert exc.value.code == 404

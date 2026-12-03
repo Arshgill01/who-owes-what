@@ -20,7 +20,8 @@ Superlinked has permission to republish this project as an example.
 - [x] Reference/bank matching & evidence-to-ledger compilation (`src/who_owes_what/ledger/match.py`, `compile.py`)
 - [x] Synthetic cases C2–C5 (`data/cases/c2_unsigned_bilties/` … `c5_broker_default_escalate/`)
 - [x] Agent loop: multilingual question drafting (`Gemma-4-31B`), dual guard (`Qwen3Guard-Gen-4B` + grounding guard), reply re-computation, human approval gate (`src/who_owes_what/agent/`)
-- [ ] UI: three numbers, items with both sides' proof, source pane
+- [x] Additional SIE CPU-VM capabilities: semantic contradiction reranking (`Qwen/Qwen3-Reranker-0.6B`) + PII-redacted panel briefs (`superlinked/pii-redact`)
+- [x] Interactive Case-Desk Web UI: all 5 cases + 2 real court decrees, clickable source/photo/audio viewer, live reply recompute, guard red-team tester, custom upload (`src/who_owes_what/web/`)
 
 ## Closest existing product (and what we handle that it doesn't)
 
@@ -32,8 +33,9 @@ Superlinked has permission to republish this project as an example.
 
 ```bash
 uv sync
-uv run pytest                                                          # offline test suite
+uv run pytest                                                          # offline test suite (55 tests)
 scripts/vm/tunnel.sh                                                   # forward VM SIE text server to :8090
+uv run python -m who_owes_what.web.server --port 8000                  # open http://127.0.0.1:8000
 uv run python -m who_owes_what.ingest.pipeline data/cases/c1_seasonal_return
 ```
 

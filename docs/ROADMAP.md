@@ -25,7 +25,9 @@ Target: **Infer-a-thon 2026 (Track 1: Agentic Businesses in India)** — deadlin
   - [x] C4: messy payment vs bank statement (different firm name + ₹6,000 distractor → UTR confirmation loop)
   - [x] C5: broker-introduced buyer (>6 months overdue → SMA blacklist escalation, no auto-settlement)
 
+- [x] UI: interactive Case-Desk web app (`src/who_owes_what/web/`) — reconciliation equation bar, two-sided ledger + court proofs, clickable source/photo/audio inspector, live reply & recompute loop, human approval gate, SIE `Qwen3-Reranker-0.6B` semantic search, `superlinked/pii-redact` panel brief anonymiser, guardrail red-team tester, real court decree tab, and custom WhatsApp/CSV upload
+- [x] Additional SIE CPU-VM capabilities (`Qwen/Qwen3-Reranker-0.6B` + `superlinked/pii-redact`)
+
 ## In progress / next
 
-- [ ] UI: three headline numbers (`claimed / agreed / in dispute + held`), line items with both sides' proof, clickable source citations, approval gate
-- [ ] Submission pack: README polish (closest existing product comparison), demo video, ≤10-slide deck
+- [ ] Submission pack: demo video, ≤10-slide pitch deck, final README screenshots & live URL check

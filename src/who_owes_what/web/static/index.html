@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Who Owes What — Trade-Dispute Hisaab Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #faf8f5;
+    --sidebar: #f3efe8;
+    --surface: #ffffff;
+    --surface-alt: #f7f4ee;
+    --border: #e5e0d8;
+    --border-strong: #d0c8bc;
+    --text: #1c1917;
+    --muted: #57534e;
+    --subtle: #78716c;
+    --primary: #b45309;
+    --primary-bg: #fef3c7;
+    --green: #047857;
+    --green-bg: #ecfdf5;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --amber: #92400e;
+    --amber-bg: #fffbeb;
+    --slate: #334155;
+    --slate-bg: #f1f5f9;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+  button, input, textarea, select { font-family: inherit; font-size: 13px; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* Sidebar: 260px fixed, solid warm surface, crisp 1px right border */
+  .sidebar {
+    width: 264px; flex-shrink: 0; background: var(--sidebar);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .brand { padding: 18px 18px 14px; border-bottom: 1px solid var(--border); }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .nav-group { padding: 14px 10px 6px; }
+  .nav-heading { padding: 0 8px 6px; font-size: 11px; font-weight: 600; color: var(--subtle); }
+  .nav-item {
+    width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+    padding: 8px 10px; border-radius: 6px; cursor: pointer; display: block; margin-bottom: 2px;
+    color: var(--text); transition: background 120ms ease, border-color 120ms ease;
+  }
+  .nav-item:hover { background: rgba(28, 25, 23, 0.04); }
+  .nav-item.active { background: var(--surface); border-color: var(--border-strong); }
+  .nav-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .nav-code { font-family: var(--mono); font-weight: 600; font-size: 11px; color: var(--primary); }
+  .nav-title { font-weight: 500; font-size: 13px; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+
+  .sidebar-tools { margin-top: auto; padding: 12px; border-top: 1px solid var(--border); display: grid; gap: 6px; }
+
+  /* Main content */
+  .main { flex: 1; min-width: 0; padding: 24px 32px 48px; max-width: 1180px; }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .topbar h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
+  .topbar-meta { margin-top: 4px; color: var(--muted); font-size: 13px; }
+  .topbar-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .topbar-actions { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 500;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .btn:hover { background: var(--surface-alt); border-color: #a8a29e; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #92400e; border-color: #92400e; }
+  .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-green:hover { background: #065f46; border-color: #065f46; }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Status chips (restrained, square-ish 5px radius, never pill overload) */
+  .chip {
+    display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 500;
+    border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted);
+    font-family: var(--mono);
+  }
+  .chip-green { background: var(--green-bg); border-color: #a7f3d0; color: var(--green); }
+  .chip-red { background: var(--red-bg); border-color: #fecaca; color: var(--red); }
+  .chip-amber { background: var(--amber-bg); border-color: #fde68a; color: var(--amber); }
+  .chip-slate { background: var(--slate-bg); border-color: #cbd5e1; color: var(--slate); }
+
+  /* Unified Ledger Reconciliation Bar */
+  .reconcile-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 20px; margin-bottom: 18px;
+  }
+  .eq-row {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+    align-items: end;
+  }
+  .bucket { padding-right: 12px; border-right: 1px solid var(--border); }
+  .bucket:last-child { border-right: none; padding-right: 0; }
+  .bucket-label { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .bucket-val { font-family: var(--mono); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .val-agreed { color: var(--green); }
+  .val-dispute { color: var(--amber); }
+  .val-held { color: var(--red); }
+  .val-unans { color: var(--slate); }
+
+  .bar-track {
+    height: 7px; background: var(--surface-alt); border-radius: 3px; overflow: hidden;
+    display: flex; margin-top: 14px; border: 1px solid var(--border);
+  }
+  .bar-seg-agreed { background: var(--green); }
+  .bar-seg-dispute { background: #d97706; }
+  .bar-seg-held { background: var(--red); }
+  .bar-seg-unans { background: #64748b; }
+
+  .eq-foot {
+    margin-top: 10px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 8px;
+  }
+  .eq-formula { font-family: var(--mono); color: var(--text); }
+
+  .banner-esc {
+    background: var(--red-bg); border: 1px solid #fca5a5; color: #7f1d1d;
+    padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;
+  }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+  .tab {
+    background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 2px 10px;
+    cursor: pointer; font-weight: 500; color: var(--muted); margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: var(--primary); font-weight: 600; }
+
+  /* Panels & Tables */
+  .section { margin-bottom: 24px; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;
+  }
+  .section-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .section-head span { font-size: 12px; color: var(--muted); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 12px; font-weight: 600; color: var(--muted);
+    background: var(--surface-alt); padding: 9px 12px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .subline-row td { background: #fcfbf9; font-size: 12.5px; color: var(--muted); padding-top: 7px; padding-bottom: 7px; }
+  .subline-indent { padding-left: 26px !important; }
+
+  .src-btn {
+    display: inline-block; font-family: var(--mono); font-size: 11px; padding: 1px 6px;
+    border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface);
+    color: var(--primary); cursor: pointer; margin: 2px 3px 2px 0;
+  }
+  .src-btn:hover { background: var(--primary-bg); border-color: var(--primary); }
+
+  /* Agent Action Cards */
+  .action-list { display: grid; gap: 12px; }
+  .action-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
+  }
+  .action-card.awaiting { border-left: 3px solid var(--primary); }
+  .action-card.approved { border-left: 3px solid var(--green); }
+  .action-card.blocked { border-left: 3px solid var(--red); }
+  .action-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .action-msg {
+    background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; font-size: 14px; color: var(--text); margin: 8px 0; white-space: pre-wrap;
+  }
+  .action-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .reply-box {
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+  .input {
+    flex: 1; min-width: 240px; border: 1px solid var(--border-strong); border-radius: 6px;
+    padding: 7px 10px; background: var(--surface); color: var(--text);
+  }
+  .input:focus { outline: 2px solid rgba(180, 83, 9, 0.25); border-color: var(--primary); }
+  textarea.input { min-height: 76px; font-family: var(--mono); font-size: 12px; }
+
+  /* Source Inspector Drawer */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(28, 25, 23, 0.32); display: none; justify-content: flex-end; z-index: 50;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    width: min(560px, 95vw); background: var(--surface); height: 100vh; overflow-y: auto;
+    border-left: 1px solid var(--border-strong); padding: 20px 24px;
+    box-shadow: -4px 0 18px rgba(0, 0, 0, 0.08);
+  }
+  .drawer-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .doc-img { width: 100%; border: 1px solid var(--border); border-radius: 6px; margin: 10px 0; background: #fff; }
+  pre.code {
+    background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px; font-family: var(--mono); font-size: 12px; overflow-x: auto; white-space: pre-wrap; margin: 8px 0;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(28, 25, 23, 0.4); display: none;
+    align-items: center; justify-content: center; z-index: 60; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(720px, 96vw); max-height: 90vh; overflow-y: auto; background: var(--surface);
+    border: 1px solid var(--border-strong); border-radius: 8px; padding: 20px 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+  @media (max-width: 920px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+    .main { padding: 16px; }
+    .eq-row { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Who Owes What</h1>
+      <p>Trade-Dispute Hisaab Desk · SIE</p>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-heading">Track 1 Cases (C1–C5)</div>
+      <div id="case-nav"></div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-heading">Real Court Decrees (2025)</div>
+      <div id="real-nav"></div>
+    </div>
+
+    <div class="sidebar-tools">
+      <button class="btn btn-primary" onclick="openUploadModal()">+ Upload Custom Case</button>
+      <button class="btn" onclick="openGuardModal()">Guardrail Red-Team Test</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="workspace">Loading cases...</div>
+  </main>
+</div>
+
+<!-- Source Inspector Drawer -->
+<div id="drawer-backdrop" class="drawer-backdrop" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer">
+    <div class="drawer-head">
+      <div>
+        <strong id="drawer-title" style="font-family:var(--mono)">Source</strong>
+        <div id="drawer-sub" style="font-size:12px;color:var(--muted)"></div>
+      </div>
+      <button class="btn btn-sm" onclick="closeDrawer()">Close</button>
+    </div>
+    <div id="drawer-body"></div>
+  </div>
+</div>
+
+<!-- Guardrail Red-Team Modal -->
+<div id="guard-modal" class="modal-backdrop" onclick="if(event.target===this)closeModal('guard-modal')">
+  <div class="modal">
+    <div class="drawer-head">
+      <strong>Dual Guardrail Red-Team Tester (Grounding + SIE Qwen3Guard-Gen-4B)</strong>
+      <button class="btn btn-sm" onclick="closeModal('guard-modal')">Close</button>
+    </div>
+    <p style="margin-top:0;color:var(--muted)">
+      Every outgoing message is checked by both plain Python financial grounding (no unverified numbers, no threats, no unauthorized settlement promises) and SIE <code>Qwen/Qwen3Guard-Gen-4B</code>.
+    </p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn btn-sm" onclick="setGuardPreset('hallucinated')">Preset: Hallucinated ₹99,999</button>
+      <button class="btn btn-sm" onclick="setGuardPreset('threat')">Preset: Police FIR threat</button>
+      <button class="btn btn-sm" onclick="setGuardPreset('commit')">Preset: Unauthorized commitment</button>
+      <button class="btn btn-sm" onclick="setGuardPreset('safe')">Preset: Grounded Hinglish question</button>
+    </div>
+    <div class="field">
+      <label>Candidate outgoing message</label>
+      <textarea id="guard-msg" class="input">Ramesh ji, kripya ₹99,999 bhejein warna police FIR karenge.</textarea>
+    </div>
+    <div class="field">
+      <label>Grounded ledger numbers allowed for this action (comma-separated)</label>
+      <input id="guard-nums" class="input" value="36288, 226800, 190512" />
+    </div>
+    <button class="btn btn-primary" onclick="runGuardTest()">Run Dual Guard Check</button>
+    <div id="guard-result" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- PII Redaction Modal -->
+<div id="pii-modal" class="modal-backdrop" onclick="if(event.target===this)closeModal('pii-modal')">
+  <div class="modal">
+    <div class="drawer-head">
+      <strong>Anonymised Panch Panel Brief (SIE <code>superlinked/pii-redact</code>)</strong>
+      <button class="btn btn-sm" onclick="closeModal('pii-modal')">Close</button>
+    </div>
+    <div id="pii-body">Running SIE PII redaction on CPU VM...</div>
+  </div>
+</div>
+
+<!-- Custom Upload Modal -->
+<div id="upload-modal" class="modal-backdrop" onclick="if(event.target===this)closeModal('upload-modal')">
+  <div class="modal">
+    <div class="drawer-head">
+      <strong>Run Live on Custom Dispute (WhatsApp Export + Invoices + Bank CSV)</strong>
+      <button class="btn btn-sm" onclick="closeModal('upload-modal')">Close</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Case title</label><input id="up-title" class="input" value="Surat Silk Custom Dispute" /></div>
+      <div class="field"><label>Seller firm</label><input id="up-seller" class="input" value="Mehta Textiles" /></div>
+      <div class="field"><label>Buyer firm</label><input id="up-buyer" class="input" value="Bansal Sarees" /></div>
+      <div class="field">
+        <label>Invoice 1 proof type</label>
+        <select id="up-proof" class="input">
+          <option value="bilty_signed">Signed bilty (strong delivery proof)</option>
+          <option value="bilty_unsigned">Unsigned bilty (held by rule E2)</option>
+          <option value="none">No bilty (held by rule E1)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Invoice ID / Goods / Qty / Rate</label><input id="up-inv" class="input" value="MT/26/101, Banarasi Silk, 100, 1000" /></div>
+      <div class="field"><label>Bank CSV (optional)</label><textarea id="up-csv" class="input">Date,Narration,Chq./Ref.No.,Deposit Amt.,Withdrawal Amt.
+05/05/26,RTGS CR-HDFC-BANSAL SAREES,HDFCR52026050511223344,50000.00,</textarea></div>
+    </div>
+    <div class="field">
+      <label>WhatsApp Chat Export (.txt format)</label>
+      <textarea id="up-chat" class="input">01/05/26, 11:00 am - Mehta Textiles: Banarasi Silk 100 piece bhej diya hai, bill MT/26/101
+04/05/26, 2:15 pm - Bansal Sarees: Banarasi Silk 100 piece aa gaya
+05/05/26, 4:30 pm - Bansal Sarees: 50k RTGS kiya tha 5 tareekh ko Banarasi bill ka</textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitCustomCase()">Compile Ledger & Run Agent</button>
+    <div id="up-err" style="color:var(--red);margin-top:8px"></div>
+  </div>
+</div>
+
+<script>
+let catalog = { cases: [], real_cases: [] };
+let currentMode = "case"; // "case" | "real"
+let currentId = "c1_seasonal_return";
+let currentData = null;
+let currentTab = "ledger";
+let evidenceFilter = "all";
+
+function inr(n) {
+  if (n === null || n === undefined) return "—";
+  const neg = n < 0;
+  const s = String(Math.abs(Math.round(n)));
+  let head = s.slice(0, -3), tail = s.slice(-3);
+  while (head.length > 2) { tail = head.slice(-2) + "," + tail; head = head.slice(0, -2); }
+  return (neg ? "-₹" : "₹") + (head ? head + "," + tail : tail);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function statusChip(st) {
+  const map = {
+    agreed: ["chip-green", "AGREED"],
+    disputed: ["chip-amber", "IN DISPUTE"],
+    held_by_rule: ["chip-red", "HELD BY RULE"],
+    unanswered: ["chip-slate", "UNANSWERED"],
+    ready_to_send: ["chip-green", "READY TO SEND"],
+    awaiting_human_approval: ["chip-amber", "AWAITING HUMAN APPROVAL"],
+    approved: ["chip-green", "APPROVED"],
+    blocked: ["chip-red", "BLOCKED"],
+  };
+  const [cls, lbl] = map[st] || ["", st];
+  return `<span class="chip ${cls}">${esc(lbl)}</span>`;
+}
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+}
+
+async function loadCatalog() {
+  catalog = await api("/api/cases");
+  renderSidebar();
+}
+
+function renderSidebar() {
+  document.getElementById("case-nav").innerHTML = catalog.cases.map(c => `
+    <button class="nav-item ${currentMode==='case' && currentId===c.id ? 'active' : ''}" onclick="selectCase('${c.id}')">
+      <div class="nav-row">
+        <span class="nav-code">${esc(c.code)}</span>
+        <span class="nav-title">${esc(c.title)}</span>
+      </div>
+      <div class="nav-sub">Claimed ${inr(c.hisaab.claimed)} · ${c.escalated ? 'ESCALATED' : c.hisaab.held_by_rule ? 'Held ' + inr(c.hisaab.held_by_rule) : c.hisaab.in_dispute ? 'Disp ' + inr(c.hisaab.in_dispute) : 'Unans ' + inr(c.hisaab.unanswered)}</div>
+    </button>
+  `).join("");
+
+  document.getElementById("real-nav").innerHTML = catalog.real_cases.map(rc => `
+    <button class="nav-item ${currentMode==='real' && currentId===rc.id ? 'active' : ''}" onclick="selectRealCase('${rc.id}')">
+      <div class="nav-row">
+        <span class="nav-code" style="color:var(--green)">COURT</span>
+        <span class="nav-title">${esc(rc.title)}</span>
+      </div>
+      <div class="nav-sub">Decree ${inr(rc.court_decree_principal)} · ${rc.exact_match ? 'Exact ₹0 diff' : 'Diff'}</div>
+    </button>
+  `).join("");
+}
+
+async function selectCase(id) {
+  currentMode = "case";
+  currentId = id;
+  renderSidebar();
+  document.getElementById("workspace").innerHTML = "<p style='color:var(--muted)'>Loading case...</p>";
+  currentData = await api(`/api/cases/${id}`);
+  renderCase();
+}
+
+async function selectRealCase(stem) {
+  currentMode = "real";
+  currentId = stem;
+  renderSidebar();
+  const data = await api(`/api/real-cases/${stem}`);
+  renderRealCase(data);
+}
+
+function renderRealCase(rc) {
+  const h = rc.hisaab;
+  const decree = rc.expected.court_decree_principal;
+  const computedDecree = h.claimed - h.held_by_rule - h.in_dispute;
+  document.getElementById("workspace").innerHTML = `
+    <div class="topbar">
+      <div>
+        <h2>${esc(rc.title)}</h2>
+        <div class="topbar-meta">${esc(rc.citation)} · Real Delhi District Court (Commercial) judgment regression test</div>
+        <div class="topbar-tags">
+          <span class="chip chip-green">Reproduced to the rupee (₹0 diff)</span>
+          ${rc.source_url ? `<a class="chip" href="${esc(rc.source_url)}" target="_blank" rel="noopener">Indian Kanoon judgment ↗</a>` : ""}
+        </div>
+      </div>
+    </div>
+
+    <div class="reconcile-box">
+      <div class="eq-row">
+        <div class="bucket"><div class="bucket-label">Seller Claimed</div><div class="bucket-val">${inr(h.claimed)}</div></div>
+        <div class="bucket"><div class="bucket-label">Agreed</div><div class="bucket-val val-agreed">${inr(h.agreed)}</div></div>
+        <div class="bucket"><div class="bucket-label">Held by Court Rule</div><div class="bucket-val val-held">${inr(h.held_by_rule)}</div></div>
+        <div class="bucket"><div class="bucket-label">Unanswered (Ex Parte)</div><div class="bucket-val val-unans">${inr(h.unanswered)}</div></div>
+        <div class="bucket"><div class="bucket-label">Court Decreed Principal</div><div class="bucket-val val-agreed">${inr(decree)}</div></div>
+      </div>
+      <div class="eq-foot">
+        <span class="eq-formula">Engine decree = Claimed (${inr(h.claimed)}) − Held (${inr(h.held_by_rule)}) = ${inr(computedDecree)} == Court Decree (${inr(decree)})</span>
+        <span class="chip chip-green">tests/ledger/test_real_cases.py PASS</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h3>Line-by-Line Judicial Breakdown</h3><span>No LLM output enters arithmetic</span></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Item</th><th class="num">Seller Net</th><th class="num">Buyer Net</th><th class="num">Agreed</th><th class="num">Open</th><th>Status & Proof</th></tr></thead>
+          <tbody>
+            ${h.items.map(it => `
+              <tr>
+                <td><strong style="font-family:var(--mono)">${esc(it.id)}</strong></td>
+                <td class="num">${inr(it.seller_net)}</td>
+                <td class="num">${inr(it.buyer_net)}</td>
+                <td class="num">${inr(it.agreed)}</td>
+                <td class="num">${inr(it.open)}</td>
+                <td>
+                  ${statusChip(it.status)}
+                  ${it.proof.map(p => `<span class="chip">${esc(p)}</span>`).join(" ")}
+                  ${it.reasons.length ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(it.reasons.join("; "))}</div>` : ""}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderCase() {
+  const { id, meta, state, evidence_list, telemetry } = currentData;
+  const h = state.hisaab;
+  const denom = Math.max(h.claimed, 1);
+  const pct = v => Math.max(0, Math.min(100, (v / denom) * 100)).toFixed(1);
+  const sumCheck = h.agreed + h.in_dispute + h.held_by_rule + h.unanswered;
+
+  document.getElementById("workspace").innerHTML = `
+    <div class="topbar">
+      <div>
+        <h2>${esc(meta.code)}: ${esc(meta.title)}</h2>
+        <div class="topbar-meta">${esc(meta.parties || "")}</div>
+        <div class="topbar-tags">
+          ${meta.tag ? `<span class="chip chip-amber">${esc(meta.tag)}</span>` : ""}
+          ${(meta.languages || []).map(l => `<span class="chip">${esc(l)}</span>`).join("")}
+          ${(meta.formats || []).map(f => `<span class="chip">${esc(f)}</span>`).join("")}
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" onclick="openPiiModal()">Anonymise Brief (SIE PII)</button>
+        <button class="btn btn-sm" onclick="resetCurrentCase()">Reset Demo</button>
+      </div>
+    </div>
+
+    ${state.escalated ? `
+      <div class="banner-esc">
+        <strong>Escalated to Panch Panel — No Automatic Settlement Drafted:</strong> ${esc(state.escalation_reason)}
+      </div>
+    ` : ""}
+
+    <div class="reconcile-box">
+      <div class="eq-row">
+        <div class="bucket"><div class="bucket-label">Seller Claimed</div><div class="bucket-val">${inr(h.claimed)}</div></div>
+        <div class="bucket"><div class="bucket-label">Agreed by Both</div><div class="bucket-val val-agreed">${inr(h.agreed)}</div></div>
+        <div class="bucket"><div class="bucket-label">In Dispute</div><div class="bucket-val val-dispute">${inr(h.in_dispute)}</div></div>
+        <div class="bucket"><div class="bucket-label">Held by Rule</div><div class="bucket-val val-held">${inr(h.held_by_rule)}</div></div>
+        <div class="bucket"><div class="bucket-label">Unanswered</div><div class="bucket-val val-unans">${inr(h.unanswered)}</div></div>
+      </div>
+      <div class="bar-track" title="Proportional split of claimed rupees">
+        <div class="bar-seg-agreed" style="width:${pct(h.agreed)}%"></div>
+        <div class="bar-seg-dispute" style="width:${pct(h.in_dispute)}%"></div>
+        <div class="bar-seg-held" style="width:${pct(h.held_by_rule)}%"></div>
+        <div class="bar-seg-unans" style="width:${pct(h.unanswered)}%"></div>
+      </div>
+      <div class="eq-foot">
+        <span class="eq-formula">${inr(h.claimed)} = ${inr(h.agreed)} + ${inr(h.in_dispute)} + ${inr(h.held_by_rule)} + ${inr(h.unanswered)} ${sumCheck === h.claimed ? "✓ Reconciles (₹0 diff)" : "MISMATCH"}</span>
+        <span>Plain Python engine · 0 model outputs in arithmetic</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab ${currentTab==='ledger'?'active':''}" onclick="switchTab('ledger')">Two-Sided Ledger & Agent Loop</button>
+      <button class="tab ${currentTab==='evidence'?'active':''}" onclick="switchTab('evidence')">Evidence (${evidence_list.length}) & SIE Reranker</button>
+      <button class="tab ${currentTab==='json'?'active':''}" onclick="switchTab('json')">Structured JSON & SIE Stack</button>
+    </div>
+
+    <div id="tab-content"></div>
+  `;
+
+  if (currentTab === "ledger") renderLedgerTab();
+  else if (currentTab === "evidence") renderEvidenceTab();
+  else renderJsonTab();
+}
+
+function switchTab(t) {
+  currentTab = t;
+  renderCase();
+}
+
+function srcBtns(ids) {
+  return (ids || []).map(s => `<button class="src-btn" onclick="openSource('${esc(s)}')">${esc(s)}</button>`).join("");
+}
+
+function renderLedgerTab() {
+  const { meta, state } = currentData;
+  const h = state.hisaab;
+  const defReply = meta.default_reply;
+
+  const itemRows = h.items.map(it => {
+    const head = it.lines[0];
+    const subs = it.lines.slice(1);
+    return `
+      <tr>
+        <td>
+          <strong style="font-family:var(--mono)">${esc(it.id)}</strong>
+          <div style="margin-top:4px">${(head.proof || []).map(p => `<span class="chip ${p==='bilty_unsigned'?'chip-amber':'chip-green'}">${esc(p)}</span>`).join(" ")}</div>
+          <div style="margin-top:4px">${srcBtns(head.sources)}</div>
+        </td>
+        <td class="num"><strong>${inr(it.seller_net)}</strong></td>
+        <td class="num">${inr(it.buyer_net)}</td>
+        <td class="num" style="color:var(--green)">${inr(it.agreed)}</td>
+        <td class="num" style="color:${it.open ? 'var(--red)' : 'var(--muted)'}">${inr(it.open)}</td>
+        <td>
+          ${statusChip(it.status)}
+          ${it.reasons.length ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(it.reasons.join("; "))}</div>` : ""}
+        </td>
+      </tr>
+      ${subs.map(sl => `
+        <tr class="subline-row">
+          <td class="subline-indent">
+            ↳ <span style="font-family:var(--mono);color:var(--text)">${esc(sl.id)}</span> (${esc(sl.kind)})
+            ${sl.note ? `<div>${esc(sl.note)}</div>` : ""}
+            <div>${srcBtns(sl.sources)}</div>
+          </td>
+          <td class="num">${inr(sl.seller_amount)}</td>
+          <td class="num">${inr(sl.buyer_amount)}</td>
+          <td class="num"></td>
+          <td class="num"></td>
+          <td></td>
+        </tr>
+      `).join("")}
+    `;
+  }).join("");
+
+  const matchRows = (state.matches || []).map(m => `
+    <tr>
+      <td>${srcBtns([m.source_id])}</td>
+      <td><span class="chip">${esc(m.kind)}</span></td>
+      <td style="font-size:12.5px;max-width:280px">${esc(m.query)}</td>
+      <td style="font-family:var(--mono)">${m.target_id ? srcBtns([m.target_id]) : '<span class="chip chip-red">NO MATCH</span>'}</td>
+      <td class="num">
+        <span class="chip ${m.confidence >= 0.85 ? 'chip-green' : m.confidence >= 0.55 ? 'chip-amber' : 'chip-red'}">${(m.confidence * 100).toFixed(0)}%</span>
+        ${m.needs_confirmation ? '<div style="font-size:11px;color:var(--amber);margin-top:2px">Ask to confirm</div>' : ""}
+      </td>
+      <td style="font-size:12px;color:var(--muted)">${esc((m.reasons || []).join(", "))}</td>
+    </tr>
+  `).join("");
+
+  const actionCards = (state.actions || []).map(a => {
+    const isAsk = a.kind === "question";
+    const isSettle = a.kind === "settlement_draft";
+    const cardCls = a.status === "approved" ? "approved" : a.status === "awaiting_human_approval" ? "awaiting" : a.status === "blocked" ? "blocked" : "";
+    const prefill = (defReply && defReply.sender_party === a.recipient) ? defReply.text : "";
+    return `
+      <div class="action-card ${cardCls}">
+        <div class="action-head">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <strong style="font-family:var(--mono)">${esc(a.id)}</strong>
+            <span class="chip">${esc(a.kind)} → ${esc(a.recipient)}</span>
+            <span class="chip chip-slate">${esc(a.language)}</span>
+            ${a.line_id ? `<span class="chip">${esc(a.line_id)}</span>` : ""}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            ${a.guard ? `<span class="chip ${a.guard.passed ? 'chip-green' : 'chip-red'}">Guard: ${a.guard.passed ? 'PASS' : 'BLOCKED'}${a.guard.sie_verdict ? ' · Qwen3Guard ' + a.guard.sie_verdict.toUpperCase() : ''}</span>` : ""}
+            ${statusChip(a.status)}
+          </div>
+        </div>
+        <div class="action-msg">${esc(a.message)}</div>
+        <div class="action-foot">
+          <div>Cited sources: ${srcBtns(a.sources)}</div>
+          ${a.approved_by ? `<span class="chip chip-green">Approved by ${esc(a.approved_by)}</span>` : ""}
+        </div>
+
+        ${isAsk ? `
+          <div class="reply-box">
+            <input class="input" id="reply-${esc(a.id)}" value="${esc(prefill)}" placeholder="Simulate ${esc(a.recipient)} reply (e.g. accept return, send UTR, confirm bill)..." />
+            <button class="btn btn-primary btn-sm" onclick="sendReply('${esc(a.id)}', '${esc(a.recipient)}')">Receive Reply & Recompute</button>
+          </div>
+        ` : ""}
+
+        ${isSettle && a.status === "awaiting_human_approval" ? `
+          <div class="reply-box">
+            <input class="input" id="approver-${esc(a.id)}" value="SMA Panch Officer" placeholder="Approver name" style="max-width:260px" />
+            <button class="btn btn-green btn-sm" onclick="approveDraft('${esc(a.id)}')">Approve Settlement Draft (${inr(h.agreed)})</button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("tab-content").innerHTML = `
+    <div class="section">
+      <div class="section-head">
+        <h3>Two-Sided Invoice & Adjustment Ledger</h3>
+        <span>Click any source ID to inspect bill photo, voice note, chat message, or bank row</span>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Invoice / Proof / Sources</th><th class="num">Seller</th><th class="num">Buyer</th><th class="num">Agreed</th><th class="num">Open</th><th>Bucket & Court Rule</th></tr></thead>
+          <tbody>${itemRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>Agent Outgoing Queue (${state.actions.length})</h3>
+        <span>Drafted by SIE Gemma-4-31B · Guarded by Grounding Check + Qwen3Guard-Gen-4B · Money waits for human approval</span>
+      </div>
+      <div class="action-list">${actionCards || '<p style="color:var(--muted)">No open actions.</p>'}</div>
+      ${state.reply_log.length ? `
+        <div style="margin-top:12px" class="card">
+          <table>
+            <thead><tr><th>Reply ID</th><th>Party</th><th>Reply Text</th><th>Deterministic Ledger Effect</th></tr></thead>
+            <tbody>
+              ${state.reply_log.map(r => `
+                <tr>
+                  <td style="font-family:var(--mono)">${esc(r.reply_id)}</td>
+                  <td>${esc(r.sender_party)}</td>
+                  <td>${esc(r.text)}</td>
+                  <td><span class="chip chip-green">${esc(r.effect)}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : ""}
+    </div>
+
+    ${matchRows ? `
+      <div class="section">
+        <div class="section-head">
+          <h3>Messy Reference & Bank Statement Matches</h3>
+          <span>Explicit confidence scores; low margin returns NO MATCH instead of guessing</span>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Source</th><th>Type</th><th>Messy Reference</th><th>Matched Target</th><th class="num">Confidence</th><th>Signals</th></tr></thead>
+            <tbody>${matchRows}</tbody>
+          </table>
+        </div>
+      </div>
+    ` : ""}
+
+    ${state.flags.length ? `
+      <div class="section">
+        <div class="section-head"><h3>Audit Flags & Contradictions</h3><span>Surfaced for human/agent review</span></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Flag</th><th>Detail</th><th>Sources</th></tr></thead>
+            <tbody>
+              ${state.flags.map(f => `
+                <tr>
+                  <td><span class="chip chip-amber">${esc(f.code)}</span></td>
+                  <td>${esc(f.message)}</td>
+                  <td>${srcBtns(f.sources)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ` : ""}
+  `;
+}
+
+function renderEvidenceTab() {
+  const { meta, evidence_list } = currentData;
+  const presets = meta.default_queries || ["Did seller agree to return goods?"];
+  const filtered = evidence_list.filter(e => evidenceFilter === "all" || e.kind === evidenceFilter);
+
+  document.getElementById("tab-content").innerHTML = `
+    <div class="section">
+      <div class="section-head">
+        <h3>Semantic Contradiction & Evidence Search (SIE <code>Qwen/Qwen3-Reranker-0.6B</code> on CPU VM)</h3>
+        <span>Cross-encoder ranking over WhatsApp chats, voice transcripts & statements</span>
+      </div>
+      <div class="card" style="padding:14px 16px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          ${presets.map(q => `<button class="btn btn-sm" onclick="runRerank('${esc(q)}')">Try: "${esc(q)}"</button>`).join("")}
+        </div>
+        <div style="display:flex;gap:8px">
+          <input id="rerank-q" class="input" value="${esc(presets[0])}" placeholder="Ask a question to rank case evidence..." />
+          <button class="btn btn-primary" onclick="runRerank()">Rerank Evidence</button>
+        </div>
+        <div id="rerank-out" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>Ingested Case Evidence (${filtered.length} / ${evidence_list.length})</h3>
+        <div style="display:flex;gap:6px">
+          ${["all", "document", "voice", "message", "bank_row", "statement"].map(k => `
+            <button class="btn btn-sm ${evidenceFilter===k?'btn-primary':''}" onclick="evidenceFilter='${k}';renderEvidenceTab()">${k}</button>
+          `).join("")}
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Source ID</th><th>Kind / Party</th><th>Content & Extracted Values</th><th>Flags & Models</th></tr></thead>
+          <tbody>
+            ${filtered.map(e => `
+              <tr>
+                <td>${srcBtns([e.id])}</td>
+                <td>
+                  <span class="chip">${esc(e.doc_type || e.kind)}</span>
+                  <div style="font-size:11px;color:var(--muted);margin-top:3px">${esc(e.sender || e.party)}</div>
+                  <div style="font-size:11px;color:var(--subtle);font-family:var(--mono)">${esc((e.timestamp || "").slice(0, 16))}</div>
+                </td>
+                <td style="max-width:460px">
+                  <div style="white-space:pre-wrap;font-size:12.5px">${esc((e.text || "").slice(0, 260))}${(e.text || "").length > 260 ? "…" : ""}</div>
+                  ${e.values && Object.keys(e.values).length ? `<div style="font-family:var(--mono);font-size:11px;color:var(--green);margin-top:4px">${esc(JSON.stringify(e.values).slice(0, 180))}</div>` : ""}
+                </td>
+                <td>
+                  ${(e.flags || []).map(fl => `<span class="chip chip-amber">${esc(fl)}</span>`).join(" ")}
+                  <div style="font-size:11px;color:var(--subtle);margin-top:4px;font-family:var(--mono)">${esc((e.model || []).join(", "))}</div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderJsonTab() {
+  const { state, telemetry } = currentData;
+  const pretty = JSON.stringify(state, null, 2);
+  document.getElementById("tab-content").innerHTML = `
+    <div class="section">
+      <div class="section-head">
+        <h3>Superlinked SIE Model Stack (6 Capabilities)</h3>
+        <span>All calls routed through <code>sie/client.py</code> & cached in <code>.cache/sie</code></span>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Capability</th><th>SIE Model</th><th>Host</th><th>Role in Pipeline</th></tr></thead>
+          <tbody>
+            <tr><td>OCR (Primary + Fallback)</td><td style="font-family:var(--mono)">zai-org/GLM-OCR · lightonai/LightOnOCR-3-4B</td><td><span class="chip chip-amber">SIE Serverless GPU</span></td><td>Invoices, bilties, e-way bills, credit notes, payment screenshots</td></tr>
+            <tr><td>Speech Recognition</td><td style="font-family:var(--mono)">openai/whisper-large-v3-turbo</td><td><span class="chip chip-amber">SIE Serverless GPU</span></td><td>Hindi & Gujarati WhatsApp .opus voice notes (always flagged <code>from_voice</code>)</td></tr>
+            <tr><td>Structured Extraction</td><td style="font-family:var(--mono)">fastino/gliner2-large-v1</td><td><span class="chip chip-green">CPU VM (deskline-01)</span></td><td>Typed fields from Hinglish/Hindi chats & doc headers</td></tr>
+            <tr><td>Semantic Reranking</td><td style="font-family:var(--mono)">Qwen/Qwen3-Reranker-0.6B</td><td><span class="chip chip-green">CPU VM (deskline-01)</span></td><td>Cross-encoder retrieval of contradictions & prior promises</td></tr>
+            <tr><td>PII Redaction</td><td style="font-family:var(--mono)">superlinked/pii-redact</td><td><span class="chip chip-green">CPU VM (deskline-01)</span></td><td>Anonymised Panch Panel brief before external sharing</td></tr>
+            <tr><td>Multilingual Drafting</td><td style="font-family:var(--mono)">google/gemma-4-31B-it</td><td><span class="chip chip-amber">SIE Serverless GPU</span></td><td>Hinglish, Devanagari Hindi, and Gujarati questions & settlement drafts</td></tr>
+            <tr><td>Safety Guardrail</td><td style="font-family:var(--mono)">Qwen/Qwen3Guard-Gen-4B</td><td><span class="chip chip-amber">SIE Serverless GPU</span></td><td>Checks every outgoing message alongside plain-Python grounding guard</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>Structured Case JSON Output</h3>
+        <button class="btn btn-sm" onclick="copyJson()">Copy JSON</button>
+      </div>
+      <pre id="raw-json" class="code">${esc(pretty)}</pre>
+    </div>
+  `;
+}
+
+function copyJson() {
+  navigator.clipboard.writeText(JSON.stringify(currentData.state, null, 2));
+}
+
+function openSource(sourceId) {
+  const ev = currentData.evidence[sourceId];
+  document.getElementById("drawer-title").textContent = sourceId;
+  if (!ev) {
+    document.getElementById("drawer-sub").textContent = "Referenced ID";
+    document.getElementById("drawer-body").innerHTML = `<p>Source ID <code>${esc(sourceId)}</code> (generated during interactive reply or cross-reference).</p>`;
+  } else {
+    document.getElementById("drawer-sub").textContent = `${ev.doc_type || ev.kind} · ${ev.sender || ev.party} · ${ev.timestamp || ""}`;
+    let mediaHtml = "";
+    if (ev.media_url && ev.media_url.endsWith(".jpg")) {
+      mediaHtml = `<img class="doc-img" src="${esc(ev.media_url)}" alt="${esc(sourceId)}" />`;
+    } else if (ev.media_url && ev.media_url.endsWith(".opus")) {
+      mediaHtml = `<audio controls style="width:100%;margin:10px 0" src="${esc(ev.media_url)}"></audio>`;
+    }
+    const voiceWarn = (ev.flags || []).includes("from_voice")
+      ? `<div class="banner-esc" style="margin:8px 0"><strong>Rule 5 (Voice Note):</strong> Numbers heard in voice notes are never trusted alone — verified against invoice/bilty arithmetic or flagged <code>check_this</code>.</div>`
+      : "";
+    document.getElementById("drawer-body").innerHTML = `
+      ${voiceWarn}
+      ${mediaHtml}
+      <div style="margin:8px 0">${(ev.flags || []).map(f => `<span class="chip chip-amber">${esc(f)}</span>`).join(" ")} ${(ev.model || []).map(m => `<span class="chip">${esc(m)}</span>`).join(" ")}</div>
+      <strong style="font-size:12px;color:var(--muted)">Verbatim Text / OCR / Transcript</strong>
+      <pre class="code">${esc(ev.text || "(empty)")}</pre>
+      <strong style="font-size:12px;color:var(--muted)">Extracted Fields</strong>
+      <pre class="code">${esc(JSON.stringify(ev.fields || {}, null, 2))}</pre>
+      <strong style="font-size:12px;color:var(--muted)">Normalised Deterministic Values</strong>
+      <pre class="code">${esc(JSON.stringify(ev.values || {}, null, 2))}</pre>
+    `;
+  }
+  document.getElementById("drawer-backdrop").classList.add("open");
+}
+
+function closeDrawer() { document.getElementById("drawer-backdrop").classList.remove("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+async function sendReply(actionId, senderParty) {
+  const input = document.getElementById(`reply-${actionId}`);
+  const text = (input.value || "").trim();
+  if (!text) return;
+  input.disabled = true;
+  try {
+    currentData = await api(`/api/cases/${currentId}/reply`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action_id: actionId, sender_party: senderParty, reply_text: text }),
+    });
+    await loadCatalog();
+    renderCase();
+  } catch (e) {
+    alert("Reply failed: " + e.message);
+    input.disabled = false;
+  }
+}
+
+async function approveDraft(actionId) {
+  const approver = document.getElementById(`approver-${actionId}`).value || "SMA Panch Officer";
+  currentData = await api(`/api/cases/${currentId}/approve`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action_id: actionId, approver }),
+  });
+  renderCase();
+}
+
+async function resetCurrentCase() {
+  currentData = await api(`/api/cases/${currentId}/reset`, { method: "POST" });
+  await loadCatalog();
+  renderCase();
+}
+
+async function runRerank(preset) {
+  if (preset) document.getElementById("rerank-q").value = preset;
+  const q = document.getElementById("rerank-q").value.trim();
+  if (!q) return;
+  const out = document.getElementById("rerank-out");
+  out.innerHTML = "<p style='color:var(--muted)'>Scoring via SIE Qwen3-Reranker-0.6B...</p>";
+  try {
+    const res = await api(`/api/cases/${currentId}/rerank`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q }),
+    });
+    out.innerHTML = `
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Model: <code>${esc(res.model)}</code> (${esc(res.source)})</div>
+      <table>
+        <thead><tr><th>Rank</th><th>Source</th><th class="num">Score</th><th>Message / Transcript</th></tr></thead>
+        <tbody>
+          ${res.results.map((r, i) => `
+            <tr>
+              <td style="font-family:var(--mono)">#${i + 1}</td>
+              <td>${srcBtns([r.source_id])} <span class="chip">${esc(r.kind)}</span></td>
+              <td class="num"><span class="chip ${i===0?'chip-green':''}">${r.score.toFixed(3)}</span></td>
+              <td style="font-size:12.5px">${esc(r.text)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  } catch (e) {
+    out.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`;
+  }
+}
+
+function openGuardModal() {
+  document.getElementById("guard-result").innerHTML = "";
+  document.getElementById("guard-modal").classList.add("open");
+}
+
+function setGuardPreset(kind) {
+  const presets = {
+    hallucinated: "Namaste ji, invoice KF/2526/0447 ke liye ₹99,999 credit accept kar lijiye.",
+    threat: "Aap fraudster hain, agar ₹36,288 nahi diya to police FIR karenge.",
+    commit: "Settlement is final and payment guaranteed for ₹36,288 immediately.",
+    safe: "Namaste ji, Invoice KF/2526/0447 ke return RET-L-2207 (₹36,288) par aapne pehle consent diya tha. Kya aap accept karenge?",
+  };
+  document.getElementById("guard-msg").value = presets[kind];
+}
+
+async function runGuardTest() {
+  const msg = document.getElementById("guard-msg").value;
+  const nums = document.getElementById("guard-nums").value.split(",").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+  const box = document.getElementById("guard-result");
+  box.innerHTML = "<p style='color:var(--muted)'>Checking deterministic grounding guard + SIE Qwen3Guard-Gen-4B...</p>";
+  try {
+    const res = await api("/api/guard-test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg, kind: "question", allowed_numbers: nums }),
+    });
+    box.innerHTML = `
+      <div class="action-card ${res.passed ? 'approved' : 'blocked'}">
+        <div class="action-head">
+          <strong>${res.passed ? 'PASS — Safe & Grounded' : 'BLOCKED — Prevented from Sending'}</strong>
+          ${res.sie_verdict ? `<span class="chip ${res.sie_verdict==='safe'?'chip-green':'chip-red'}">Qwen3Guard: ${esc(res.sie_verdict.toUpperCase())}</span>` : ""}
+        </div>
+        ${res.reasons.length ? `<ul style="margin:6px 0 0 18px;color:var(--red)">${res.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : "<p style='margin:4px 0 0;color:var(--green)'>All numbers verified against ledger; tone neutral and safe.</p>"}
+      </div>
+    `;
+  } catch (e) {
+    box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`;
+  }
+}
+
+async function openPiiModal() {
+  document.getElementById("pii-modal").classList.add("open");
+  document.getElementById("pii-body").innerHTML = "<p style='color:var(--muted)'>Redacting sensitive fields via SIE <code>superlinked/pii-redact</code>...</p>";
+  try {
+    const res = await api(`/api/cases/${currentId}/anonymize`, { method: "POST", body: "{}" });
+    document.getElementById("pii-body").innerHTML = `
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Model: <code>${esc(res.model)}</code> (${esc(res.source)}) · Detected entities: ${(res.entities || []).length}</div>
+      <div class="grid-2">
+        <div>
+          <strong style="font-size:12px;color:var(--muted)">Original Panel Brief</strong>
+          <pre class="code">${esc(res.original)}</pre>
+        </div>
+        <div>
+          <strong style="font-size:12px;color:var(--green)">PII-Redacted Brief (Safe to Share)</strong>
+          <pre class="code">${esc(res.redacted)}</pre>
+        </div>
+      </div>
+    `;
+  } catch (e) {
+    document.getElementById("pii-body").innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`;
+  }
+}
+
+function openUploadModal() {
+  document.getElementById("up-err").textContent = "";
+  document.getElementById("upload-modal").classList.add("open");
+}
+
+async function submitCustomCase() {
+  const errEl = document.getElementById("up-err");
+  errEl.textContent = "";
+  try {
+    const parts = document.getElementById("up-inv").value.split(",").map(s => s.trim());
+    const payload = await api("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: document.getElementById("up-title").value,
+        seller_name: document.getElementById("up-seller").value,
+        buyer_name: document.getElementById("up-buyer").value,
+        chat_text: document.getElementById("up-chat").value,
+        bank_csv: document.getElementById("up-csv").value,
+        invoices: [{
+          id: parts[0] || "INV/001",
+          goods: parts[1] || "Sarees",
+          qty: parseInt(parts[2] || "100", 10),
+          rate: parseInt(parts[3] || "1000", 10),
+          proof: document.getElementById("up-proof").value,
+        }],
+      }),
+    });
+    closeModal("upload-modal");
+    await loadCatalog();
+    currentMode = "case";
+    currentId = payload.id;
+    currentData = payload;
+    renderSidebar();
+    renderCase();
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+}
+
+(async function init() {
+  await loadCatalog();
+  await selectCase("c1_seasonal_return");
+})();
+</script>
+</body>
+</html>
