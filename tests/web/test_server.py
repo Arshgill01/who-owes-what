@@ -133,7 +133,7 @@ def test_evals_packet_and_whatsapp_status_endpoints(server_url):
     st, raw, _ = _get(f"{server_url}/api/evals")
     assert st == 200
     ev = json.loads(raw)
-    assert ev["cases_and_courts"]["passed"] == 7
+    assert ev["cases_and_courts"]["passed"] == 15
     assert ev["adversarial_security"]["passed"] == 18
 
     st, pkt, ct = _get(f"{server_url}/api/cases/c1_seasonal_return/packet")

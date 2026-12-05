@@ -1,0 +1,75 @@
+{
+  "case": "Shiv Kumar Gandhi (prop. M/s Multan Cap House) v. Pranay Jain (prop. Navkar Readymades)",
+  "court": "District Judge (Commercial Court)-03, Shahdara, Karkardooma, Delhi. CS(Comm.) 538/2023, decided 02.09.2025",
+  "source_url": "https://indiankanoon.org/doc/62268061/",
+  "provenance": "Real public judgment read in full on Indian Kanoon. Every rupee transcribed verbatim from paragraphs 1, 4, 8, 13, 31-45, 54.",
+  "summary": "Gandhi Nagar garment wholesaler supplies jackets to Jodhpur retailer under two admitted GST invoices + e-way bills (MCH/2022-23/162 Rs 2,92,387 + MCH/2022-23/163 Rs 2,92,226 = Rs 5,84,613) plus Rs 96,462 pre-suit interest @18%. Buyer stopped 8 cheques (Rs 4L), deposited Rs 4,00,000 via two DDs during conditional leave to defend, and claimed a Rs 1,84,613 credit note for defective jackets. Court rejects unproved defect claim under s.42 Sale of Goods Act (Rule E13: no timely rejection notice, no debit note, WhatsApp chat belonged to sister concern), rejects unilateral 18% pre-suit interest (Rule E11), and decrees exact balance principal Rs 1,84,613 + 9% p.a.",
+  "expected": {
+    "claimed": 281075,
+    "agreed": 184613,
+    "held_by_rule": 96462,
+    "in_dispute": 0,
+    "unanswered": 0,
+    "court_decree_principal": 184613
+  },
+  "lines": [
+    {
+      "id": "MCH/2022-23/162",
+      "kind": "invoice",
+      "seller_amount": 292387,
+      "buyer_amount": 292387,
+      "date": "2022-10-28",
+      "proof": ["eway_bill_unrejected", "buyer_admission"],
+      "sources": ["Ex.PW1/3"],
+      "note": "Admitted invoice and e-way bill in Affidavit of Admission/Denial (para 13)."
+    },
+    {
+      "id": "DD-004470",
+      "kind": "payment",
+      "seller_amount": -200000,
+      "buyer_amount": -200000,
+      "date": "2024-05-22",
+      "against": ["MCH/2022-23/162"],
+      "sources": ["Court order 30.05.2024"],
+      "note": "First HDFC Demand Draft Rs 2,00,000 deposited under conditional leave to defend (para 8)."
+    },
+    {
+      "id": "DEFECT-CLAIM-184613",
+      "kind": "credit_note",
+      "seller_amount": 0,
+      "buyer_amount": -184613,
+      "against": ["MCH/2022-23/162"],
+      "sources": ["WS para 5", "Ex.DW1/1"],
+      "unsubstantiated_defect": true,
+      "note": "Buyer claimed Rs 1,84,613 credit note for defective jackets but sent no rejection notice/debit note over 9+ months and relied on sister-concern WhatsApp chat. Disallowed under Rule E13 (s.42 Sale of Goods Act, para 26-41)."
+    },
+    {
+      "id": "MCH/2022-23/163",
+      "kind": "invoice",
+      "seller_amount": 292226,
+      "buyer_amount": 292226,
+      "date": "2022-10-28",
+      "proof": ["eway_bill_unrejected", "buyer_admission"],
+      "sources": ["Ex.PW1/4"],
+      "note": "Admitted invoice and e-way bill in Affidavit of Admission/Denial (para 13)."
+    },
+    {
+      "id": "DD-004471",
+      "kind": "payment",
+      "seller_amount": -200000,
+      "buyer_amount": -200000,
+      "date": "2024-05-22",
+      "against": ["MCH/2022-23/163"],
+      "sources": ["Court order 30.05.2024"],
+      "note": "Second HDFC Demand Draft Rs 2,00,000 deposited under conditional leave to defend (para 8)."
+    },
+    {
+      "id": "INT-18PCT-PRESUIT",
+      "kind": "unilateral_interest",
+      "seller_amount": 96462,
+      "buyer_amount": 0,
+      "sources": ["Plaint para 1"],
+      "note": "Unilateral 18% p.a. pre-suit interest not debited in ledger and lacking written agreement (para 46-49). Held back under Rule E11; court awarded 9% pendente lite on Rs 1,84,613."
+    }
+  ]
+}

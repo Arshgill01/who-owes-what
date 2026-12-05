@@ -20,6 +20,8 @@ def load_case(path: str | Path) -> dict:
             proof={Proof(p) for p in l.get("proof", [])},
             sources=l.get("sources", []),
             note=l.get("note", ""),
+            time_barred=bool(l.get("time_barred", False)),
+            unsubstantiated_defect=bool(l.get("unsubstantiated_defect", False)),
         )
         for l in raw["lines"]
     ]

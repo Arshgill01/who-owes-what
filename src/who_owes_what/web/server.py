@@ -250,8 +250,8 @@ class CaseStore:
             real_cases.append({
                 "id": p.stem,
                 "title": raw.get("case") or p.stem.replace("_", " ").title(),
-                "citation": raw.get("citation", ""),
-                "source_url": raw.get("source", ""),
+                "citation": raw.get("court") or raw.get("citation", ""),
+                "source_url": raw.get("source_url") or raw.get("source", ""),
                 "court_decree_principal": raw["expected"]["court_decree_principal"],
                 "hisaab": {
                     "claimed": h.claimed,
@@ -310,9 +310,9 @@ class CaseStore:
         return {
             "id": stem,
             "title": raw.get("case") or stem,
-            "citation": raw.get("citation", ""),
-            "source_url": raw.get("source", ""),
-            "notes": raw.get("notes", ""),
+            "citation": raw.get("court") or raw.get("citation", ""),
+            "source_url": raw.get("source_url") or raw.get("source", ""),
+            "notes": raw.get("summary") or raw.get("notes", ""),
             "expected": raw["expected"],
             "hisaab": {
                 "claimed": h.claimed,

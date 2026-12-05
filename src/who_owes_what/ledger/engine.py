@@ -20,6 +20,7 @@ class Kind(str, Enum):
     CREDIT_NOTE = "credit_note"
     RETURN = "return"
     OPENING_BALANCE = "opening_balance"
+    UNILATERAL_INTEREST = "unilateral_interest"  # Rule E11: held separate from principal
 
 
 class Proof(str, Enum):
@@ -57,6 +58,8 @@ class Line:
     proof: set[Proof] = field(default_factory=set)
     sources: list[str] = field(default_factory=list)   # exhibit / message ids
     note: str = ""
+    time_barred: bool = False          # Rule E10: past 3-year limitation (Art. 14 / s.18 Limitation Act)
+    unsubstantiated_defect: bool = False  # Rule E13: s.42 Sale of Goods Act deemed acceptance
 
 
 class Status(str, Enum):
@@ -114,8 +117,33 @@ def compute(lines: list[Line], *, require_delivery_proof: bool = True) -> Hisaab
     for anchor, group in groups.items():
         head = by_id[anchor]
         seller = _net(group, "seller") or 0
-        buyer = _net(group, "buyer")
+        buyer_lines = [
+            l for l in group
+            if not (l.unsubstantiated_defect and (l.seller_amount or 0) == 0)
+        ]
+        buyer = _net(buyer_lines, "buyer")
         reasons: list[str] = []
+        for l in group:
+            if l.unsubstantiated_defect and (l.seller_amount or 0) == 0:
+                reasons.append(
+                    f"unsubstantiated defect claim on {l.id} disallowed under Rule E13 (s.42 Sale of Goods Act)"
+                )
+
+        # Rule E11: unilateral pre-suit interest is held back from principal (s.34 CPC)
+        if head.kind == Kind.UNILATERAL_INTEREST and head.buyer_amount in (None, 0):
+            reasons.append(
+                f"unilateral interest {head.id} held back under Rule E11 (s.34 CPC); principal isolated"
+            )
+            items.append(Item(anchor, group, seller, buyer, 0, seller, Status.HELD_BY_RULE, reasons))
+            continue
+
+        # Rule E10: time-barred claims beyond 3-year limitation (Limitation Act Art. 14 / s.18)
+        if head.time_barred:
+            reasons.append(
+                f"{head.id} is barred by limitation under Rule E10 (Limitation Act Art. 14 / s.18)"
+            )
+            items.append(Item(anchor, group, seller, buyer, 0, seller, Status.HELD_BY_RULE, reasons))
+            continue
 
         if (
             require_delivery_proof

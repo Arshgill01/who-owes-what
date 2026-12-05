@@ -1,0 +1,35 @@
+{
+  "case": "Ravi Kumar Aggarwal (prop. M/s Calcutta Sarees) v. Taruna Bansal (prop. M/s Taruna Textiles)",
+  "court": "District Judge (Commercial Court)-11, Central, Tis Hazari, Delhi. CS Comm. 1313/2024, decided 07.05.2025",
+  "source_url": "https://indiankanoon.org/doc/15734334/",
+  "provenance": "Real public judgment read in full on Indian Kanoon. Figures transcribed verbatim from paragraphs 1-3, 13, 19-20, 26-32.",
+  "summary": "Saree wholesaler sues for Rs 24,12,443 (Rs 21,10,742 across 5 GST invoices plus Rs 3,01,701 unilateral 24% pre-suit interest). All 5 invoices carry buyer's rubber stamp 'Received, Taruna Textiles' + signature, unrejected e-way bills (>72h under CGST Rule 138(12)), and buyer's GSTR-2A/2B proved by summoned GST Inspector PW2. Court holds delivery proved (Rules E3/E4/E5), rejects 24% pre-suit interest (Rule E11, cuts to 9% RBI rate), and decrees exact principal Rs 21,10,742.",
+  "expected": {
+    "claimed": 2412443,
+    "agreed": 0,
+    "held_by_rule": 301701,
+    "in_dispute": 0,
+    "unanswered": 2110742,
+    "court_decree_principal": 2110742
+  },
+  "lines": [
+    {
+      "id": "EX-PW1/D-5-INVOICES",
+      "kind": "invoice",
+      "seller_amount": 2110742,
+      "buyer_amount": null,
+      "date": "2024-01-11..2024-02-13",
+      "proof": ["buyer_signed_receipt", "eway_bill_unrejected", "buyer_gst_return"],
+      "sources": ["Ex.PW1/D (colly)", "Ex.PW2/2..6"],
+      "note": "Five GST saree invoices collected in buyer's own vehicle, rubber-stamped 'Received, Taruna Textiles', backed by unrejected e-way bills (Rule 138(12)) and GSTR-2A/2B ITC. Defence struck off (no WS filed)."
+    },
+    {
+      "id": "INT-24PCT-PRESUIT",
+      "kind": "unilateral_interest",
+      "seller_amount": 301701,
+      "buyer_amount": null,
+      "sources": ["Ex.PW1/C"],
+      "note": "Unilateral 24% p.a. pre-suit interest (24,12,443 - 21,10,742 = 3,01,701). Disallowed under Rule E11 (s.34 CPC); court decreed principal Rs 21,10,742 with 9% p.a. interest per RBI advisory."
+    }
+  ]
+}

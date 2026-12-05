@@ -1,10 +1,18 @@
 {
   "generated_at": "2026-12-03T18:48:00.615402+00:00",
   "cases_and_courts": {
-    "passed": 7,
-    "total": 7,
+    "passed": 15,
+    "total": 15,
     "exact_rate": 1.0,
     "rows": [
+      {
+        "id": "hnh_escorts_garments_v_half_shadow_films_2026",
+        "kind": "real_court_decree",
+        "expected": 0,
+        "got": 0,
+        "rupee_diff": 0,
+        "passed": true
+      },
       {
         "id": "rani_sarees_v_prem_kumar_2025",
         "kind": "real_court_decree",
@@ -14,10 +22,66 @@
         "passed": true
       },
       {
+        "id": "ravi_kumar_aggarwal_v_taruna_bansal_2025",
+        "kind": "real_court_decree",
+        "expected": 2110742,
+        "got": 2110742,
+        "rupee_diff": 0,
+        "passed": true
+      },
+      {
+        "id": "reeta_agarwal_v_jatinder_gupta_2025",
+        "kind": "real_court_decree",
+        "expected": 118559,
+        "got": 118559,
+        "rupee_diff": 0,
+        "passed": true
+      },
+      {
         "id": "samunder_saree_v_jannat_2025",
         "kind": "real_court_decree",
         "expected": 398238,
         "got": 398238,
+        "rupee_diff": 0,
+        "passed": true
+      },
+      {
+        "id": "sanjeela_fashions_v_taruna_bansal_2025",
+        "kind": "real_court_decree",
+        "expected": 0,
+        "got": 0,
+        "rupee_diff": 0,
+        "passed": true
+      },
+      {
+        "id": "shiv_kumar_gandhi_v_pranay_jain_2025",
+        "kind": "real_court_decree",
+        "expected": 184613,
+        "got": 184613,
+        "rupee_diff": 0,
+        "passed": true
+      },
+      {
+        "id": "shobhit_bhushan_v_mohd_qamar_ansari_2025",
+        "kind": "real_court_decree",
+        "expected": 737649,
+        "got": 737649,
+        "rupee_diff": 0,
+        "passed": true
+      },
+      {
+        "id": "suresh_apparels_v_anurag_jain_2026",
+        "kind": "real_court_decree",
+        "expected": 362905,
+        "got": 362905,
+        "rupee_diff": 0,
+        "passed": true
+      },
+      {
+        "id": "vijay_kumar_v_city_style_mart_2025",
+        "kind": "real_court_decree",
+        "expected": 1003518,
+        "got": 1003518,
         "rupee_diff": 0,
         "passed": true
       },

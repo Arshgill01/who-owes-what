@@ -7,7 +7,7 @@ from who_owes_what.evals import run_offline_benchmarks
 
 def test_offline_benchmarks_pass_completely():
     res = run_offline_benchmarks()
-    assert res["cases_and_courts"]["passed"] == res["cases_and_courts"]["total"] == 7
+    assert res["cases_and_courts"]["passed"] == res["cases_and_courts"]["total"] == 15
     assert res["invoice_parser_ablation"]["accuracy"] == 1.0
     assert res["adversarial_security"]["passed"] == res["adversarial_security"]["total"] == 18
 
