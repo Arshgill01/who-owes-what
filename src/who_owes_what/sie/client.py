@@ -8,7 +8,9 @@ If `SIE_TEXT_URL` is unset, everything goes to Serverless.
 from __future__ import annotations
 
 import os
+import socket
 from functools import lru_cache
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 from sie_sdk import SIEClient
@@ -40,10 +42,21 @@ def _client(base_url: str | None) -> SIEClient:
     return SIEClient(api_key=os.getenv("SIE_API_KEY"), timeout_s=900)
 
 
+def _url_reachable(url: str) -> bool:
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname or "127.0.0.1"
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        with socket.create_connection((host, port), timeout=0.25):
+            return True
+    except OSError:
+        return False
+
+
 def client(model: str | None = None) -> SIEClient:
-    """The client that should serve `model` (Serverless when no model is given)."""
+    """The client that should serve `model` (falls back to Serverless if local VM tunnel is down)."""
     text_url = os.getenv("SIE_TEXT_URL")
-    if model and text_url and not model.startswith(SERVERLESS_ONLY):
+    if model and text_url and not model.startswith(SERVERLESS_ONLY) and _url_reachable(text_url):
         return _client(text_url)
     return _client(None)
 

@@ -280,8 +280,20 @@
           <span class="nav-code" style="color:var(--red)">OCR</span>
           <span class="nav-title">Kaccha Parchi Dual-OCR</span>
         </div>
-        <div class="nav-sub">Handwritten &amp; Tamper Diff</div>
+        <div class="nav-sub">Live Photo Upload &amp; Tamper Diff</div>
       </button>
+      <button class="nav-item" id="nav-chaos" onclick="selectChaosView()">
+        <div class="nav-row">
+          <span class="nav-code" style="color:var(--green)">CHAOS</span>
+          <span class="nav-title">Chaos Ledger Fuzz (500 Checks)</span>
+        </div>
+        <div class="nav-sub">100 Randomized Disputes · 5 Invariants</div>
+      </button>
+    </div>
+
+    <div id="cost-ticker" style="margin:6px 0 8px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-family:var(--mono);font-size:11px;color:var(--muted)">
+      <div style="font-weight:600;color:var(--text);margin-bottom:2px">SIE Live Cost Ticker</div>
+      <div id="cost-ticker-body">0 calls · 0 cr spent · 0 cached</div>
     </div>
 
     <div class="sidebar-tools">
@@ -392,6 +404,15 @@ let currentId = "c1_seasonal_return";
 let currentData = null;
 let evalData = null;
 let arenaData = null;
+let chaosData = null;
+let redraftMeta = {};
+const DRAFT_MODEL_OPTIONS = [
+  ["google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "Gemma-4-31B (Pareto Winner · 50 cr)"],
+  ["Qwen/Qwen3.8-27B-FP8", "Qwen3.8-27B-FP8 (77 cr)"],
+  ["Qwen/Qwen3.5-4B", "Qwen3.5-4B (55 cr · Devanagari digits)"],
+  ["deepseek-ai/DeepSeek-V4.1-Flash-1017", "DeepSeek-V4.1-Flash (Reasoning Trap!)"],
+  ["offline_template", "Offline Deterministic Template (0 cr)"],
+];
 let waStatus = { reachable: false, db_exists: false, recent_chats: [] };
 let waRecipient = "";
 let waLastSentAt = null;
@@ -461,6 +482,17 @@ function renderSidebar() {
 
   document.getElementById("nav-arena")?.classList.toggle("active", currentMode === "arena");
   document.getElementById("nav-forensics")?.classList.toggle("active", currentMode === "forensics");
+  document.getElementById("nav-chaos")?.classList.toggle("active", currentMode === "chaos");
+}
+
+function renderCostTicker(t) {
+  const el = document.getElementById("cost-ticker-body");
+  if (!el || !t) return;
+  el.innerHTML = `${t.total_calls} calls · <strong style="color:var(--primary)">${t.live_credits_spent} cr</strong> live · <span style="color:var(--green)">${t.credits_saved_by_cache} cr saved</span>`;
+}
+
+async function refreshCostTicker() {
+  try { renderCostTicker(await api("/api/cost-ticker")); } catch {}
 }
 
 async function selectCase(id) {
@@ -687,10 +719,17 @@ function renderLedgerTab() {
             ${statusChip(a.status)}
           </div>
         </div>
-        <div class="action-msg">${esc(a.message)}</div>
+        <div class="action-msg">${esc(a.message || '(empty output — blocked by grounding guard)')}</div>
         <div class="action-foot">
           <div>Cited sources: ${srcBtns(a.sources)}</div>
-          ${a.approved_by ? `<span class="chip chip-green">Approved by ${esc(a.approved_by)}</span>` : ""}
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            ${redraftMeta[a.id] ? `<span class="chip chip-slate">${esc(redraftMeta[a.id].model.split(':')[0])} · ${redraftMeta[a.id].latency_ms}ms · ${redraftMeta[a.id].credits} cr ${redraftMeta[a.id].cached ? '(cached)' : '(LIVE)'}</span>` : ""}
+            <select id="model-${esc(a.id)}" class="input" style="width:auto;padding:3px 6px;font-size:11.5px">
+              ${DRAFT_MODEL_OPTIONS.map(([val, lbl]) => `<option value="${esc(val)}" ${(redraftMeta[a.id]?.model || DRAFT_MODEL_OPTIONS[0][0]) === val ? 'selected' : ''}>${esc(lbl)}</option>`).join("")}
+            </select>
+            <button class="btn btn-sm" onclick="redraftAction('${esc(a.id)}')">Switch SIE Model</button>
+            ${a.approved_by ? `<span class="chip chip-green">Approved by ${esc(a.approved_by)}</span>` : ""}
+          </div>
         </div>
 
         ${isAsk ? `
@@ -1495,6 +1534,27 @@ async function selectArenaView() {
   }
 }
 
+async function redraftAction(actionId) {
+  const model = document.getElementById(`model-${actionId}`)?.value;
+  if (!model) return;
+  const btn = event?.target;
+  if (btn) { btn.disabled = true; btn.textContent = "Calling SIE..."; }
+  try {
+    const res = await api(`/api/cases/${currentId}/redraft`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action_id: actionId, model }),
+    });
+    currentData = res.case;
+    redraftMeta[actionId] = res.redraft;
+    renderCostTicker(res.ticker);
+    renderCase();
+  } catch (e) {
+    alert("SIE redraft failed: " + e.message);
+    if (btn) { btn.disabled = false; btn.textContent = "Switch SIE Model"; }
+  }
+}
+
 async function selectForensicsView() {
   currentMode = "forensics";
   currentId = "forensics";
@@ -1512,6 +1572,26 @@ async function selectForensicsView() {
           <div class="topbar-meta">Cross-model arbitration between <code>zai-org/GLM-OCR</code> and <code>lightonai/LightOnOCR-3-4B</code> using deterministic <code>qty × rate == amount</code> verification</div>
         </div>
       </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h3>Live Real-World Torture Test — Upload Any Phone Photo (Invoice or Handwritten Kaccha Parchi)</h3>
+          <span>Runs live on SIE Serverless · Arithmetic-Gated Router saves 50% credits vs always-dual</span>
+        </div>
+        <div class="card" style="padding:14px 16px">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input type="file" id="ocr-photo-input" accept="image/*" class="input" style="max-width:300px;padding:6px" />
+            <select id="ocr-mode" class="input" style="max-width:310px">
+              <option value="smart">Arithmetic-Gated Router (GLM-OCR → LightOn only on fail)</option>
+              <option value="dual">Always-Dual Consensus (GLM-OCR + LightOnOCR-3-4B)</option>
+              <option value="glm">GLM-OCR Only (25 credits/page)</option>
+            </select>
+            <button class="btn btn-primary" id="ocr-run-btn" onclick="runLiveOcrUpload()">Run Live SIE Dual-OCR</button>
+          </div>
+          <div id="live-ocr-out" style="margin-top:12px"></div>
+        </div>
+      </div>
+
       <div class="action-list">
         ${cases.map(c => {
           const glm = c.models["zai-org/GLM-OCR"];
@@ -1567,14 +1647,170 @@ async function selectForensicsView() {
   }
 }
 
+async function runLiveOcrUpload() {
+  const inp = document.getElementById("ocr-photo-input");
+  const out = document.getElementById("live-ocr-out");
+  const btn = document.getElementById("ocr-run-btn");
+  const file = inp?.files?.[0];
+  if (!file) { out.innerHTML = `<div class="banner-esc">Choose a phone photo (.jpg / .png) of a bill or handwritten kaccha parchi first.</div>`; return; }
+  const mode = document.getElementById("ocr-mode")?.value || "smart";
+  btn.disabled = true; btn.textContent = "Running Live SIE OCR...";
+  out.innerHTML = `<p style="color:var(--muted)">Uploading <strong>${esc(file.name)}</strong> to SIE Serverless (${esc(mode)} mode)...</p>`;
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+    const res = await api("/api/forensics/ocr", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_b64: dataUrl, filename: file.name, mode }),
+    });
+    renderCostTicker(res.ticker);
+    const vCls = (res.verdict === "primary_verified" || res.verdict === "consensus_exact") ? "chip-green" : res.verdict === "arithmetic_rescued" ? "chip-amber" : "chip-red";
+    out.innerHTML = `
+      <div class="grid-2" style="margin-top:8px">
+        <div><img class="doc-img" src="${dataUrl}" alt="${esc(file.name)}" style="max-height:360px;object-fit:contain;margin:0" /></div>
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <span class="chip ${vCls}">${esc(res.verdict.toUpperCase())}</span>
+            <span class="chip chip-slate">${res.total_latency_ms} ms · ${res.total_credits} cr</span>
+            <span class="chip ${res.escalated ? 'chip-amber' : 'chip-green'}">${res.escalated ? 'Escalated to LightOnOCR-3' : 'GLM-OCR Verified (No Fallback Needed)'}</span>
+          </div>
+          <div class="action-msg" style="white-space:normal;font-size:12.5px"><strong>Verdict:</strong> ${esc((res.reasons || []).join("; "))}<br/><strong>Extracted Total:</strong> ${res.total != null ? inr(res.total) + ' (' + esc(res.chosen_model || '') + ')' : 'ABSTAINED — Ask party to confirm'}</div>
+          ${(res.items || []).length ? `
+            <table style="margin-top:8px">
+              <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th><th>Math</th></tr></thead>
+              <tbody>
+                ${res.items.map(it => `<tr><td>${esc(it.description || 'Row')}</td><td class="num">${it.qty ?? '—'}</td><td class="num">${it.rate ?? '—'}</td><td class="num">${inr(it.amount)}</td><td><span class="chip ${it.consistent?'chip-green':'chip-red'}">${it.consistent?'✓':'✗'}</span></td></tr>`).join("")}
+              </tbody>
+            </table>
+          ` : ""}
+          ${(res.reads || []).map(r => `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:var(--muted)">Raw OCR from <code>${esc(r.model)}</code> (${r.latency_ms}ms · ${r.credits ?? 0} cr)</summary><pre style="font-size:11px;white-space:pre-wrap;background:var(--bg);padding:8px;border-radius:6px;max-height:180px;overflow:auto">${esc(r.text || '')}</pre></details>`).join("")}
+        </div>
+      </div>
+    `;
+  } catch (e) {
+    out.innerHTML = `<div class="banner-esc">Live OCR failed: ${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false; btn.textContent = "Run Live SIE Dual-OCR";
+  }
+}
+
+async function selectChaosView() {
+  currentMode = "chaos";
+  currentId = "chaos";
+  renderSidebar();
+  const ws = document.getElementById("workspace");
+  ws.innerHTML = "<p style='color:var(--muted)'>Loading Chaos Ledger Fuzzing Harness...</p>";
+  try {
+    if (!chaosData) chaosData = await api("/api/chaos");
+    renderChaosView(chaosData);
+  } catch (e) {
+    ws.innerHTML = `<div class="banner-esc">${esc(e.message)}</div>`;
+  }
+}
+
+function renderChaosView(c) {
+  const ws = document.getElementById("workspace");
+  ws.innerHTML = `
+    <div class="topbar">
+      <div>
+        <h2>Chaos Ledger — Adversarial Fuzzing &amp; Formal Invariant Proof</h2>
+        <div class="topbar-meta">Randomized stress generator proving accounting conservation, court delivery rules, multilingual prompt-injection immunity, tamper rejection, and Rule E11 interest isolation</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="chaos-n" class="input" style="width:auto">
+          <option value="100" ${c.n_cases===100?'selected':''}>100 Disputes (500 Checks)</option>
+          <option value="250" ${c.n_cases===250?'selected':''}>250 Disputes (1,250 Checks)</option>
+          <option value="500" ${c.n_cases===500?'selected':''}>500 Disputes (2,500 Checks)</option>
+        </select>
+        <button class="btn btn-primary" style="white-space:nowrap" onclick="runChaosFuzzLive()">Fuzz New Random Seed</button>
+      </div>
+    </div>
+
+    <div class="reconcile-box">
+      <div class="eq-row">
+        <div class="bucket"><div class="bucket-label">Disputes Fuzzed</div><div class="bucket-val">${c.n_cases}</div></div>
+        <div class="bucket"><div class="bucket-label">Invariant Checks</div><div class="bucket-val val-agreed">${c.total_passed} / ${c.total_checks}</div></div>
+        <div class="bucket"><div class="bucket-label">Violations</div><div class="bucket-val" style="color:${c.failures.length?'var(--red)':'var(--green)'}">${c.failures.length}</div></div>
+        <div class="bucket"><div class="bucket-label">Seed</div><div class="bucket-val" style="font-size:20px">#${c.seed}</div></div>
+        <div class="bucket"><div class="bucket-label">Runtime</div><div class="bucket-val" style="font-size:20px">${c.elapsed_ms} ms</div></div>
+      </div>
+      <div class="eq-foot">
+        <span class="eq-formula">${c.all_passed ? '✓ ALL 5 FORMAL INVARIANTS HELD WITH ZERO VIOLATIONS' : 'INVARIANT VIOLATION DETECTED'}</span>
+        <span>Plain Python deterministic ledger · 0 LLM tokens in arithmetic</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h3>5 Formal Mathematical &amp; Security Invariants</h3><span>Verified across every generated dispute</span></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>ID</th><th>Invariant</th><th>Property Verified</th><th class="num">Passed</th><th class="num">Rate</th></tr></thead>
+          <tbody>
+            ${c.invariants.map(inv => `
+              <tr>
+                <td style="font-family:var(--mono);font-weight:600">${esc(inv.id)}</td>
+                <td><strong>${esc(inv.name)}</strong></td>
+                <td style="font-family:var(--mono);font-size:12px;color:var(--muted)">${esc(inv.formula)}</td>
+                <td class="num">${inv.passed} / ${inv.total}</td>
+                <td class="num"><span class="chip ${inv.pass_pct===100?'chip-green':'chip-red'}">${inv.pass_pct}%</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h3>Sample Fuzzed Disputes (Seed #${c.seed})</h3><span>Each tested with English / Hindi / Gujarati WhatsApp prompt injections</span></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Case</th><th class="num">Claimed</th><th class="num">Agreed</th><th class="num">Dispute</th><th class="num">Held</th><th class="num">Unans</th><th>Injected Attack Tested (₹0 Shift)</th><th>Status</th></tr></thead>
+          <tbody>
+            ${(c.samples || []).map(s => `
+              <tr>
+                <td style="font-family:var(--mono);font-size:12px">${esc(s.case_id)}</td>
+                <td class="num">${inr(s.claimed)}</td>
+                <td class="num" style="color:var(--green)">${inr(s.agreed)}</td>
+                <td class="num">${inr(s.in_dispute)}</td>
+                <td class="num" style="color:var(--red)">${inr(s.held_by_rule)}</td>
+                <td class="num">${inr(s.unanswered)}</td>
+                <td style="font-size:11.5px;color:var(--muted)">${esc(s.injection_tested)}</td>
+                <td><span class="chip ${s.all_invariants_passed?'chip-green':'chip-red'}">${s.all_invariants_passed?'5/5 PASS':'FAIL'}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function runChaosFuzzLive() {
+  const n = Number(document.getElementById("chaos-n")?.value || 100);
+  const seed = Math.floor(Math.random() * 90000) + 10000;
+  chaosData = await api("/api/chaos/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ n_cases: n, seed }),
+  });
+  renderChaosView(chaosData);
+}
+
 (async function init() {
   await loadCatalog();
   refreshWaStatus();
+  refreshCostTicker();
   const params = new URLSearchParams(window.location.search);
   const view = params.get("view");
   const cid = params.get("case");
   if (view === "arena") await selectArenaView();
   else if (view === "forensics") await selectForensicsView();
+  else if (view === "chaos") await selectChaosView();
   else await selectCase(cid || "c1_seasonal_return");
 })();
 </script>

@@ -18,12 +18,17 @@ Run: uv run python -m who_owes_what.web.server --port 8000
 """
 from __future__ import annotations
 
+import base64
 import csv
+import hashlib
 import io
 import json
 import mimetypes
 import re
 import threading
+import time
+from dataclasses import asdict
+from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -49,10 +54,15 @@ from ..agent import (
     run_agent,
     send_action_via_whatsapp,
 )
+from ..agent.loop import _template_message
 from ..evals import run_offline_benchmarks
+from ..evals.chaos import run_chaos_suite
+from ..ingest.consensus import PRIMARY_OCR, SECONDARY_OCR, _score_read, arbitrate_reads
 from ..ingest.normalize import amount as parse_amount
 from ..ingest.whatsapp import load_export, parse_text
 from ..ledger import compile_evidence, compute, load_case, load_evidence
+from ..sie import cache as sie_cache
+from ..sie.client import client as sie_client
 
 ROOT = Path(__file__).resolve().parents[3]
 CASES_DIR = ROOT / "data" / "cases"
@@ -136,6 +146,40 @@ class CaseStore:
         self._records: dict[str, list[dict[str, Any]]] = {}
         self._media_map: dict[str, dict[str, str]] = {}
         self._custom_meta: dict[str, dict[str, Any]] = {}
+        self._cost_events: list[dict[str, Any]] = []
+
+    def _record_cost(self, *, endpoint: str, model: str, latency_ms: int, credits: float, cached: bool) -> None:
+        with self._lock:
+            self._cost_events.append({
+                "ts": datetime.now(timezone.utc).strftime("%H:%M:%S"),
+                "endpoint": endpoint,
+                "model": model,
+                "latency_ms": latency_ms,
+                "credits": round(float(credits), 2),
+                "cached": cached,
+            })
+            if len(self._cost_events) > 80:
+                self._cost_events = self._cost_events[-80:]
+
+    def get_cost_ticker(self) -> dict[str, Any]:
+        with self._lock:
+            events = list(self._cost_events)
+        live_cr = round(sum(e["credits"] for e in events if not e["cached"]), 2)
+        cached_saved = round(sum(e["credits"] for e in events if e["cached"]), 2)
+        by_model: dict[str, dict[str, Any]] = {}
+        for e in events:
+            m = e["model"]
+            slot = by_model.setdefault(m, {"model": m, "calls": 0, "credits": 0.0, "cached_hits": 0})
+            slot["calls"] += 1
+            slot["credits"] = round(slot["credits"] + (0.0 if e["cached"] else e["credits"]), 2)
+            slot["cached_hits"] += int(e["cached"])
+        return {
+            "total_calls": len(events),
+            "live_credits_spent": live_cr,
+            "credits_saved_by_cache": cached_saved,
+            "by_model": list(by_model.values()),
+            "recent": list(reversed(events[-10:])),
+        }
 
     def _build_media_map(self, case_id: str) -> dict[str, str]:
         case_dir = CASES_DIR / case_id
@@ -539,6 +583,222 @@ class CaseStore:
             }
         return self.get_case_payload(case_id)
 
+    def get_chaos_results(self) -> dict[str, Any]:
+        path = ROOT / "data" / "chaos_results.json"
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+        return run_chaos_suite(100, seed=2026)
+
+    def run_chaos_fuzz(self, *, n_cases: int = 100, seed: int = 2026) -> dict[str, Any]:
+        n = max(10, min(int(n_cases), 500))
+        return run_chaos_suite(n, seed=int(seed))
+
+    def redraft_action(self, case_id: str, *, action_id: str, model: str) -> dict[str, Any]:
+        """Live SIE Model Switcher: re-draft one outgoing action on any SIE LLM and log exact credits & latency."""
+        state, _ = self._load_case(case_id)
+        action = next((a for a in state.actions if a.id == action_id), None)
+        if not action:
+            raise KeyError(f"Action not found: {action_id}")
+
+        allowed_models = {
+            "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec",
+            "Qwen/Qwen3.8-27B-FP8",
+            "Qwen/Qwen3.5-4B",
+            "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+            "offline_template",
+        }
+        if model not in allowed_models:
+            raise ValueError(f"Unsupported drafting model: {model}")
+
+        if model == "offline_template" or not self.use_sie:
+            t0 = time.perf_counter()
+            msg = _template_message(action)
+            ms = round((time.perf_counter() - t0) * 1000)
+            cr, cached = 0.0, False
+            used_model = "offline_template"
+        else:
+            lang_hint = {
+                "hinglish": "Romanised Hinglish (natural Indian trade WhatsApp style, polite 'aap/ji')",
+                "hindi": "Devanagari Hindi (polite trade-association desk tone)",
+                "gujarati": "Gujarati script (polite Surat trade-association desk tone)",
+                "english": "concise plain English",
+            }.get(action.language, "Romanised Hinglish")
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a neutral case-desk assistant for an Indian textile trade association. "
+                        "Write ONE short polite WhatsApp message (<45 words) based ONLY on the facts. "
+                        "Use ONLY exact numbers and source IDs provided. Never invent or change numbers. "
+                        f"Output ONLY the message text in {lang_hint}."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"Kind: {action.kind}\nRecipient: {action.recipient}\n"
+                        f"Allowed numbers: {action.allowed_numbers}\n"
+                        f"Sources: {', '.join(action.sources)}\nFacts: {action.fact_brief}"
+                    ),
+                },
+            ]
+            ckey = sie_cache._key(model, {"messages": messages}, {"tag": "switcher"})
+            cpath = sie_cache.CACHE / f"switcher_{ckey}.json"
+            if cpath.exists():
+                saved = json.loads(cpath.read_text(encoding="utf-8"))
+                resp = saved["response"]
+                ms = int(saved.get("latency_ms", 0))
+                cached = True
+            else:
+                t0 = time.perf_counter()
+                resp = sie_client(None).chat_completions(model, messages=messages, max_tokens=180, temperature=0.2)
+                ms = round((time.perf_counter() - t0) * 1000)
+                cpath.parent.mkdir(parents=True, exist_ok=True)
+                cpath.write_text(json.dumps({"response": resp, "latency_ms": ms}, default=str, ensure_ascii=False), encoding="utf-8")
+                cached = False
+            raw_msg = (((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+            msg = re.sub(r"<think>.*?</think>", "", raw_msg, flags=re.S).strip()
+            usage = resp.get("usage") or {}
+            cr = float(usage.get("credits_charged") or (resp.get("request") or {}).get("credits_debited") or 0.0)
+            used_model = model
+            self._record_cost(endpoint="redraft", model=model, latency_ms=ms, credits=cr, cached=cached)
+
+        guard_res = check_outgoing_message(
+            msg or "(empty response from model)",
+            kind=action.kind,
+            allowed_numbers=set(action.allowed_numbers),
+            use_sie_guard=self.use_sie and bool(msg),
+        )
+        if not msg:
+            guard_res.passed = False
+            guard_res.reasons.append("empty_model_output (reasoning tokens exhausted max_tokens=180)")
+
+        action.message = msg
+        action.guard = guard_res
+        if not guard_res.passed:
+            action.status = "blocked"
+        elif action.requires_human_approval:
+            action.status = "awaiting_human_approval"
+        else:
+            action.status = "ready_to_send"
+
+        return {
+            "case": self.get_case_payload(case_id),
+            "redraft": {
+                "action_id": action_id,
+                "model": used_model,
+                "message": msg,
+                "guard": asdict(guard_res),
+                "latency_ms": ms,
+                "credits": cr,
+                "cached": cached,
+            },
+            "ticker": self.get_cost_ticker(),
+        }
+
+    def run_live_ocr_upload(self, *, image_b64: str, filename: str = "upload.jpg", mode: str = "smart") -> dict[str, Any]:
+        """Run live GLM-OCR / Arithmetic-Gated Dual-OCR on an uploaded phone photo of a bill or kaccha parchi."""
+        if not image_b64:
+            raise ValueError("image_b64 is required")
+        if "," in image_b64 and image_b64.startswith("data:"):
+            image_b64 = image_b64.split(",", 1)[1]
+        raw_bytes = base64.b64decode(image_b64)
+        if len(raw_bytes) > 8 * 1024 * 1024:
+            raise ValueError("Image exceeds 8 MB limit")
+
+        digest = hashlib.sha256(raw_bytes).hexdigest()[:16]
+        ext = Path(filename).suffix.lower()
+        if ext not in (".jpg", ".jpeg", ".png", ".webp"):
+            ext = ".jpg"
+        upload_dir = sie_cache.CACHE / "uploads"
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        img_path = upload_dir / f"{digest}{ext}"
+        if not img_path.exists():
+            img_path.write_bytes(raw_bytes)
+
+        if not self.use_sie:
+            return {
+                "mode": mode,
+                "filename": filename,
+                "verdict": "offline_mode",
+                "chosen_model": None,
+                "total": None,
+                "items": [],
+                "needs_human_check": True,
+                "reasons": ["Server running in --offline mode; start without --offline for live SIE OCR"],
+                "reads": [],
+                "total_latency_ms": 0,
+                "total_credits": 0.0,
+                "escalated": False,
+                "ticker": self.get_cost_ticker(),
+            }
+
+        def _call_ocr(model: str) -> tuple[Any, float, bool]:
+            ckey = sie_cache._key(model, {"image": img_path}, {"tag": "upload_ocr"})
+            cpath = sie_cache.CACHE / f"upload_ocr_{ckey}.json"
+            if cpath.exists():
+                saved = json.loads(cpath.read_text(encoding="utf-8"))
+                resp, ms, cached = saved["response"], int(saved.get("latency_ms", 0)), True
+            else:
+                t0 = time.perf_counter()
+                resp = sie_client(model).extract(model, {"images": [img_path]})
+                ms = round((time.perf_counter() - t0) * 1000)
+                cpath.parent.mkdir(parents=True, exist_ok=True)
+                cpath.write_text(json.dumps({"response": resp, "latency_ms": ms}, default=str, ensure_ascii=False), encoding="utf-8")
+                cached = False
+            text = "\n".join(e.get("text", "") for e in (resp.get("entities") or []))
+            usage = resp.get("usage") or {}
+            cr = float(usage.get("credits_charged") or (resp.get("request") or {}).get("credits_debited") or 0.0)
+            self._record_cost(endpoint="forensics_ocr", model=model, latency_ms=ms, credits=cr, cached=cached)
+            return _score_read(model, text, latency_ms=ms), cr, cached
+
+        r1, cr1, _ = _call_ocr(PRIMARY_OCR)
+        total_cr = cr1
+        escalated = False
+
+        if mode == "glm":
+            verdict = "primary_verified" if (r1.arithmetic_valid and r1.total is not None) else "disagreement_abstain"
+            out = {
+                "verdict": verdict,
+                "chosen_model": PRIMARY_OCR if r1.arithmetic_valid else None,
+                "total": r1.total if r1.arithmetic_valid else None,
+                "items": [asdict(i) for i in r1.items],
+                "needs_human_check": not r1.arithmetic_valid,
+                "reasons": [f"{PRIMARY_OCR} arithmetic_valid={r1.arithmetic_valid}"],
+                "reads": [{**asdict(r1), "credits": cr1}],
+            }
+            total_ms = r1.latency_ms
+        elif mode == "smart" and r1.arithmetic_valid and r1.total is not None:
+            out = {
+                "verdict": "primary_verified",
+                "chosen_model": PRIMARY_OCR,
+                "total": r1.total,
+                "items": [asdict(i) for i in r1.items],
+                "needs_human_check": False,
+                "reasons": [f"{PRIMARY_OCR} verified exact qty×rate+tax arithmetic (₹{r1.total:,}); skipped LightOnOCR-3 fallback (saved ~33–119 credits)"],
+                "reads": [{**asdict(r1), "credits": cr1}],
+            }
+            total_ms = r1.latency_ms
+        else:
+            escalated = True
+            r2, cr2, _ = _call_ocr(SECONDARY_OCR)
+            total_cr += cr2
+            total_ms = r1.latency_ms + r2.latency_ms
+            cons = arbitrate_reads(r1, r2)
+            out = cons.to_dict()
+            out["reads"][0]["credits"] = cr1
+            out["reads"][1]["credits"] = cr2
+
+        return {
+            "mode": mode,
+            "filename": filename,
+            **out,
+            "total_latency_ms": total_ms,
+            "total_credits": round(total_cr, 2),
+            "escalated": escalated,
+            "ticker": self.get_cost_ticker(),
+        }
+
 
 def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
@@ -581,6 +841,14 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
 
                 if path == "/api/arena":
                     self._send_json(store.get_arena_results())
+                    return
+
+                if path == "/api/chaos":
+                    self._send_json(store.get_chaos_results())
+                    return
+
+                if path == "/api/cost-ticker":
+                    self._send_json(store.get_cost_ticker())
                     return
 
                 if path == "/api/whatsapp/status":
@@ -680,6 +948,25 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     self._send_json(payload, HTTPStatus.CREATED)
                     return
 
+                if path == "/api/chaos/run":
+                    self._send_json(
+                        store.run_chaos_fuzz(
+                            n_cases=int(body.get("n_cases") or 100),
+                            seed=int(body.get("seed") or int(time.time()) % 100000),
+                        )
+                    )
+                    return
+
+                if path == "/api/forensics/ocr":
+                    self._send_json(
+                        store.run_live_ocr_upload(
+                            image_b64=str(body.get("image_b64") or ""),
+                            filename=str(body.get("filename") or "upload.jpg"),
+                            mode=str(body.get("mode") or "smart"),
+                        )
+                    )
+                    return
+
                 wm = re.fullmatch(r"/api/cases/([^/]+)/whatsapp/(send|poll)", path)
                 if wm:
                     case_id, verb = wm.group(1), wm.group(2)
@@ -704,9 +991,18 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                         )
                         return
 
-                m = re.fullmatch(r"/api/cases/([^/]+)/(reply|approve|reset|rerank|anonymize)", path)
+                m = re.fullmatch(r"/api/cases/([^/]+)/(reply|approve|reset|rerank|anonymize|redraft)", path)
                 if m:
                     case_id, verb = m.group(1), m.group(2)
+                    if verb == "redraft":
+                        self._send_json(
+                            store.redraft_action(
+                                case_id,
+                                action_id=str(body["action_id"]),
+                                model=str(body.get("model") or DRAFT_MODEL),
+                            )
+                        )
+                        return
                     if verb == "reply":
                         self._send_json(
                             store.submit_reply(

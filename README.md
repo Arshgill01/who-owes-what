@@ -54,6 +54,7 @@ All model inference runs **100% on Superlinked SIE** (no external LLM API keys).
 | SIE Semantic Contradiction Reranker (`Qwen/Qwen3-Reranker-0.6B`, CPU VM) | **100% Recall@1** (`MRR 1.000`) | 6/6 English queries over Hinglish, Hindi voice transcripts, and chats |
 | Adversarial Security Suite (Prompt Injections + Doctored Bills + Dual Guard) | **18 / 18** (`100%`) | 6/6 WhatsApp prompt injections `₹0` impact; 4/4 tampered bills flagged; 8/8 `Qwen3Guard` + grounding checks exact |
 | **10-Model SIE Pareto Arena (`data/arena_results.json`)** | **4 / 4** Pareto winners | Arithmetic-Gated OCR (`5/5` at `184 cr`, 50% cheaper than LightOn-always), `Gemma-4-31B` (`100%`, `1.36s` warm, `50 cr` vs `DeepSeek-V4.1-Flash` `0%` reasoning trap), Hybrid Guard (`7/7` vs Granite Hinglish FP), `Qwen3-Reranker-0.6B` (`6/6`, 52% cheaper & wider margin than `4B`) |
+| **Chaos Ledger Fuzzing Harness (`data/chaos_results.json`)** | **500 / 500** (`0` violations) | 100 randomized disputes in `43 ms` proving ₹0 conservation, E1/E2 delivery safety, English/Hindi/Gujarati prompt-injection immunity, doctored bill/kaccha parchi abstention, and Rule E11 interest isolation |
 
 ## Closest existing product (and what we handle that it doesn't)
 
@@ -65,12 +66,12 @@ All model inference runs **100% on Superlinked SIE** (no external LLM API keys).
 
 ```bash
 uv sync
-uv run pytest                                                          # offline test suite (61 tests)
-scripts/vm/tunnel.sh                                                   # forward VM SIE text server to :8090
-uv run python -m who_owes_what.web.server --port 8000                  # open http://127.0.0.1:8000
+uv run pytest                                                          # offline test suite (62 tests)
+uv run python -m who_owes_what.web.server --port 8000                  # open http://127.0.0.1:8000 (auto-falls back to SIE Serverless if VM is off)
 uv run python -m who_owes_what.ingest.pipeline data/cases/c1_seasonal_return
 uv run python -m who_owes_what.evals.suite --live                      # run 5-benchmark SIE & adversarial suite
 uv run python -m who_owes_what.evals.arena                             # run 10-model SIE Pareto Arena (cached)
+uv run python -m who_owes_what.evals.chaos                             # run 100-dispute Chaos Ledger invariant fuzzing (500 checks)
 ```
 
 ## Layout

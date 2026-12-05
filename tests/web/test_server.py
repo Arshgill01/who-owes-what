@@ -171,3 +171,39 @@ def test_arena_forensics_media_and_multiturn_negotiation_api(server_url):
     next_ret = next(a for a in turn1["state"]["actions"] if a["line_id"] == "RET-L-2207")
     assert next_ret["recipient"] == "buyer"
     _post(f"{server_url}/api/cases/c1_seasonal_return/reset", {})
+
+
+def test_chaos_redraft_cost_ticker_and_ocr_upload_api(server_url):
+    import base64
+    from pathlib import Path
+
+    # Chaos Ledger GET + live random-seed POST
+    st, raw, _ = _get(f"{server_url}/api/chaos")
+    assert st == 200
+    ch = json.loads(raw)
+    assert ch["all_passed"] is True and ch["total_passed"] == ch["total_checks"]
+
+    st, ch2 = _post(f"{server_url}/api/chaos/run", {"n_cases": 40, "seed": 7777})
+    assert st == 200 and ch2["all_passed"] is True and ch2["total_passed"] == 200
+
+    # Model switcher /redraft + cost ticker
+    _, raw_c1, _ = _get(f"{server_url}/api/cases/c1_seasonal_return")
+    c1 = json.loads(raw_c1)
+    act_id = c1["state"]["actions"][0]["id"]
+    st, rd = _post(
+        f"{server_url}/api/cases/c1_seasonal_return/redraft",
+        {"action_id": act_id, "model": "offline_template"},
+    )
+    assert st == 200 and rd["redraft"]["model"] == "offline_template" and "ticker" in rd
+
+    st, raw_t, _ = _get(f"{server_url}/api/cost-ticker")
+    assert st == 200 and "live_credits_spent" in json.loads(raw_t)
+
+    # Live photo OCR upload endpoint (verifies base64 decode & routing)
+    sample = Path(__file__).parents[2] / "data/cases/forensics_kaccha_parchi/04_kaccha_parchi_handwritten.jpg"
+    b64 = base64.b64encode(sample.read_bytes()).decode("ascii")
+    st, ocr_res = _post(
+        f"{server_url}/api/forensics/ocr",
+        {"image_b64": b64, "filename": "parchi.jpg", "mode": "smart"},
+    )
+    assert st == 200 and ocr_res["filename"] == "parchi.jpg" and "ticker" in ocr_res
