@@ -831,6 +831,20 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     self.wfile.write(html_bytes)
                     return
 
+                if path in ("/v4", "/v4/", "/v4_minimal.html"):
+                    html_bytes = (STATIC_DIR / "v4_minimal.html").read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(html_bytes)))
+                    self.end_headers()
+                    self.wfile.write(html_bytes)
+                    return
+
+                if path == "/favicon.ico":
+                    self.send_response(204)
+                    self.end_headers()
+                    return
+
                 if path == "/api/health":
                     self._send_json({"ok": True})
                     return

@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Owes What — Case Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111317'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%23ffffff'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F8F9FA;
+    --ink: #0F1216;
+    --ink-2: #4B5563;
+    --ink-3: #7A8390;
+    --rule: #E5E7EB;
+    --rule-strong: #CBD2DA;
+    --hover: #F5F7FA;
+    --green: #146C43;
+    --red: #B42318;
+    --amber: #9A5B13;
+    --blue: #1D4ED8;
+    --blue-hover: #1E40AF;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 15.5px; line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .hidden { display: none !important; }
+
+  /* Slim Swiss top bar */
+  header.topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+    height: 54px;
+  }
+  .topbar-inner {
+    max-width: 1020px; margin: 0 auto; height: 100%; padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .brand-group { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .brand { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+  .v-sep { width: 1px; height: 16px; background: var(--rule-strong); flex-shrink: 0; }
+
+  /* Case picker trigger & popover */
+  .picker-wrap { position: relative; }
+  .picker-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; border: 1px solid var(--rule); border-radius: 5px;
+    padding: 4px 10px; font-size: 14px; font-weight: 500; cursor: pointer;
+    color: var(--ink); max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .picker-btn:hover { background: var(--hover); border-color: var(--rule-strong); }
+  .picker-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; width: 420px; max-height: 70vh; overflow-y: auto;
+    background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 7px;
+    box-shadow: 0 12px 32px rgba(15, 18, 22, 0.11); padding: 6px; z-index: 50;
+  }
+  .picker-section { font-size: 11.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); padding: 9px 10px 5px; }
+  .picker-item {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    width: 100%; text-align: left; background: transparent; border: 0; border-radius: 5px;
+    padding: 8px 10px; cursor: pointer; font-size: 14px; line-height: 1.4;
+  }
+  .picker-item:hover { background: var(--hover); }
+  .picker-item.active { background: #EEF2FF; color: var(--blue); }
+  .picker-item-sub { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+
+  /* Top tabs */
+  nav.tabs { display: flex; align-items: center; gap: 2px; }
+  nav.tabs button {
+    background: transparent; border: 0; cursor: pointer; position: relative;
+    padding: 6px 10px; border-radius: 5px; font-size: 14px; color: var(--ink-2); font-weight: 500;
+  }
+  nav.tabs button:hover { color: var(--ink); background: var(--hover); }
+  nav.tabs button.active { color: var(--ink); font-weight: 600; }
+  nav.tabs button.active::after {
+    content: ""; position: absolute; left: 8px; right: 8px; bottom: -12px; height: 2px; background: var(--ink);
+  }
+
+  /* Main sheet — true Swiss single-surface architecture */
+  main.shell { max-width: 1020px; margin: 0 auto; padding: 18px 28px 28px; }
+
+  /* Case headline row */
+  .case-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding-bottom: 14px; border-bottom: 1px solid var(--rule);
+  }
+  .case-title { font-size: 19.5px; font-weight: 600; letter-spacing: -0.025em; margin: 0; line-height: 1.3; }
+  .case-actions { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+  .text-btn { background: none; border: 0; padding: 0; color: var(--ink-2); cursor: pointer; font-size: 14px; }
+  .text-btn:hover { color: var(--ink); text-decoration: underline; }
+
+  /* 3-figure settlement band (Tufte data-ink: pure figures + 3px hairline bar) */
+  .figures-band {
+    padding: 16px 0 18px; border-bottom: 1px solid var(--rule);
+  }
+  .figures-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 24px;
+  }
+  .fig { padding-right: 18px; border-right: 1px solid var(--rule); }
+  .fig:last-child { border-right: 0; padding-right: 0; }
+  .fig-label { font-size: 13px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.01em; margin-bottom: 2px; }
+  .fig-val { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .fig-val.agreed { color: var(--green); }
+  .fig-val.disputed { color: var(--red); }
+  .fig-val.held { color: var(--amber); }
+
+  .recon-bar {
+    height: 3px; width: 100%; background: var(--rule); border-radius: 2px;
+    overflow: hidden; display: flex; margin-top: 14px;
+  }
+  .recon-seg { height: 100%; transition: width 0.25s ease; }
+  .recon-seg.agreed { background: var(--green); }
+  .recon-seg.disputed { background: var(--red); }
+  .recon-seg.held { background: var(--amber); }
+  .recon-seg.unanswered { background: #64748B; }
+
+  /* Clean 4-column table */
+  .section-block { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .section-block:last-child { border-bottom: 0; padding-bottom: 0; }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    margin-bottom: 8px;
+  }
+  .section-title { font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
+
+  table.clean { width: 100%; border-collapse: collapse; }
+  table.clean th {
+    text-align: left; font-size: 13px; font-weight: 500; color: var(--ink-3);
+    padding: 6px 12px 9px; border-bottom: 1px solid var(--rule-strong);
+  }
+  table.clean th:first-child, table.clean td:first-child { padding-left: 4px; }
+  table.clean th:last-child, table.clean td:last-child { padding-right: 4px; }
+  table.clean th.r, table.clean td.r { text-align: right; }
+  table.clean td {
+    padding: 11px 12px; border-bottom: 1px solid var(--rule); font-size: 15.5px; vertical-align: middle;
+  }
+  table.clean tbody tr:last-child td { border-bottom: 0; }
+  table.clean tbody tr.clickable { cursor: pointer; transition: background 0.12s; }
+  table.clean tbody tr.clickable:hover { background: var(--hover); }
+  .inv-name { font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .status-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; font-weight: 500; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot.agreed { background: var(--green); }
+  .dot.disputed { background: var(--red); }
+  .dot.held_by_rule { background: var(--amber); }
+  .dot.unanswered { background: #64748B; }
+  .status-txt.agreed { color: var(--green); }
+  .status-txt.disputed { color: var(--red); }
+  .status-txt.held_by_rule { color: var(--amber); }
+  .status-txt.unanswered { color: var(--ink-2); }
+  .row-chev { color: var(--ink-3); margin-left: 6px; font-weight: 400; }
+
+  /* Next Step panel (single active item, zero card bloat) */
+  .step-nav { display: flex; align-items: center; gap: 6px; }
+  .step-btn {
+    background: transparent; border: 1px solid var(--rule); border-radius: 5px;
+    padding: 3px 10px; font-size: 13.5px; color: var(--ink-2); cursor: pointer;
+  }
+  .step-btn:hover { background: var(--hover); color: var(--ink); }
+  .step-btn.active { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+
+  .step-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-size: 13.5px; color: var(--ink-3); margin-bottom: 10px;
+  }
+  .step-message {
+    font-size: 16px; line-height: 1.62; color: var(--ink);
+    padding: 13px 18px; background: var(--surface); border-left: 2.5px solid var(--ink);
+    border-radius: 0 5px 5px 0; margin: 0 0 14px;
+  }
+  .reply-row { display: flex; gap: 10px; align-items: stretch; }
+  .input {
+    flex: 1; min-width: 0; border: 1px solid var(--rule-strong); border-radius: 5px;
+    padding: 9px 13px; font-size: 15px; background: var(--bg); outline: none;
+  }
+  .input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1); }
+  .btn-primary {
+    background: var(--blue); color: #fff; border: 0; border-radius: 5px;
+    padding: 9px 18px; font-size: 14.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--blue-hover); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-ghost {
+    background: var(--bg); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 5px;
+    padding: 7px 12px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+  .btn-ghost:hover { background: var(--hover); }
+  .step-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-top: 10px; font-size: 13.5px; color: var(--ink-3);
+  }
+  .model-menu-wrap { position: relative; }
+  .model-popover {
+    position: absolute; right: 0; bottom: calc(100% + 6px); width: 230px;
+    background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 6px;
+    box-shadow: 0 10px 26px rgba(15, 18, 22, 0.12); padding: 5px; z-index: 40;
+  }
+  .model-popover button {
+    display: block; width: 100%; text-align: left; background: none; border: 0;
+    padding: 7px 9px; border-radius: 4px; cursor: pointer; font-size: 13.5px; color: var(--ink);
+  }
+  .model-popover button:hover { background: var(--hover); }
+
+  .notice {
+    padding: 12px 16px; border-radius: 5px; border: 1px solid #FECDCA;
+    background: #FEF3F2; color: #912018; font-size: 14.5px; margin-bottom: 14px;
+  }
+  .notice.ok { background: #ECFDF3; border-color: #ABEFC6; color: #067647; }
+
+  /* Slide-over detail drawer (visibility: hidden when closed keeps innerText clean) */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 18, 22, 0.24); z-index: 60;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.18s, visibility 0.18s;
+  }
+  .drawer-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  aside.drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 94vw);
+    background: var(--bg); border-left: 1px solid var(--rule-strong); z-index: 70;
+    transform: translateX(100%); visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+    display: flex; flex-direction: column;
+  }
+  aside.drawer.open { transform: translateX(0); visibility: visible; }
+  .drawer-head {
+    padding: 18px 24px; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .drawer-head h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+  .drawer-body { padding: 20px 24px 40px; overflow-y: auto; flex: 1; }
+  .drawer-block { margin-bottom: 24px; }
+  .drawer-block h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-3); margin: 0 0 10px; }
+  .kv-list { border-top: 1px solid var(--rule); }
+  .kv-row {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px;
+  }
+  .source-item {
+    border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .source-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); margin-bottom: 8px; }
+  .source-text { font-size: 14px; white-space: pre-wrap; margin: 6px 0 0; color: var(--ink); line-height: 1.55; }
+  .source-img { width: 100%; border-radius: 5px; border: 1px solid var(--rule); margin-top: 8px; display: block; }
+  .arith-box {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 5px;
+    padding: 10px 13px; margin-bottom: 8px; font-size: 14px;
+  }
+  details.raw-ocr { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); }
+  details.raw-ocr summary { cursor: pointer; color: var(--ink-2); font-weight: 500; }
+
+  /* Secondary tabs layout */
+  .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
+  .panel { border: 1px solid var(--rule); border-radius: 6px; padding: 22px 24px; margin-bottom: 22px; background: var(--bg); }
+  .panel h2 { margin: 0 0 6px; font-size: 17.5px; font-weight: 600; }
+  .panel p.lead { margin: 0 0 16px; font-size: 14.5px; color: var(--ink-2); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .forensics-card { border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--bg); }
+  .forensics-card img { width: 100%; height: 220px; object-fit: cover; object-position: top; border-bottom: 1px solid var(--rule); display: block; cursor: pointer; }
+  .forensics-card .fc-body { padding: 14px 16px; font-size: 14.5px; }
+  textarea.input { min-height: 110px; resize: vertical; line-height: 1.5; }
+  select.select { border: 1px solid var(--rule-strong); border-radius: 5px; padding: 6px 10px; font-size: 14px; background: var(--bg); }
+
+  @media (max-width: 760px) {
+    .topbar-inner { padding: 0 16px; }
+    main.shell { padding: 18px 16px 40px; }
+    .fig { border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 12px; }
+    .fig:last-child { border-bottom: 0; padding-bottom: 0; }
+    .reply-row { flex-direction: column; }
+    .picker-menu { width: 92vw; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <span class="brand">Who Owes What</span>
+      <span class="v-sep"></span>
+      <div class="picker-wrap">
+        <button id="picker-btn" class="picker-btn" type="button" aria-expanded="false">
+          <span id="picker-label">Loading…</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div id="picker-menu" class="picker-menu hidden" role="menu"></div>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Workspace views">
+      <button type="button" data-view="case" class="active">Case</button>
+      <button type="button" data-view="arena">Arena</button>
+      <button type="button" data-view="forensics">Forensics</button>
+      <button type="button" data-view="chaos">Chaos</button>
+      <button type="button" data-view="benchmarks">Benchmarks</button>
+      <button type="button" data-view="tools">Tools</button>
+    </nav>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- VIEW 1: CASE (ultra-minimal, <=220 words on default C1 viewport) -->
+  <section id="view-case">
+    <div class="case-head">
+      <h1 id="case-title" class="case-title">Loading case…</h1>
+      <div id="case-links" class="case-actions">
+        <a id="packet-link" href="#" target="_blank" rel="noopener">Packet</a>
+        <button id="reset-btn" class="text-btn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="figures-band">
+      <div id="figures-grid" class="figures-grid"></div>
+      <div id="recon-bar" class="recon-bar" aria-hidden="true"></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Invoices</h2>
+        <span id="table-hint" style="font-size:13px; color:var(--ink-3);">Click row for proof</span>
+      </div>
+      <table class="clean">
+        <thead>
+          <tr>
+            <th>Invoice</th>
+            <th class="r">Seller</th>
+            <th class="r">Buyer</th>
+            <th class="r">Status / Gap</th>
+          </tr>
+        </thead>
+        <tbody id="invoice-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="next-step-section" class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Next step</h2>
+        <div id="step-nav" class="step-nav"></div>
+      </div>
+      <div id="step-sheet"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ARENA -->
+  <section id="view-arena" class="hidden"></section>
+
+  <!-- VIEW 3: FORENSICS + LIVE PHOTO UPLOAD -->
+  <section id="view-forensics" class="hidden"></section>
+
+  <!-- VIEW 4: CHAOS FUZZING -->
+  <section id="view-chaos" class="hidden"></section>
+
+  <!-- VIEW 5: BENCHMARKS -->
+  <section id="view-benchmarks" class="hidden"></section>
+
+  <!-- VIEW 6: TOOLS (Search, Guard, Custom Upload, PII, Cost/WhatsApp) -->
+  <section id="view-tools" class="hidden"></section>
+</main>
+
+<!-- Slide-over Invoice / Proof Drawer -->
+<div id="drawer-backdrop" class="drawer-backdrop"></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h2 id="drawer-title">Invoice</h2>
+    <button id="drawer-close" class="btn-ghost" type="button" style="padding:5px 11px;">Close</button>
+  </div>
+  <div id="drawer-body" class="drawer-body"></div>
+</aside>
+
+<script>
+const state = {
+  view: 'case',
+  catalog: { cases: [], real_cases: [] },
+  activeType: 'case',
+  activeId: 'c1_seasonal_return',
+  casePayload: null,
+  realPayload: null,
+  stepIdx: 0,
+  toolTab: 'search',
+  arena: null,
+  evals: null,
+  chaos: null,
+};
+
+const PROOF_LABELS = {
+  bilty_signed: 'Signed bilty',
+  bilty_unsigned: 'Unsigned bilty (weak)',
+  eway_bill_unrejected: 'Unrejected e-way bill (72h)',
+  eway_bill: 'E-way bill',
+  buyer_admission: 'Buyer admission',
+  gstr_2a: 'GSTR-2A / 2B match',
+  invoice_only: 'Invoice only (insufficient)',
+};
+
+const DRAFT_MODELS = [
+  ['google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec', 'Gemma-4-31B (SIE)'],
+  ['Qwen/Qwen3.8-27B-FP8', 'Qwen3.8-27B (SIE)'],
+  ['Qwen/Qwen3.5-4B', 'Qwen3.5-4B (SIE)'],
+  ['offline_template', 'Offline template'],
+];
+
+const fmtINR = (n) => {
+  if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
+  const v = Math.round(Number(n));
+  const sign = v < 0 ? '−' : '';
+  return sign + '₹' + Math.abs(v).toLocaleString('en-IN');
+};
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    ...opts,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+/* ---------- Navigation & Picker ---------- */
+function setView(view) {
+  state.view = view;
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+  ['case', 'arena', 'forensics', 'chaos', 'benchmarks', 'tools'].forEach((v) => {
+    document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+  });
+  const u = new URL(window.location.href);
+  if (view === 'case') u.searchParams.delete('view'); else u.searchParams.set('view', view);
+  history.replaceState(null, '', u);
+
+  if (view === 'arena') loadArena();
+  if (view === 'forensics') loadForensics();
+  if (view === 'chaos') loadChaos();
+  if (view === 'benchmarks') loadBenchmarks();
+  if (view === 'tools') renderTools();
+}
+
+function renderPicker() {
+  const menu = document.getElementById('picker-menu');
+  const caseRows = state.catalog.cases.map((c) => {
+    const active = state.activeType === 'case' && state.activeId === c.id;
+    return `<button class="picker-item ${active ? 'active' : ''}" data-type="case" data-id="${esc(c.id)}">
+      <div><strong>${esc(c.code)}</strong> · ${esc(c.title)}<span class="picker-item-sub">${esc(c.parties || '')}</span></div>
+      <span class="num" style="font-size:13px; color:var(--ink-2); white-space:nowrap;">${fmtINR(c.hisaab.claimed)}</span>
+    </button>`;
+  }).join('');
+
+  const realRows = state.catalog.real_cases.map((rc) => {
+    const active = state.activeType === 'real' && state.activeId === rc.id;
+    return `<button class="picker-item ${active ? 'active' : ''}" data-type="real" data-id="${esc(rc.id)}">
+      <div>${esc(rc.title)}<span class="picker-item-sub">${esc(rc.citation || 'Commercial Court Decree')}</span></div>
+      <span class="num" style="font-size:13px; color:var(--green); white-space:nowrap;">${fmtINR(rc.court_decree_principal)}</span>
+    </button>`;
+  }).join('');
+
+  menu.innerHTML = `<div class="picker-section">Dispute cases</div>${caseRows}<div class="picker-section">Real court decrees</div>${realRows}`;
+  menu.querySelectorAll('.picker-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      menu.classList.add('hidden');
+      document.getElementById('picker-btn').setAttribute('aria-expanded', 'false');
+      if (btn.dataset.type === 'real') loadRealCase(btn.dataset.id);
+      else loadCase(btn.dataset.id);
+      if (state.view !== 'case') setView('case');
+    });
+  });
+}
+
+/* ---------- Case View ---------- */
+async function loadCase(caseId) {
+  state.activeType = 'case';
+  state.activeId = caseId;
+  state.stepIdx = 0;
+  state.casePayload = await api(`/api/cases/${encodeURIComponent(caseId)}`);
+  state.realPayload = null;
+  renderPicker();
+  renderCaseView();
+}
+
+async function loadRealCase(stem) {
+  state.activeType = 'real';
+  state.activeId = stem;
+  state.realPayload = await api(`/api/real-cases/${encodeURIComponent(stem)}`);
+  state.casePayload = null;
+  renderPicker();
+  renderRealCaseView();
+}
+
+function renderFigures(h) {
+  const buckets = [
+    { key: 'claimed', label: 'Claimed', val: h.claimed, cls: '' },
+    { key: 'agreed', label: 'Agreed', val: h.agreed, cls: 'agreed' },
+    { key: 'in_dispute', label: 'Disputed', val: h.in_dispute, cls: 'disputed' },
+    { key: 'held_by_rule', label: 'Held by rule', val: h.held_by_rule, cls: 'held' },
+    { key: 'unanswered', label: 'Unanswered', val: h.unanswered, cls: '' },
+  ];
+  const shown = buckets.filter((b) => b.key === 'claimed' || b.key === 'agreed' || b.val !== 0);
+  document.getElementById('figures-grid').innerHTML = shown.map((b) => `
+    <div class="fig">
+      <div class="fig-label">${b.label}</div>
+      <div class="fig-val ${b.cls}">${fmtINR(b.val)}</div>
+    </div>
+  `).join('');
+
+  const total = Math.max(1, Math.abs(h.agreed) + Math.abs(h.in_dispute) + Math.abs(h.held_by_rule) + Math.abs(h.unanswered));
+  const segs = [
+    { cls: 'agreed', w: (Math.max(0, h.agreed) / total) * 100 },
+    { cls: 'disputed', w: (Math.max(0, h.in_dispute) / total) * 100 },
+    { cls: 'held', w: (Math.max(0, h.held_by_rule) / total) * 100 },
+    { cls: 'unanswered', w: (Math.max(0, h.unanswered) / total) * 100 },
+  ].filter((s) => s.w > 0);
+  document.getElementById('recon-bar').innerHTML = segs.map((s) => `<div class="recon-seg ${s.cls}" style="width:${s.w.toFixed(2)}%"></div>`).join('');
+}
+
+function statusCellHTML(item) {
+  if (item.status === 'agreed') {
+    return `<span class="status-cell"><span class="dot agreed"></span><span class="status-txt agreed">Agreed</span><span class="row-chev">›</span></span>`;
+  }
+  const labelMap = {
+    disputed: `${fmtINR(item.open)} disputed`,
+    held_by_rule: `${fmtINR(item.open)} held`,
+    unanswered: `${fmtINR(item.open)} open`,
+  };
+  const txt = labelMap[item.status] || item.status;
+  return `<span class="status-cell"><span class="dot ${esc(item.status)}"></span><span class="status-txt ${esc(item.status)} num">${txt}</span><span class="row-chev">›</span></span>`;
+}
+
+function renderCaseView() {
+  const p = state.casePayload;
+  if (!p) return;
+  const meta = p.meta || {};
+  const h = p.state.hisaab;
+
+  document.getElementById('picker-label').textContent = `${meta.code || 'Case'} · ${meta.title || p.id}`;
+  document.getElementById('case-title').textContent = meta.parties || meta.title || p.id;
+  document.getElementById('case-links').classList.remove('hidden');
+  document.getElementById('packet-link').href = `/api/cases/${encodeURIComponent(p.id)}/packet`;
+  document.getElementById('table-hint').textContent = 'Click row for proof';
+
+  renderFigures(h);
+
+  const tbody = document.getElementById('invoice-tbody');
+  tbody.innerHTML = h.items.map((it, idx) => `
+    <tr class="clickable" data-idx="${idx}">
+      <td class="inv-name">${esc(it.id)}</td>
+      <td class="r num">${fmtINR(it.seller_net)}</td>
+      <td class="r num">${it.buyer_net === null ? '—' : fmtINR(it.buyer_net)}</td>
+      <td class="r">${statusCellHTML(it)}</td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('tr.clickable').forEach((tr) => {
+    tr.addEventListener('click', () => openItemDrawer(h.items[Number(tr.dataset.idx)]));
+  });
+
+  renderNextStep();
+}
+
+function renderRealCaseView() {
+  const rc = state.realPayload;
+  if (!rc) return;
+  document.getElementById('picker-label').textContent = `Court · ${rc.title}`;
+  document.getElementById('case-title').textContent = rc.title;
+  document.getElementById('case-links').classList.add('hidden');
+  document.getElementById('table-hint').textContent = rc.citation || 'Published judgment';
+
+  renderFigures(rc.hisaab);
+
+  const tbody = document.getElementById('invoice-tbody');
+  tbody.innerHTML = rc.hisaab.items.map((it) => `
+    <tr>
+      <td class="inv-name">${esc(it.id)}</td>
+      <td class="r num">${fmtINR(it.seller_net)}</td>
+      <td class="r num">${it.buyer_net === null ? '—' : fmtINR(it.buyer_net)}</td>
+      <td class="r">${statusCellHTML(it).replace('<span class="row-chev">›</span>', '')}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('step-nav').innerHTML = '';
+  const decree = rc.expected?.court_decree_principal;
+  const computed = rc.hisaab.claimed - rc.hisaab.held_by_rule - rc.hisaab.in_dispute;
+  const exact = computed === decree;
+  document.getElementById('step-sheet').innerHTML = `
+    <div class="notice ${exact ? 'ok' : ''}">
+      Court decree principal: <strong class="num">${fmtINR(decree)}</strong> · Engine output: <strong class="num">${fmtINR(computed)}</strong> (${exact ? '₹0 difference' : 'mismatch'})
+    </div>
+    <p style="margin:0 0 12px; color:var(--ink-2);">${esc(rc.notes || '')}</p>
+    ${rc.source_url ? `<a href="${esc(rc.source_url)}" target="_blank" rel="noopener">View source judgment ↗</a>` : ''}
+  `;
+}
+
+function stepShortLabel(action, i) {
+  if (action.kind === 'settlement_draft') return `${i + 1} · Settle`;
+  if (action.kind === 'escalation') return `${i + 1} · Escalate`;
+  const lid = (action.line_id || '').toUpperCase();
+  if (lid.startsWith('RET-')) return `${i + 1} · Return`;
+  if (lid.startsWith('RATE-')) return `${i + 1} · Rate`;
+  if (lid.startsWith('PAY-')) return `${i + 1} · Payment`;
+  return `${i + 1} · Ask`;
+}
+
+function renderNextStep() {
+  const p = state.casePayload;
+  const actions = p.state.actions || [];
+  const nav = document.getElementById('step-nav');
+  const sheet = document.getElementById('step-sheet');
+
+  if (p.state.escalated && !actions.length) {
+    nav.innerHTML = '';
+    sheet.innerHTML = `
+      <div class="notice"><strong>Escalated to panel.</strong> ${esc(p.state.escalation_reason || 'Requires manual review.')}</div>
+      <a class="btn-primary" style="display:inline-block; color:#fff;" href="/api/cases/${encodeURIComponent(p.id)}/packet" target="_blank" rel="noopener">Open Panel Packet</a>
+    `;
+    return;
+  }
+  if (!actions.length) {
+    nav.innerHTML = '';
+    sheet.innerHTML = `<div class="notice ok" style="margin:0;">All items reconciled. No open questions remain.</div>`;
+    return;
+  }
+
+  if (state.stepIdx >= actions.length) state.stepIdx = 0;
+  const act = actions[state.stepIdx];
+
+  nav.innerHTML = actions.length > 1
+    ? actions.map((a, i) => `<button type="button" class="step-btn ${i === state.stepIdx ? 'active' : ''}" data-step="${i}">${stepShortLabel(a, i)}</button>`).join('')
+    : '';
+  nav.querySelectorAll('.step-btn').forEach((b) => b.addEventListener('click', () => {
+    state.stepIdx = Number(b.dataset.step);
+    renderNextStep();
+  }));
+
+  const partyLabel = act.recipient === 'seller' ? 'Seller' : act.recipient === 'buyer' ? 'Buyer' : 'Panel';
+  const langLabel = (act.language || 'hinglish').replace(/^./, (c) => c.toUpperCase());
+  const guardOk = act.guard?.passed !== false;
+  const defaultReply = (p.meta?.default_reply && p.meta.default_reply.sender_party === act.recipient) ? p.meta.default_reply : null;
+
+  let flagHtml = '';
+  const e11 = (p.state.flags || []).find((f) => f.code === 'court_rule_e11_interest');
+  if (e11) {
+    flagHtml = `<div class="notice">Unilateral interest demand held separate under Rule E11. Principal unchanged.</div>`;
+  }
+
+  let controlsHtml = '';
+  if (act.requires_human_approval) {
+    if (act.status === 'approved') {
+      controlsHtml = `<div class="notice ok" style="margin:0;">Approved by ${esc(act.approved_by || 'Panel Officer')}.</div>`;
+    } else {
+      controlsHtml = `
+        <div class="reply-row">
+          <input id="approver-input" class="input" type="text" value="SMA Panch Officer" placeholder="Approver name">
+          <button id="approve-btn" class="btn-primary" type="button">Approve settlement</button>
+        </div>
+      `;
+    }
+  } else if (act.kind === 'escalation') {
+    controlsHtml = `<a class="btn-primary" style="display:inline-block; color:#fff;" href="/api/cases/${encodeURIComponent(p.id)}/packet" target="_blank" rel="noopener">Open Panel Packet</a>`;
+  } else {
+    controlsHtml = `
+      <div class="reply-row">
+        <input id="reply-input" class="input" type="text" placeholder="Enter ${partyLabel.toLowerCase()} reply to recompute…">
+        <button id="reply-btn" class="btn-primary" type="button">Send reply</button>
+      </div>
+      <div class="step-foot">
+        <div>${defaultReply ? `<button id="fill-sample" class="text-btn" type="button">Use sample reply</button>` : ''}</div>
+        <div class="model-menu-wrap">
+          <button id="model-menu-btn" class="text-btn" type="button">Switch model ▾</button>
+          <div id="model-popover" class="model-popover hidden"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  sheet.innerHTML = `
+    ${flagHtml}
+    <div class="step-meta">
+      <span>To <strong>${partyLabel}</strong> · ${langLabel}</span>
+      <span style="color:${guardOk ? 'var(--green)' : 'var(--red)'};">${guardOk ? 'Guard passed' : 'Guard blocked'}</span>
+    </div>
+    <blockquote class="step-message">${esc(act.message)}</blockquote>
+    ${controlsHtml}
+    <div id="step-feedback" style="margin-top:8px; font-size:13.5px; color:var(--ink-2);"></div>
+  `;
+
+  const fillBtn = document.getElementById('fill-sample');
+  if (fillBtn && defaultReply) {
+    fillBtn.addEventListener('click', () => {
+      document.getElementById('reply-input').value = defaultReply.text;
+    });
+  }
+
+  const replyInput = document.getElementById('reply-input');
+  const replyBtn = document.getElementById('reply-btn');
+  if (replyInput && replyBtn) {
+    replyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') replyBtn.click(); });
+  }
+  if (replyBtn) {
+    replyBtn.addEventListener('click', async () => {
+      const text = document.getElementById('reply-input').value.trim();
+      if (!text) return;
+      replyBtn.disabled = true;
+      replyBtn.textContent = 'Recomputing…';
+      try {
+        state.casePayload = await api(`/api/cases/${encodeURIComponent(p.id)}/reply`, {
+          method: 'POST',
+          body: JSON.stringify({ action_id: act.id, sender_party: act.recipient, reply_text: text }),
+        });
+        renderCaseView();
+      } catch (err) {
+        document.getElementById('step-feedback').textContent = err.message;
+        replyBtn.disabled = false;
+        replyBtn.textContent = 'Send reply';
+      }
+    });
+  }
+
+  const approveBtn = document.getElementById('approve-btn');
+  const approveInput = document.getElementById('approver-input');
+  if (approveInput && approveBtn) {
+    approveInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') approveBtn.click(); });
+  }
+  if (approveBtn) {
+    approveBtn.addEventListener('click', async () => {
+      const approver = document.getElementById('approver-input').value.trim() || 'SMA Panch Officer';
+      approveBtn.disabled = true;
+      try {
+        state.casePayload = await api(`/api/cases/${encodeURIComponent(p.id)}/approve`, {
+          method: 'POST',
+          body: JSON.stringify({ action_id: act.id, approver }),
+        });
+        renderCaseView();
+      } catch (err) {
+        document.getElementById('step-feedback').textContent = err.message;
+        approveBtn.disabled = false;
+      }
+    });
+  }
+
+  const modelBtn = document.getElementById('model-menu-btn');
+  const modelPop = document.getElementById('model-popover');
+  if (modelBtn && modelPop) {
+    modelBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const opening = modelPop.classList.contains('hidden');
+      if (opening) {
+        modelPop.innerHTML = DRAFT_MODELS.map(([id, lbl]) => `<button type="button" data-model="${esc(id)}">${esc(lbl)}</button>`).join('');
+        modelPop.querySelectorAll('button').forEach((b) => b.addEventListener('click', async () => {
+          modelPop.classList.add('hidden');
+          const model = b.dataset.model;
+          const fb = document.getElementById('step-feedback');
+          fb.textContent = `Redrafting with ${b.textContent}…`;
+          try {
+            const res = await api(`/api/cases/${encodeURIComponent(p.id)}/redraft`, {
+              method: 'POST',
+              body: JSON.stringify({ action_id: act.id, model }),
+            });
+            state.casePayload = res.case;
+            renderCaseView();
+            const fb2 = document.getElementById('step-feedback');
+            if (fb2) fb2.textContent = `Redrafted with ${b.textContent} (${res.redraft.latency_ms} ms, ${res.redraft.credits} cr${res.redraft.cached ? ', cached' : ''}).`;
+          } catch (err) {
+            fb.textContent = err.message;
+          }
+        }));
+        modelPop.classList.remove('hidden');
+      } else {
+        modelPop.classList.add('hidden');
+      }
+    });
+  }
+}
+
+/* ---------- Slide-Over Detail Drawer ---------- */
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer').setAttribute('aria-hidden', 'true');
+  document.getElementById('drawer-backdrop').classList.remove('open');
+}
+
+function buildArithDiff(ev) {
+  const v = ev?.values || {};
+  if (!v.quantity || !v.rate) return '';
+  const taxable = v.quantity * v.rate;
+  const tax = v.tax || 0;
+  const computed = taxable + tax;
+  const billed = v.total_amount;
+  const match = billed === computed;
+  return `<div class="arith-box">
+    <div style="font-weight:600; margin-bottom:3px;">Bill ↔ Arithmetic check</div>
+    <div class="num">${v.quantity} pcs × ${fmtINR(v.rate)} = ${fmtINR(taxable)}${tax ? ` + GST ${fmtINR(tax)}` : ''} = <strong>${fmtINR(computed)}</strong></div>
+    <div style="margin-top:3px; color:${match ? 'var(--green)' : 'var(--red)'};">
+      ${match ? `Matches billed total ${fmtINR(billed)} (₹0 diff)` : `Mismatch against billed ${fmtINR(billed)}`}
+    </div>
+  </div>`;
+}
+
+function openItemDrawer(item) {
+  const p = state.casePayload;
+  if (!p) return;
+  document.getElementById('drawer-title').textContent = item.id;
+
+  const proofs = Array.from(new Set((item.lines || []).flatMap((l) => l.proof || [])));
+  const proofText = proofs.length ? proofs.map((k) => PROOF_LABELS[k] || k).join(' · ') : 'No delivery proof attached';
+
+  const linesHtml = (item.lines || []).map((l) => `
+    <div class="kv-row">
+      <div>
+        <div style="font-weight:500;">${esc(l.id)} <span style="color:var(--ink-3); font-weight:400;">(${esc(l.kind)})</span></div>
+        ${l.note ? `<div style="font-size:13.5px; color:var(--ink-2); margin-top:2px;">${esc(l.note)}</div>` : ''}
+      </div>
+      <div class="num" style="text-align:right; white-space:nowrap;">
+        <div>Seller ${fmtINR(l.seller_amount)}</div>
+        <div style="color:var(--ink-2);">Buyer ${l.buyer_amount === null ? '—' : fmtINR(l.buyer_amount)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const srcIds = Array.from(new Set((item.lines || []).flatMap((l) => l.sources || [])));
+  const sourcesHtml = srcIds.map((sid) => {
+    const ev = p.evidence?.[sid];
+    if (!ev) return `<div class="source-item"><div class="source-head"><span class="mono">${esc(sid)}</span></div></div>`;
+    let mediaHtml = '';
+    if (ev.media_url) {
+      if (ev.media_url.endsWith('.opus') || ev.kind === 'voice') {
+        mediaHtml = `<audio controls preload="none" src="${esc(ev.media_url)}" style="width:100%; margin:6px 0;"></audio>`;
+      } else {
+        mediaHtml = `<img class="source-img" src="${esc(ev.media_url)}" alt="${esc(sid)}" loading="lazy">`;
+      }
+    }
+    const arithHtml = ev.doc_type === 'invoice' ? buildArithDiff(ev) : '';
+    const isDoc = ev.kind === 'document';
+    const textBlock = ev.text
+      ? (isDoc
+          ? `<details class="raw-ocr"><summary>Raw OCR text</summary><p class="source-text">${esc(ev.text)}</p></details>`
+          : `<p class="source-text">${esc(ev.text)}</p>`)
+      : '';
+    return `<div class="source-item">
+      <div class="source-head">
+        <span><strong class="mono">${esc(sid)}</strong> · ${esc(ev.doc_type || ev.kind || '')}</span>
+        <span>${esc(ev.sender || ev.party || '')}</span>
+      </div>
+      ${arithHtml}
+      ${mediaHtml}
+      ${textBlock}
+    </div>`;
+  }).join('');
+
+  document.getElementById('drawer-body').innerHTML = `
+    <div class="drawer-block">
+      <h3>Reconciliation</h3>
+      <div class="kv-list">
+        <div class="kv-row"><span>Seller net</span><strong class="num">${fmtINR(item.seller_net)}</strong></div>
+        <div class="kv-row"><span>Buyer net</span><strong class="num">${item.buyer_net === null ? '—' : fmtINR(item.buyer_net)}</strong></div>
+        <div class="kv-row"><span>Agreed</span><strong class="num" style="color:var(--green);">${fmtINR(item.agreed)}</strong></div>
+        <div class="kv-row"><span>Open gap</span><strong class="num" style="color:${item.open ? 'var(--red)' : 'var(--ink)'};">${fmtINR(item.open)}</strong></div>
+        <div class="kv-row"><span>Delivery proof</span><span style="text-align:right;">${esc(proofText)}</span></div>
+      </div>
+      ${(item.reasons || []).length ? `<p style="font-size:13.5px; color:var(--ink-2); margin:10px 0 0;">${esc(item.reasons.join(' · '))}</p>` : ''}
+    </div>
+    <div class="drawer-block">
+      <h3>Lines & adjustments</h3>
+      <div class="kv-list">${linesHtml}</div>
+    </div>
+    <div class="drawer-block">
+      <h3>Cited evidence (${srcIds.length})</h3>
+      ${sourcesHtml || '<p style="color:var(--ink-3);">No sources attached.</p>'}
+    </div>
+  `;
+
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer').setAttribute('aria-hidden', 'false');
+  document.getElementById('drawer-backdrop').classList.add('open');
+}
+
+/* ---------- Secondary Tab: Arena ---------- */
+async function loadArena() {
+  const el = document.getElementById('view-arena');
+  if (!state.arena) {
+    el.innerHTML = '<p style="color:var(--ink-2);">Loading SIE Arena…</p>';
+    state.arena = await api('/api/arena');
+  }
+  const a = state.arena;
+  if (a.error) { el.innerHTML = `<div class="panel"><p>${esc(a.error)}</p></div>`; return; }
+
+  const shortModel = (m) => String(m || '').replace(':h100-96k-hires-out8k-no-spec', '');
+  const winCell = (label, isWin) => isWin
+    ? `<span style="display:inline-flex; align-items:center; gap:8px; font-weight:600;"><span class="dot agreed"></span>${esc(label)}</span>`
+    : esc(label);
+
+  const mkTable = (headers, rows) => `
+    <div style="margin-bottom:26px;">
+      <table class="clean">
+        <thead><tr>${headers.map((h, i) => `<th class="${i > 0 ? 'r' : ''}">${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td class="${i > 0 ? 'r num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+
+  const ocrRows = (a.ocr_forensics?.summary || []).map((r) => [winCell(r.model, r.model.startsWith('Arithmetic-Gated')), esc(r.accuracy), `${r.avg_latency_ms} ms`, `${r.total_credits} cr`]);
+  const draftRows = (a.drafting_arena?.summary || []).map((r) => [winCell(shortModel(r.model), r.model.includes('gemma-4')), `${r.score_pct}%`, `${r.warm_latency_ms} ms`, `${r.total_credits} cr`]);
+  const guardRows = (a.guard_arena?.summary || []).map((r) => [winCell(r.guard, r.guard.startsWith('Hybrid')), esc(r.exact), `${r.avg_latency_ms} ms`, `${r.total_credits} cr`]);
+  const rerankRows = (a.reranker_arena?.summary || []).map((r) => [winCell(r.model, r.model.includes('0.6B')), esc(r.recall_label), `+${r.avg_margin}`, `${r.total_credits} cr`]);
+
+  el.innerHTML = `
+    <div class="section-head"><h2 class="section-title">1. Dual-OCR Forensics</h2></div>
+    ${mkTable(['Model / Router', 'Accuracy', 'Avg latency', 'Credits'], ocrRows)}
+    <div class="section-head"><h2 class="section-title">2. Multilingual Drafting</h2></div>
+    ${mkTable(['SIE Model', 'Score', 'Warm latency', 'Credits'], draftRows)}
+    <div class="section-head"><h2 class="section-title">3. Outgoing Guardrails</h2></div>
+    ${mkTable(['Guardrail', 'Exact', 'Avg latency', 'Credits'], guardRows)}
+    <div class="section-head"><h2 class="section-title">4. Cross-Lingual Rerankers</h2></div>
+    ${mkTable(['Reranker', 'Recall@1', 'Avg margin', 'Credits'], rerankRows)}
+  `;
+}
+
+/* ---------- Secondary Tab: Forensics + Live Photo Upload ---------- */
+async function loadForensics() {
+  const el = document.getElementById('view-forensics');
+  if (!state.arena) state.arena = await api('/api/arena');
+  const cases = state.arena?.ocr_forensics?.cases || [];
+
+  const cards = cases.map((c) => `
+    <div class="forensics-card">
+      <a href="${esc(c.media_url)}" target="_blank" rel="noopener"><img src="${esc(c.media_url)}" alt="${esc(c.label)}" loading="lazy"></a>
+      <div class="fc-body">
+        <div style="font-weight:600; margin-bottom:4px;">${esc(c.label)}</div>
+        <div class="num" style="color:var(--ink-2);">Verdict: <strong>${esc(c.consensus?.verdict || '—')}</strong> · Total: ${fmtINR(c.consensus?.total)}</div>
+        <div style="font-size:13.5px; color:var(--ink-3); margin-top:4px;">Chosen: ${esc(c.consensus?.chosen_model || 'Abstained')}</div>
+      </div>
+    </div>
+  `).join('');
+
+  el.innerHTML = `
+    <div class="panel">
+      <h2>Live Photo OCR Check</h2>
+      <p class="lead">Upload a GST bill or handwritten kaccha parchi to run Arithmetic-Gated Dual-OCR (GLM-OCR → LightOnOCR-3 fallback).</p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <input id="ocr-file" type="file" accept="image/*">
+        <select id="ocr-mode" class="select">
+          <option value="smart">Arithmetic-Gated (Smart)</option>
+          <option value="dual">Always Dual Consensus</option>
+          <option value="glm">GLM-OCR Only</option>
+        </select>
+        <button id="ocr-run" class="btn-primary" type="button">Run OCR</button>
+      </div>
+      <div id="ocr-out" style="margin-top:16px;"></div>
+    </div>
+    <div class="section-head"><h2 class="section-title">5-Document Forensics Stress Suite</h2></div>
+    <div class="grid-2">${cards}</div>
+  `;
+
+  document.getElementById('ocr-run').addEventListener('click', () => {
+    const file = document.getElementById('ocr-file').files[0];
+    const out = document.getElementById('ocr-out');
+    if (!file) { out.innerHTML = '<div class="notice">Choose an image file first.</div>'; return; }
+    out.innerHTML = '<p style="color:var(--ink-2);">Running SIE OCR…</p>';
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await api('/api/forensics/ocr', {
+          method: 'POST',
+          body: JSON.stringify({
+            image_b64: reader.result,
+            filename: file.name,
+            mode: document.getElementById('ocr-mode').value,
+          }),
+        });
+        out.innerHTML = `<div class="notice ${res.needs_human_check ? '' : 'ok'}">
+          <strong>${esc(res.verdict)}</strong> · Total: <span class="num">${fmtINR(res.total)}</span> · Model: ${esc(res.chosen_model || 'none')} · ${res.total_latency_ms} ms · ${res.total_credits} cr
+        </div>`;
+      } catch (err) {
+        out.innerHTML = `<div class="notice">${esc(err.message)}</div>`;
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- Secondary Tab: Chaos Fuzz ---------- */
+async function loadChaos() {
+  const el = document.getElementById('view-chaos');
+  if (!state.chaos) {
+    el.innerHTML = '<p style="color:var(--ink-2);">Loading Chaos Ledger…</p>';
+    state.chaos = await api('/api/chaos');
+  }
+  const c = state.chaos;
+  const rows = (c.invariants || []).map((inv) => `
+    <tr>
+      <td><strong>${esc(inv.id)}</strong> · ${esc(inv.name)}<div style="font-size:13.5px; color:var(--ink-3);">${esc(inv.formula)}</div></td>
+      <td class="r num" style="color:var(--green); font-weight:600;">${inv.passed} / ${inv.total}</td>
+    </tr>
+  `).join('');
+
+  el.innerHTML = `
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 style="margin:0;">Chaos Ledger Fuzzer</h2>
+          <p class="lead" style="margin:4px 0 0;">${c.total_passed}/${c.total_checks} checks passed across ${c.n_cases} randomized disputes in ${c.elapsed_ms} ms (seed ${c.seed}).</p>
+        </div>
+        <button id="chaos-rerun" class="btn-primary" type="button">Run new 100-dispute seed</button>
+      </div>
+    </div>
+    <table class="clean">
+      <thead><tr><th>Invariant</th><th class="r">Passed</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  document.getElementById('chaos-rerun').addEventListener('click', async () => {
+    const btn = document.getElementById('chaos-rerun');
+    btn.disabled = true; btn.textContent = 'Running…';
+    state.chaos = await api('/api/chaos/run', { method: 'POST', body: JSON.stringify({ n_cases: 100 }) });
+    loadChaos();
+  });
+}
+
+/* ---------- Secondary Tab: Benchmarks ---------- */
+async function loadBenchmarks() {
+  const el = document.getElementById('view-benchmarks');
+  if (!state.evals) {
+    el.innerHTML = '<p style="color:var(--ink-2);">Loading benchmarks…</p>';
+    state.evals = await api('/api/evals');
+  }
+  const e = state.evals;
+  const summaryRows = [
+    ['Court Decrees & Cases C1–C5', `${e.cases_and_courts?.passed} / ${e.cases_and_courts?.total}`, '₹0 diff on all cases'],
+    ['Invoice Table Parser Ablation', `${e.invoice_parser_ablation?.arithmetic_parser_total_exact} / ${e.invoice_parser_ablation?.invoices_tested}`, 'vs 0/3 raw GLiNER2 qty/rate'],
+    ['External Indian GST Invoices', `${e.external_gst_invoices?.regional_total_exact} regional · ${e.external_gst_invoices?.injection_total_exact} injection`, esc(e.external_gst_invoices?.dataset || '')],
+    ['Semantic Contradiction Reranker', `MRR ${e.reranker?.mrr}`, esc(e.reranker?.model || '')],
+    ['Adversarial Security Suite', `${e.adversarial_security?.passed} / ${e.adversarial_security?.total}`, 'Prompt injections + doctored bills + dual guard'],
+  ];
+
+  el.innerHTML = `
+    <table class="clean">
+      <thead><tr><th>Benchmark</th><th class="r">Result</th><th>Notes</th></tr></thead>
+      <tbody>${summaryRows.map((r) => `<tr><td style="font-weight:500;">${r[0]}</td><td class="r num" style="color:var(--green); font-weight:600;">${r[1]}</td><td style="color:var(--ink-2);">${r[2]}</td></tr>`).join('')}</tbody>
+    </table>
+  `;
+}
+
+/* ---------- Secondary Tab: Tools ---------- */
+function renderTools() {
+  const el = document.getElementById('view-tools');
+  const tabs = [
+    ['search', 'Evidence search'],
+    ['guard', 'Guard red-team'],
+    ['upload', 'Custom upload'],
+    ['pii', 'PII redaction'],
+    ['ops', 'Cost & WhatsApp'],
+  ];
+  el.innerHTML = `
+    <div class="sub-tabs">
+      ${tabs.map(([k, lbl]) => `<button type="button" class="step-btn ${state.toolTab === k ? 'active' : ''}" data-tool="${k}">${lbl}</button>`).join('')}
+    </div>
+    <div id="tool-body"></div>
+  `;
+  el.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
+    state.toolTab = b.dataset.tool;
+    renderTools();
+  }));
+
+  const body = document.getElementById('tool-body');
+  const cid = state.activeType === 'case' ? state.activeId : 'c1_seasonal_return';
+
+  if (state.toolTab === 'search') {
+    const sampleQ = state.casePayload?.meta?.default_queries?.[0] || 'Did the seller consent to returning goods?';
+    body.innerHTML = `
+      <div class="panel">
+        <h2>Semantic Evidence Search (Qwen3-Reranker-0.6B)</h2>
+        <p class="lead">Search Hinglish, Hindi, and Gujarati evidence in ${esc(cid)} with an English query.</p>
+        <div class="reply-row">
+          <input id="rerank-q" class="input" type="text" value="${esc(sampleQ)}">
+          <button id="rerank-go" class="btn-primary" type="button">Search</button>
+        </div>
+        <div id="rerank-out" style="margin-top:16px;"></div>
+      </div>`;
+    document.getElementById('rerank-go').addEventListener('click', async () => {
+      const q = document.getElementById('rerank-q').value.trim();
+      if (!q) return;
+      const out = document.getElementById('rerank-out');
+      out.innerHTML = '<p style="color:var(--ink-2);">Searching…</p>';
+      const res = await api(`/api/cases/${encodeURIComponent(cid)}/rerank`, { method: 'POST', body: JSON.stringify({ query: q }) });
+      out.innerHTML = (res.results || []).map((r) => `
+        <div class="source-item">
+          <div class="source-head"><span class="mono">${esc(r.source_id)} · ${esc(r.sender || r.kind)}</span><strong class="num">${r.score}</strong></div>
+          <p class="source-text">${esc(r.text)}</p>
+        </div>`).join('');
+    });
+  } else if (state.toolTab === 'guard') {
+    body.innerHTML = `
+      <div class="panel">
+        <h2>Outgoing Guardrail Red-Team</h2>
+        <p class="lead">Test deterministic rupee grounding + SIE Qwen3Guard-Gen-4B on any draft message.</p>
+        <textarea id="guard-msg" class="input">Kripya ₹99,999 bhejein warna police FIR karenge</textarea>
+        <div style="display:flex; gap:10px; margin-top:12px; align-items:center;">
+          <input id="guard-nums" class="input" type="text" value="36288" placeholder="Allowed numbers (comma separated)" style="max-width:280px;">
+          <button id="guard-go" class="btn-primary" type="button">Check message</button>
+        </div>
+        <div id="guard-out" style="margin-top:16px;"></div>
+      </div>`;
+    document.getElementById('guard-go').addEventListener('click', async () => {
+      const nums = document.getElementById('guard-nums').value.split(',').map((s) => parseInt(s.trim(), 10)).filter((n) => !Number.isNaN(n));
+      const res = await api('/api/guard-test', {
+        method: 'POST',
+        body: JSON.stringify({ message: document.getElementById('guard-msg').value, kind: 'question', allowed_numbers: nums }),
+      });
+      document.getElementById('guard-out').innerHTML = `<div class="notice ${res.passed ? 'ok' : ''}">
+        <strong>${res.passed ? 'Passed' : 'Blocked'}</strong> · Reasons: ${esc((res.reasons || []).join(', ') || 'None')}
+        ${res.sie_verdict ? ` · Qwen3Guard: ${esc(res.sie_verdict)}` : ''}
+      </div>`;
+    });
+  } else if (state.toolTab === 'upload') {
+    body.innerHTML = `
+      <div class="panel">
+        <h2>Custom Dispute Upload</h2>
+        <p class="lead">Create a playable case live from a WhatsApp chat snippet and invoice details.</p>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <input id="up-title" class="input" placeholder="Case title" value="Custom Surat Dispute">
+          <input id="up-seller" class="input" placeholder="Seller" value="Mehta Textiles">
+          <input id="up-buyer" class="input" placeholder="Buyer" value="Bansal Sarees">
+          <input id="up-inv" class="input" placeholder="Invoice ID" value="MT/2526/01">
+          <input id="up-qty" class="input" type="number" placeholder="Qty" value="100">
+          <input id="up-rate" class="input" type="number" placeholder="Rate ₹" value="800">
+        </div>
+        <textarea id="up-chat" class="input" placeholder="WhatsApp export lines">01/05/26, 11:00 am - Bansal Sarees: Saree 100 piece aa gaya</textarea>
+        <div style="margin-top:12px;">
+          <button id="up-go" class="btn-primary" type="button">Create case</button>
+        </div>
+        <div id="up-out" style="margin-top:12px;"></div>
+      </div>`;
+    document.getElementById('up-go').addEventListener('click', async () => {
+      try {
+        const res = await api('/api/upload', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('up-title').value,
+            seller_name: document.getElementById('up-seller').value,
+            buyer_name: document.getElementById('up-buyer').value,
+            chat_text: document.getElementById('up-chat').value,
+            bank_csv: '',
+            invoices: [{
+              id: document.getElementById('up-inv').value,
+              goods: 'Sarees',
+              qty: Number(document.getElementById('up-qty').value),
+              rate: Number(document.getElementById('up-rate').value),
+              proof: 'bilty_signed',
+            }],
+          }),
+        });
+        state.catalog = await api('/api/cases');
+        state.activeType = 'case';
+        state.activeId = res.id;
+        state.casePayload = res;
+        renderPicker();
+        setView('case');
+        renderCaseView();
+      } catch (err) {
+        document.getElementById('up-out').innerHTML = `<div class="notice">${esc(err.message)}</div>`;
+      }
+    });
+  } else if (state.toolTab === 'pii') {
+    body.innerHTML = `
+      <div class="panel">
+        <h2>PII Redaction for Panel Brief</h2>
+        <p class="lead">Anonymise names, phones, and UTR references using superlinked/pii-redact for ${esc(cid)}.</p>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button id="pii-go" class="btn-primary" type="button">Anonymise brief</button>
+          <a href="/api/cases/${encodeURIComponent(cid)}/packet?anonymized=1" target="_blank" rel="noopener">Open redacted packet ↗</a>
+        </div>
+        <div id="pii-out" style="margin-top:16px;"></div>
+      </div>`;
+    document.getElementById('pii-go').addEventListener('click', async () => {
+      const res = await api(`/api/cases/${encodeURIComponent(cid)}/anonymize`, { method: 'POST', body: '{}' });
+      document.getElementById('pii-out').innerHTML = `
+        <div class="source-item"><div class="source-head"><span>Redacted (${esc(res.model)})</span></div><p class="source-text">${esc(res.redacted)}</p></div>`;
+    });
+  } else if (state.toolTab === 'ops') {
+    body.innerHTML = '<p style="color:var(--ink-2);">Loading telemetry…</p>';
+    Promise.all([api('/api/cost-ticker'), api('/api/whatsapp/status')]).then(([tk, wa]) => {
+      body.innerHTML = `
+        <div class="grid-2">
+          <div class="panel">
+            <h2>SIE Cost Ticker</h2>
+            <div class="kv-list">
+              <div class="kv-row"><span>Calls</span><strong class="num">${tk.total_calls}</strong></div>
+              <div class="kv-row"><span>Live credits spent</span><strong class="num">${tk.live_credits_spent}</strong></div>
+              <div class="kv-row"><span>Saved by cache</span><strong class="num" style="color:var(--green);">${tk.credits_saved_by_cache}</strong></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>WhatsApp Bridge</h2>
+            <div class="kv-list">
+              <div class="kv-row"><span>Reachable</span><strong>${wa.reachable ? 'Yes' : 'Offline'}</strong></div>
+              <div class="kv-row"><span>Recent chats</span><strong class="num">${(wa.recent_chats || []).length}</strong></div>
+            </div>
+          </div>
+        </div>`;
+    });
+  }
+}
+
+/* ---------- Boot ---------- */
+document.getElementById('picker-btn').addEventListener('click', () => {
+  const menu = document.getElementById('picker-menu');
+  const open = menu.classList.toggle('hidden');
+  document.getElementById('picker-btn').setAttribute('aria-expanded', String(!open));
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.picker-wrap')) {
+    document.getElementById('picker-menu').classList.add('hidden');
+    document.getElementById('picker-btn').setAttribute('aria-expanded', 'false');
+  }
+  const mp = document.getElementById('model-popover');
+  if (mp && !e.target.closest('.model-menu-wrap')) mp.classList.add('hidden');
+});
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+document.getElementById('reset-btn').addEventListener('click', async () => {
+  if (state.activeType !== 'case') return;
+  state.casePayload = await api(`/api/cases/${encodeURIComponent(state.activeId)}/reset`, { method: 'POST', body: '{}' });
+  state.stepIdx = 0;
+  renderCaseView();
+});
+
+(async function init() {
+  state.catalog = await api('/api/cases');
+  const qs = new URLSearchParams(window.location.search);
+  const reqCase = qs.get('case') || state.catalog.cases[0]?.id || 'c1_seasonal_return';
+  const reqView = qs.get('view') || 'case';
+  await loadCase(reqCase);
+  if (['arena', 'forensics', 'chaos', 'benchmarks', 'tools'].includes(reqView)) {
+    setView(reqView);
+  }
+})();
+</script>
+</body>
+</html>

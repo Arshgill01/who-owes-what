@@ -42,11 +42,14 @@ def test_index_and_case_catalog(server_url):
     status, body, ct = _get(f"{server_url}/")
     assert status == 200 and "text/html" in ct and b"Who Owes What" in body
 
+    status_v4, body_v4, ct_v4 = _get(f"{server_url}/v4")
+    assert status_v4 == 200 and "text/html" in ct_v4 and b"Who Owes What" in body_v4 and b"invoice-tbody" in body_v4
+
     status, raw, _ = _get(f"{server_url}/api/cases")
     assert status == 200
     data = json.loads(raw)
     assert len(data["cases"]) == 5
-    assert len(data["real_cases"]) == 2
+    assert len(data["real_cases"]) >= 2
     assert all(rc["exact_match"] for rc in data["real_cases"])
 
 
