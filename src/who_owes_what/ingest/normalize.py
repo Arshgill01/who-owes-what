@@ -9,6 +9,7 @@ import re
 
 _DEVANAGARI = str.maketrans("०१२३४५६७८९", "0123456789")
 _GUJARATI = str.maketrans("૦૧૨૩૪૫૬૭૮૯", "0123456789")
+_KANNADA = str.maketrans("೦೧೨೩೪೫೬೭೮೯", "0123456789")
 _MULT = {
     "k": 1_000, "hazaar": 1_000, "hazar": 1_000, "hajar": 1_000, "हज़ार": 1_000, "हजार": 1_000, "હજાર": 1_000,
     "l": 1_00_000, "lakh": 1_00_000, "lac": 1_00_000, "lakhs": 1_00_000, "लाख": 1_00_000, "લાખ": 1_00_000,
@@ -24,7 +25,7 @@ def amount(text: str | None) -> int | None:
     """The single rupee amount in `text`, or None if there isn't exactly one."""
     if not text:
         return None
-    t = text.translate(_DEVANAGARI).translate(_GUJARATI).replace("₹", " ").replace("Rs.", " ").replace("Rs", " ")
+    t = text.translate(_DEVANAGARI).translate(_GUJARATI).translate(_KANNADA).replace("₹", " ").replace("Rs.", " ").replace("Rs", " ")
     found = []
     for m in _NUM.finditer(t):
         raw = m["num"].replace(",", "")
