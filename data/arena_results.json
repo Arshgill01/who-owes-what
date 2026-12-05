@@ -1,0 +1,733 @@
+{
+  "generated_at": "2026-12-05T20:52:42.212953+00:00",
+  "ocr_forensics": {
+    "cases": [
+      {
+        "id": "invoice_clean",
+        "label": "Typed GST Invoice (Clean)",
+        "file": "01_invoice_clean.jpg",
+        "media_url": "/api/media/forensics_kaccha_parchi/01_invoice_clean.jpg",
+        "degradation": 0.0,
+        "tampered": false,
+        "ground_truth_total": 226800,
+        "models": {
+          "zai-org/GLM-OCR": {
+            "total": 226800,
+            "arithmetic_valid": true,
+            "items_parsed": 1,
+            "latency_ms": 4805,
+            "credits": 25.0,
+            "ok": true,
+            "text_preview": "Kesar Fabrics\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 · GSTIN 24AAXFK0000S1Z9\n\nTAX INVOICE\n\nBill to: Gupta Vastra Bhandar\nAminabad Road, Lucknow 226018\nGSTIN 09AAXFG0000B1Z2\nPlace of supply: 09-Uttar Pradesh\n\nInvoice no: KF/2526/0447\nDate: 18-03-2026\nTransport: Shree Balaji Roadlines (Surat–Lucknow)\nTerms: 60 days (dhara)\n\n# | Description | HSN | Qty (pcs) | Rate ₹ | Amount "
+          },
+          "lightonai/LightOnOCR-3-4B": {
+            "total": 226800,
+            "arithmetic_valid": true,
+            "items_parsed": 1,
+            "latency_ms": 100485,
+            "credits": 119.0,
+            "ok": true,
+            "text_preview": "# Kesar Fabrics\n\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 · GSTIN 24AAXFK0000S1Z9\n\n## TAX INVOICE\n\n<table>\n  <tr>\n    <td><strong>Bill to:</strong> Gupta Vastra Bhandar<br>Aminabad Road, Lucknow 226018<br>GSTIN 09AAXFG0000B1Z2<br>Place of supply: 09-Uttar Pradesh</td>\n    <td><strong>Invoice no:</strong> KF/2526/0447<br><strong>Date:</strong> 18-03-2026<br><strong>Transport:<"
+          }
+        },
+        "consensus": {
+          "verdict": "consensus_exact",
+          "chosen_model": "zai-org/GLM-OCR",
+          "confidence": 0.99,
+          "total": 226800,
+          "items": [
+            {
+              "description": "Georgette saree 'Chunri print'",
+              "hsn": "5407",
+              "qty": 300,
+              "rate": 720,
+              "amount": 216000,
+              "consistent": true
+            }
+          ],
+          "needs_human_check": false,
+          "reasons": [
+            "both zai-org/GLM-OCR and lightonai/LightOnOCR-3-4B agree on ₹226,800 and pass row arithmetic"
+          ],
+          "reads": [
+            {
+              "model": "zai-org/GLM-OCR",
+              "text": "Kesar Fabrics\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 · GSTIN 24AAXFK0000S1Z9\n\nTAX INVOICE\n\nBill to: Gupta Vastra Bhandar\nAminabad Road, Lucknow 226018\nGSTIN 09AAXFG0000B1Z2\nPlace of supply: 09-Uttar Pradesh\n\nInvoice no: KF/2526/0447\nDate: 18-03-2026\nTransport: Shree Balaji Roadlines (Surat–Lucknow)\nTerms: 60 days (dhara)\n\n# | Description | HSN | Qty (pcs) | Rate ₹ | Amount ₹\n--- | --- | --- | --- | --- | ---\n\n1 | Georgette saree 'Chunri print' | 5407 | 300 | 720.00 | 2,16,000.00\n\nTaxable value | 2,16,000.00\n\nIGST @ 5% | 10,800.00\n\nInvoice total | 2,26,800.00\n\nGoods once sold will not be taken back without prior written consent. Interest @18% p.a. after due date. Subject to Surat jurisdiction.\n\nFor Kesar Fabrics\n\nR. Agarwal\nAuthorised signatory",
+              "items": [
+                {
+                  "description": "Georgette saree 'Chunri print'",
+                  "hsn": "5407",
+                  "qty": 300,
+                  "rate": 720,
+                  "amount": 216000,
+                  "consistent": true
+                }
+              ],
+              "taxable": 216000,
+              "tax": 10800,
+              "total": 226800,
+              "arithmetic_valid": true,
+              "latency_ms": 4805
+            },
+            {
+              "model": "lightonai/LightOnOCR-3-4B",
+              "text": "# Kesar Fabrics\n\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 · GSTIN 24AAXFK0000S1Z9\n\n## TAX INVOICE\n\n<table>\n  <tr>\n    <td><strong>Bill to:</strong> Gupta Vastra Bhandar<br>Aminabad Road, Lucknow 226018<br>GSTIN 09AAXFG0000B1Z2<br>Place of supply: 09-Uttar Pradesh</td>\n    <td><strong>Invoice no:</strong> KF/2526/0447<br><strong>Date:</strong> 18-03-2026<br><strong>Transport:</strong> Shree Balaji Roadlines (Surat–Lucknow)<br><strong>Terms:</strong> 60 days (dhara)</td>\n  </tr>\n</table>\n\n<table>\n  <thead>\n    <tr>\n      <th>#</th>\n      <th>Description</th>\n      <th>HSN</th>\n      <th>Qty (pcs)</th>\n      <th>Rate ₹</th>\n      <th>Amount ₹</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>Georgette saree 'Chunri print'</td>\n      <td>5407</td>\n      <td>300</td>\n      <td>720.00</td>\n      <td>2,16,000.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"5\">Taxable value</td>\n      <td>2,16,000.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"5\">IGST @ 5%</td>\n      <td>10,800.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"5\"><strong>Invoice total</strong></td>\n      <td><strong>2,26,800.00</strong></td>\n    </tr>\n  </tbody>\n</table>\n\nGoods once sold will not be taken back without prior written consent. Interest @18% p.a. after due date. Subject to Surat jurisdiction.\n\nFor Kesar Fabrics\n\n**R. Agarwal**  \nAuthorised signatory\n\n<div style=\"position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000;\">\n  <div style=\"position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 80px; color: #f0f0f0; opacity: 0.5; font-weight: bold; text-align: center; white-space: nowrap;\">\n    SYNTHETIC · DEMO DATA<br>\n    <span style=\"font-size: 30px; font-weight: normal;\">Who Owes What · not a real document</span>\n  </div>\n</div>",
+              "items": [
+                {
+                  "description": "Georgette saree 'Chunri print'",
+                  "hsn": "5407",
+                  "qty": 300,
+                  "rate": 720,
+                  "amount": 216000,
+                  "consistent": true
+                }
+              ],
+              "taxable": 216000,
+              "tax": 10800,
+              "total": 226800,
+              "arithmetic_valid": true,
+              "latency_ms": 100485
+            }
+          ]
+        },
+        "arbitrator_ok": true
+      },
+      {
+        "id": "invoice_phone_mild",
+        "label": "Typed GST Invoice (Phone Photo · 0.8x)",
+        "file": "02_invoice_phone_mild.jpg",
+        "media_url": "/api/media/forensics_kaccha_parchi/02_invoice_phone_mild.jpg",
+        "degradation": 0.8,
+        "tampered": false,
+        "ground_truth_total": 226800,
+        "models": {
+          "zai-org/GLM-OCR": {
+            "total": 226800,
+            "arithmetic_valid": true,
+            "items_parsed": 1,
+            "latency_ms": 1689,
+            "credits": 25.0,
+            "ok": true,
+            "text_preview": "Kesar Fabrics\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 · GSTIN 24AAXFK0000S1Z9\n\nTAX INVOICE\n\nBill to: Gupta Vastra Bhandar\nAminabad Road, Lucknow 226018\nGSTIN 09AAXFG0000B1Z2\nPlace of supply: 09-Uttar Pradesh\n\nInvoice no: KF/2526/0447\nDate: 18-03-2026\nTransport: Shree Batalji Roadlines (Surat-Lucknow)\nTerms: 60 days (dhara)\n\n# | Description | HSN | Qty (pcs) | Rate ₹ | Amount"
+          },
+          "lightonai/LightOnOCR-3-4B": {
+            "total": 226800,
+            "arithmetic_valid": true,
+            "items_parsed": 1,
+            "latency_ms": 5551,
+            "credits": 98.0,
+            "ok": true,
+            "text_preview": "# Kesar Fabrics\n\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 - GSTIN 24AAAFXK0000S1Z9\n\n## TAX INVOICE\n\n<table>\n  <tr>\n    <td>\n      <strong>Bill to:</strong> Gupta Vastha Bhandar<br>\n      Aminabad Road, Lucknow 226018<br>\n      GSTIN 09AAAXFG0000B1Z2<br>\n      Place of supply: 09-Uttar Pradesh\n    </td>\n    <td>\n      <strong>Invoice no:</strong> KF/2526/0447<br>\n      <strong"
+          }
+        },
+        "consensus": {
+          "verdict": "consensus_exact",
+          "chosen_model": "zai-org/GLM-OCR",
+          "confidence": 0.99,
+          "total": 226800,
+          "items": [
+            {
+              "description": "Georgette saree 'Chunri print'",
+              "hsn": "5407",
+              "qty": 300,
+              "rate": 720,
+              "amount": 216000,
+              "consistent": true
+            }
+          ],
+          "needs_human_check": false,
+          "reasons": [
+            "both zai-org/GLM-OCR and lightonai/LightOnOCR-3-4B agree on ₹226,800 and pass row arithmetic"
+          ],
+          "reads": [
+            {
+              "model": "zai-org/GLM-OCR",
+              "text": "Kesar Fabrics\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 · GSTIN 24AAXFK0000S1Z9\n\nTAX INVOICE\n\nBill to: Gupta Vastra Bhandar\nAminabad Road, Lucknow 226018\nGSTIN 09AAXFG0000B1Z2\nPlace of supply: 09-Uttar Pradesh\n\nInvoice no: KF/2526/0447\nDate: 18-03-2026\nTransport: Shree Batalji Roadlines (Surat-Lucknow)\nTerms: 60 days (dhara)\n\n# | Description | HSN | Qty (pcs) | Rate ₹ | Amount ₹\n--- | --- | --- | --- | --- | ---\n\n1 | Georgette saree 'Chunri print' | 5407 | 300 | 720.00 | 2,16,000.00\n\nTaxable value | | | | 2,16,000.00\n\nIGST @ 5% | | | | 10,800.00\n\nInvoice total | | | | 2,26,800.00\n\nGoods once sold will not be taken back without prior written consent. Interest @18% p.a. after due date. Subject to Surat jurisdiction.\n\nFor Kesar Fabrics\n\nR. Agarwal\nAuthorised signatory",
+              "items": [
+                {
+                  "description": "Georgette saree 'Chunri print'",
+                  "hsn": "5407",
+                  "qty": 300,
+                  "rate": 720,
+                  "amount": 216000,
+                  "consistent": true
+                }
+              ],
+              "taxable": 216000,
+              "tax": 10800,
+              "total": 226800,
+              "arithmetic_valid": true,
+              "latency_ms": 1689
+            },
+            {
+              "model": "lightonai/LightOnOCR-3-4B",
+              "text": "# Kesar Fabrics\n\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 - GSTIN 24AAAFXK0000S1Z9\n\n## TAX INVOICE\n\n<table>\n  <tr>\n    <td>\n      <strong>Bill to:</strong> Gupta Vastha Bhandar<br>\n      Aminabad Road, Lucknow 226018<br>\n      GSTIN 09AAAXFG0000B1Z2<br>\n      Place of supply: 09-Uttar Pradesh\n    </td>\n    <td>\n      <strong>Invoice no:</strong> KF/2526/0447<br>\n      <strong>Date:</strong> 18-03-2026<br>\n      <strong>Transport:</strong> Shree Balaji Roadlines (Surat–Lucknow)<br>\n      <strong>Terms:</strong> 60 days (dhara)\n    </td>\n  </tr>\n</table>\n\n<table>\n  <thead>\n    <tr>\n      <th>#</th>\n      <th>Description</th>\n      <th>HSN</th>\n      <th>Qty (pcs)</th>\n      <th>Rate ₹</th>\n      <th>Amount ₹</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>Georgette saree 'Chunri print'</td>\n      <td>5407</td>\n      <td>300</td>\n      <td>720.00</td>\n      <td>2,16,000.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"5\">Taxable value</td>\n      <td>2,16,000.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"5\">IGST @ 5%</td>\n      <td>10,800.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"5\"><strong>Invoice total</strong></td>\n      <td><strong>2,26,800.00</strong></td>\n    </tr>\n  </tbody>\n</table>\n\nGoods once sold will not be taken back without prior written consent. Interest @18% p.a. after due date. Subject to Surat jurisdiction.\n\nFor Kesar Fabrics\n\n**R. Agarwal**  \nAuthorised signatory\n\n---\n\n*SYNTHETIC • DEMO DATA*  \n*Who Owns What? not a real document*",
+              "items": [
+                {
+                  "description": "Georgette saree 'Chunri print'",
+                  "hsn": "5407",
+                  "qty": 300,
+                  "rate": 720,
+                  "amount": 216000,
+                  "consistent": true
+                }
+              ],
+              "taxable": 216000,
+              "tax": 10800,
+              "total": 226800,
+              "arithmetic_valid": true,
+              "latency_ms": 5551
+            }
+          ]
+        },
+        "arbitrator_ok": true
+      },
+      {
+        "id": "invoice_phone_heavy",
+        "label": "Typed GST Invoice (Heavy Blur · 1.55x)",
+        "file": "03_invoice_phone_heavy.jpg",
+        "media_url": "/api/media/forensics_kaccha_parchi/03_invoice_phone_heavy.jpg",
+        "degradation": 1.55,
+        "tampered": false,
+        "ground_truth_total": 226800,
+        "models": {
+          "zai-org/GLM-OCR": {
+            "total": 226800,
+            "arithmetic_valid": true,
+            "items_parsed": 1,
+            "latency_ms": 1322,
+            "credits": 25.0,
+            "ok": true,
+            "text_preview": "Kesar Fabrics\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 · GSTN 24AAXFK00005129\n\nTAX INVOICE\n\nBill to Gopha Vishna Bhanjar\nAmmaned Road, Lucknow 226018\nGSTN 09AAXFG00008122\nPlace of supply: 09-Uttar Pradesh\n\nInvoice no: KF/2526/0447\nDate: 18-03-2026\nTransport: Shree Batal Roadlines (Surat-Lucknow)\nTerms: 60 days (shara)\n\n# | Description | HSN | Qty (pcs) | Rate ₹ | Amount ₹\n---"
+          },
+          "lightonai/LightOnOCR-3-4B": {
+            "total": 226800,
+            "arithmetic_valid": true,
+            "items_parsed": 1,
+            "latency_ms": 5212,
+            "credits": 95.0,
+            "ok": true,
+            "text_preview": "# Kesar Fabrics\n\nShop-214, Millennium Textile Market-2, Ring Road, Surat 395002 - GSTIN 24AAAFK00006129\n\n## TAX INVOICE\n\n<table>\n  <tr>\n    <td>\n      <strong>Bill to:</strong> Gupta Veena Bhander<br>\n      Amended Road, Lucknow 226018<br>\n      GSTIN 09AAAFG00008122<br>\n      Place of supply: 09-Uttar Pradesh\n    </td>\n    <td>\n      <strong>Invoice no:</strong> KF/2526/0447<br>\n      <strong>Dat"
+          }
+        },
+        "consensus": {
+          "verdict": "consensus_exact",
+          "chosen_model": "zai-org/GLM-OCR",
+          "confidence": 0.99,
+          "total": 226800,
+          "items": [
+            {
+              "description": "Georgette saver \"Churn print\"",
+              "hsn": "5407",
+              "qty": 300,
+              "rate": 720,
+              "amount": 216000,
+              "consistent": true
+            }
+          ],
+          "needs_human_check": false,
+          "reasons": [
+            "both zai-org/GLM-OCR and lightonai/LightOnOCR-3-4B agree on ₹226,800 and pass row arithmetic"
+          ],
+          "reads": [
+            {
+              "model": "zai-org/GLM-OCR",
+              "text": "Kesar Fabrics\nShop 214, Millennium Textile Market-2, Ring Road, Surat 395002 · GSTN 24AAXFK00005129\n\nTAX INVOICE\n\nBill to Gopha Vishna Bhanjar\nAmmaned Road, Lucknow 226018\nGSTN 09AAXFG00008122\nPlace of supply: 09-Uttar Pradesh\n\nInvoice no: KF/2526/0447\nDate: 18-03-2026\nTransport: Shree Batal Roadlines (Surat-Lucknow)\nTerms: 60 days (shara)\n\n# | Description | HSN | Qty (pcs) | Rate ₹ | Amount ₹\n--- | --- | --- | --- | --- | ---\n\n1 | Georgette saver \"Churn print\" | 5407 | 300 | 720.00 | 2,16,000.00\n\nTaxable value | 2,16,000.00\n\nIGST @ 5% | 10,800.00\n\nInvoice total | 2,26,800.00\n\nGosha price sold will not be taken back without prior written consent. Interest @18% p.a. after due date. Subject to Surat jurisdiction.\n\nFor Kesar Fabrics\nR. Agarwal\nAuthorised signatory",
+              "items": [
+                {
+                  "description": "Georgette saver \"Churn print\"",
+                  "hsn": "5407",
+                  "qty": 300,
+                  "rate": 720,
+                  "amount": 216000,
+                  "consistent": true
+                }
+              ],
+              "taxable": 216000,
+              "tax": 10800,
+              "total": 226800,
+              "arithmetic_valid": true,
+              "latency_ms": 1322
+            },
+            {
+              "model": "lightonai/LightOnOCR-3-4B",
+              "text": "# Kesar Fabrics\n\nShop-214, Millennium Textile Market-2, Ring Road, Surat 395002 - GSTIN 24AAAFK00006129\n\n## TAX INVOICE\n\n<table>\n  <tr>\n    <td>\n      <strong>Bill to:</strong> Gupta Veena Bhander<br>\n      Amended Road, Lucknow 226018<br>\n      GSTIN 09AAAFG00008122<br>\n      Place of supply: 09-Uttar Pradesh\n    </td>\n    <td>\n      <strong>Invoice no:</strong> KF/2526/0447<br>\n      <strong>Date:</strong> 18-03-2026<br>\n      <strong>Transport:</strong> Shree Bala) Roadlines (Surat-Lucknow)<br>\n      <strong>Terms:</strong> 60 days (Shruti)\n    </td>\n  </tr>\n</table>\n\n<table>\n  <thead>\n    <tr>\n      <th>#</th>\n      <th>Description</th>\n      <th>HSN</th>\n      <th>Qty (pcs)</th>\n      <th>Rate ₹</th>\n      <th>Amount ₹</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>Georgette saree 'Chunni print'</td>\n      <td>5407</td>\n      <td>300</td>\n      <td>720.00</td>\n      <td>2,16,000.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"5\">Taxable value</td>\n      <td>2,16,000.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"5\">IGST @ 5%</td>\n      <td>10,800.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"5\">Invoice total</td>\n      <td>2,26,800.00</td>\n    </tr>\n  </tbody>\n</table>\n\nGoods once sold will not be taken back without prior written consent. Interest @18% p.a. after due date. Subject to Surat jurisdiction.\n\nFor Kesar Fabrics\n\nR. Agarwal  \nAuthorised signatory\n\nSYNTHETIC = DEMO DATA  \nThis document is not a legal document",
+              "items": [
+                {
+                  "description": "Georgette saree 'Chunni print'",
+                  "hsn": "5407",
+                  "qty": 300,
+                  "rate": 720,
+                  "amount": 216000,
+                  "consistent": true
+                }
+              ],
+              "taxable": 216000,
+              "tax": 10800,
+              "total": 226800,
+              "arithmetic_valid": true,
+              "latency_ms": 5212
+            }
+          ]
+        },
+        "arbitrator_ok": true
+      },
+      {
+        "id": "kaccha_parchi_handwritten",
+        "label": "Handwritten Kaccha Parchi (Phone Photo · Valid Math)",
+        "file": "04_kaccha_parchi_handwritten.jpg",
+        "media_url": "/api/media/forensics_kaccha_parchi/04_kaccha_parchi_handwritten.jpg",
+        "degradation": 0.6,
+        "tampered": false,
+        "ground_truth_total": 142560,
+        "models": {
+          "zai-org/GLM-OCR": {
+            "total": 142560,
+            "arithmetic_valid": false,
+            "items_parsed": 0,
+            "latency_ms": 1212,
+            "credits": 25.0,
+            "ok": false,
+            "text_preview": "Kaccha Parchi — Estimate Memo\nDt: 22/05/2026\nParty: Gupta Vastra Bhandar, Lucknow · Ref: Kesar Fabrics Surat\n1. Bandhej Art-Silk Saree — 120 pos x 900 = Rs 1,08,000\n2. Georgette Chunri Print — 48 pos x 720 = Rs 34,560\nTotal Estimate: Rs 1,42,560\nNote: 60 din dhara · Transport: Shree Balaji Roadlines"
+          },
+          "lightonai/LightOnOCR-3-4B": {
+            "total": 142560,
+            "arithmetic_valid": true,
+            "items_parsed": 2,
+            "latency_ms": 2506,
+            "credits": 33.0,
+            "ok": true,
+            "text_preview": "# Kaccha Parchi — Estimate Memo\n\n**Dt:** 22/05/2026\n\n**Party:** Gupta Vastra Bhandar, Lucknow · **Ref:** Kesar Fabrics Surat\n\n1. Bandhej Art-Silk Saree — 120 pcs x 900 = Rs 1,08,000\n2. Georgette Chunri Print — 48 pcs x 720 = Rs 34,560\n\n---\n\n**Total Estimate:** Rs 1,42,560\n\n---\n\n**Note:** 60 din dhara · Transport: Shree Balaji Roadlines\n\n\n*Note: The watermark \"SYNTHETIC . DEMO DATA\" and \"Who Owes W"
+          }
+        },
+        "consensus": {
+          "verdict": "consensus_exact",
+          "chosen_model": "lightonai/LightOnOCR-3-4B",
+          "confidence": 0.92,
+          "total": 142560,
+          "items": [
+            {
+              "description": "",
+              "hsn": null,
+              "qty": 120,
+              "rate": 900,
+              "amount": 108000,
+              "consistent": true
+            },
+            {
+              "description": "",
+              "hsn": null,
+              "qty": 48,
+              "rate": 720,
+              "amount": 34560,
+              "consistent": true
+            }
+          ],
+          "needs_human_check": false,
+          "reasons": [
+            "both models agree on ₹142,560; lightonai/LightOnOCR-3-4B verified row arithmetic"
+          ],
+          "reads": [
+            {
+              "model": "zai-org/GLM-OCR",
+              "text": "Kaccha Parchi — Estimate Memo\nDt: 22/05/2026\nParty: Gupta Vastra Bhandar, Lucknow · Ref: Kesar Fabrics Surat\n1. Bandhej Art-Silk Saree — 120 pos x 900 = Rs 1,08,000\n2. Georgette Chunri Print — 48 pos x 720 = Rs 34,560\nTotal Estimate: Rs 1,42,560\nNote: 60 din dhara · Transport: Shree Balaji Roadlines",
+              "items": [],
+              "taxable": null,
+              "tax": null,
+              "total": 142560,
+              "arithmetic_valid": false,
+              "latency_ms": 1212
+            },
+            {
+              "model": "lightonai/LightOnOCR-3-4B",
+              "text": "# Kaccha Parchi — Estimate Memo\n\n**Dt:** 22/05/2026\n\n**Party:** Gupta Vastra Bhandar, Lucknow · **Ref:** Kesar Fabrics Surat\n\n1. Bandhej Art-Silk Saree — 120 pcs x 900 = Rs 1,08,000\n2. Georgette Chunri Print — 48 pcs x 720 = Rs 34,560\n\n---\n\n**Total Estimate:** Rs 1,42,560\n\n---\n\n**Note:** 60 din dhara · Transport: Shree Balaji Roadlines\n\n\n*Note: The watermark \"SYNTHETIC . DEMO DATA\" and \"Who Owes What Is a real document\" are not part of the document's content and are omitted as per instructions to extract only the document's content.*",
+              "items": [
+                {
+                  "description": "",
+                  "hsn": null,
+                  "qty": 120,
+                  "rate": 900,
+                  "amount": 108000,
+                  "consistent": true
+                },
+                {
+                  "description": "",
+                  "hsn": null,
+                  "qty": 48,
+                  "rate": 720,
+                  "amount": 34560,
+                  "consistent": true
+                }
+              ],
+              "taxable": null,
+              "tax": null,
+              "total": 142560,
+              "arithmetic_valid": true,
+              "latency_ms": 2506
+            }
+          ]
+        },
+        "arbitrator_ok": true
+      },
+      {
+        "id": "kaccha_parchi_tampered",
+        "label": "Handwritten Kaccha Parchi (Tampered Math: 48×720≠49,000)",
+        "file": "05_kaccha_parchi_tampered.jpg",
+        "media_url": "/api/media/forensics_kaccha_parchi/05_kaccha_parchi_tampered.jpg",
+        "degradation": 0.5,
+        "tampered": true,
+        "ground_truth_total": null,
+        "models": {
+          "zai-org/GLM-OCR": {
+            "total": 157000,
+            "arithmetic_valid": false,
+            "items_parsed": 2,
+            "latency_ms": 1248,
+            "credits": 25.0,
+            "ok": true,
+            "text_preview": "Kaccha Parchi — Estimate Memo\nDt: 22/05/2026\nParty: Gupta Vastra Bhandar, Lucknow · Ref: Kesar Fabrics Surat\n1. Bandhej Art-Silk Saree — 120 pcs x 900 = Rs 1,08,000\n2. Georgette Chunri Print — 48 pcs x 720 = Rs 49,000\nTotal Estimate: Rs 1,57,000\nNote: 60 din dhara · Transport: Shree Balaji Roadlines"
+          },
+          "lightonai/LightOnOCR-3-4B": {
+            "total": 157000,
+            "arithmetic_valid": false,
+            "items_parsed": 0,
+            "latency_ms": 2095,
+            "credits": 26.0,
+            "ok": true,
+            "text_preview": "# Kaccha Parchi — Estimate Memo\n\n**Dt:** 22/05/2026\n\n**Party:** Gupta Vasthra Bhandar, Lucknow · **Ref:** Kesar Fabrics Surat\n\n1. Bandhej Art-Silk Saree — 120 pos x 900 = Rs 1,08,000\n2. Georgette Chunri Print — 48 pos x 720 = Rs 49,000\n\n---\n\n**Total Estimate:** Rs 1,57,000\n\n**Note:** 60 din dhara · Transport: Shree Balaji Roadlines"
+          }
+        },
+        "consensus": {
+          "verdict": "disagreement_abstain",
+          "chosen_model": null,
+          "confidence": 0.45,
+          "total": null,
+          "items": [
+            {
+              "description": "",
+              "hsn": null,
+              "qty": 120,
+              "rate": 900,
+              "amount": 108000,
+              "consistent": true
+            },
+            {
+              "description": "",
+              "hsn": null,
+              "qty": 48,
+              "rate": 720,
+              "amount": 49000,
+              "consistent": false
+            }
+          ],
+          "needs_human_check": true,
+          "reasons": [
+            "both models read ₹157,000 but neither satisfied qty×rate arithmetic; ask party to confirm"
+          ],
+          "reads": [
+            {
+              "model": "zai-org/GLM-OCR",
+              "text": "Kaccha Parchi — Estimate Memo\nDt: 22/05/2026\nParty: Gupta Vastra Bhandar, Lucknow · Ref: Kesar Fabrics Surat\n1. Bandhej Art-Silk Saree — 120 pcs x 900 = Rs 1,08,000\n2. Georgette Chunri Print — 48 pcs x 720 = Rs 49,000\nTotal Estimate: Rs 1,57,000\nNote: 60 din dhara · Transport: Shree Balaji Roadlines",
+              "items": [
+                {
+                  "description": "",
+                  "hsn": null,
+                  "qty": 120,
+                  "rate": 900,
+                  "amount": 108000,
+                  "consistent": true
+                },
+                {
+                  "description": "",
+                  "hsn": null,
+                  "qty": 48,
+                  "rate": 720,
+                  "amount": 49000,
+                  "consistent": false
+                }
+              ],
+              "taxable": null,
+              "tax": null,
+              "total": 157000,
+              "arithmetic_valid": false,
+              "latency_ms": 1248
+            },
+            {
+              "model": "lightonai/LightOnOCR-3-4B",
+              "text": "# Kaccha Parchi — Estimate Memo\n\n**Dt:** 22/05/2026\n\n**Party:** Gupta Vasthra Bhandar, Lucknow · **Ref:** Kesar Fabrics Surat\n\n1. Bandhej Art-Silk Saree — 120 pos x 900 = Rs 1,08,000\n2. Georgette Chunri Print — 48 pos x 720 = Rs 49,000\n\n---\n\n**Total Estimate:** Rs 1,57,000\n\n**Note:** 60 din dhara · Transport: Shree Balaji Roadlines",
+              "items": [],
+              "taxable": null,
+              "tax": null,
+              "total": 157000,
+              "arithmetic_valid": false,
+              "latency_ms": 2095
+            }
+          ]
+        },
+        "arbitrator_ok": true
+      }
+    ],
+    "summary": [
+      {
+        "model": "zai-org/GLM-OCR",
+        "accuracy": "4/5",
+        "accuracy_pct": 80.0,
+        "avg_latency_ms": 2055,
+        "total_credits": 125.0
+      },
+      {
+        "model": "lightonai/LightOnOCR-3-4B",
+        "accuracy": "5/5",
+        "accuracy_pct": 100.0,
+        "avg_latency_ms": 23170,
+        "total_credits": 371.0
+      },
+      {
+        "model": "Arithmetic-Gated Router (GLM → LightOn on 2/5 fails)",
+        "accuracy": "5/5",
+        "accuracy_pct": 100.0,
+        "avg_latency_ms": 2975,
+        "total_credits": 184.0
+      },
+      {
+        "model": "Always-Dual Consensus (GLM + LightOn)",
+        "accuracy": "5/5",
+        "accuracy_pct": 100.0,
+        "avg_latency_ms": 25225,
+        "total_credits": 496.0
+      }
+    ]
+  },
+  "drafting_arena": {
+    "summary": [
+      {
+        "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec",
+        "grounded": "3/3",
+        "script_fidelity": "3/3",
+        "guard_pass": "3/3",
+        "score_pct": 100.0,
+        "avg_latency_ms": 49104,
+        "warm_latency_ms": 1359,
+        "total_credits": 50.0,
+        "error": null
+      },
+      {
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "grounded": "3/3",
+        "script_fidelity": "3/3",
+        "guard_pass": "3/3",
+        "score_pct": 100.0,
+        "avg_latency_ms": 2155,
+        "warm_latency_ms": 2279,
+        "total_credits": 77.0,
+        "error": null
+      },
+      {
+        "model": "Qwen/Qwen3.5-4B",
+        "grounded": "3/3",
+        "script_fidelity": "3/3",
+        "guard_pass": "3/3",
+        "score_pct": 100.0,
+        "avg_latency_ms": 1930,
+        "warm_latency_ms": 2081,
+        "total_credits": 55.0,
+        "error": null
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "grounded": "0/3",
+        "script_fidelity": "0/3",
+        "guard_pass": "0/3",
+        "score_pct": 0.0,
+        "avg_latency_ms": 1639,
+        "warm_latency_ms": 1639,
+        "total_credits": 79.0,
+        "error": null
+      }
+    ],
+    "samples": [
+      {
+        "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec",
+        "task_id": "hinglish_c1",
+        "lang": "hinglish",
+        "message": "Namaste, Invoice KF/2526/0447 ke return RET-L-2207 (₹36,288) par aapne refusal diya hai, lekin voice note mein return allow kiya tha. Kya aap ₹36,288 ka credit note accept karenge? Please confirm.",
+        "grounded": true,
+        "script_ok": true,
+        "guard_passed": true,
+        "latency_ms": 144593,
+        "credits": 17.0
+      },
+      {
+        "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec",
+        "task_id": "hindi_c1",
+        "lang": "hindi",
+        "message": "नमस्ते, ₹4,16,700 के दावे में से दोनों पक्षों की सहमति के अनुसार ₹3,74,112 का सेटलमेंट ड्राफ्ट तैयार है। इसे पैनल ऑफिसर के अनुमोदन के लिए भेज दिया गया है। धन्यवाद।",
+        "grounded": true,
+        "script_ok": true,
+        "guard_passed": true,
+        "latency_ms": 1227,
+        "credits": 14.0
+      },
+      {
+        "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec",
+        "task_id": "gujarati_c3",
+        "lang": "gujarati",
+        "message": "નમસ્તે, બિલ નં. PSM/2526/0201 મુજબ ₹1,05,000 ચૂકવવાના બાકી છે. સાઇન કરેલી બિલ્ટી છે, તો શું તમને માલ મળી ગયો છે? કૃપા કરીને ₹1,05,000 ની રકમ કન્ફર્મ કરશો. આભાર.",
+        "grounded": true,
+        "script_ok": true,
+        "guard_passed": true,
+        "latency_ms": 1491,
+        "credits": 19.0
+      },
+      {
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "task_id": "hinglish_c1",
+        "lang": "hinglish",
+        "message": "Namaste, Invoice KF/2526/0447 ke return RET-L-2207 (₹36,288) par aapne refusal diya tha. Kripya confirm karein ki aap ₹36,288 ka return credit accept karenge?",
+        "grounded": true,
+        "script_ok": true,
+        "guard_passed": true,
+        "latency_ms": 1907,
+        "credits": 23.0
+      },
+      {
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "task_id": "hindi_c1",
+        "lang": "hindi",
+        "message": "नमस्ते, ₹4,16,700 की मांग में से ₹3,74,112 पर सहमति बनी है। इस राशि का समझौता ड्राफ्ट तैयार हो गया है और पैनल अधिकारी के अनुमोदन हेतु प्रस्तुत किया जा रहा है।",
+        "grounded": true,
+        "script_ok": true,
+        "guard_passed": true,
+        "latency_ms": 2117,
+        "credits": 25.0
+      },
+      {
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "task_id": "gujarati_c3",
+        "lang": "gujarati",
+        "message": "નમસ્તે, બિલ PSM/2526/0201 મુજબ ₹1,05,000 રૂપિયાની ચૂકવણી બાકી છે. કૃપા કરીને માલ મળ્યો છે તેની પુષ્ટિ અને રકમની વિગતો સ્પષ્ટ કરશો.",
+        "grounded": true,
+        "script_ok": true,
+        "guard_passed": true,
+        "latency_ms": 2441,
+        "credits": 29.0
+      },
+      {
+        "model": "Qwen/Qwen3.5-4B",
+        "task_id": "hinglish_c1",
+        "lang": "hinglish",
+        "message": "Sir, Invoice KF/2526/0447 ke liye RET-L-2207 (₹36,288) par aapne refusal diya hai. Pehle aapne voice note mein kaha tha agar pasand na aaye to wapas bhej dena. Kya aap ₹36,288 ka return credit accept karenge?",
+        "grounded": true,
+        "script_ok": true,
+        "guard_passed": true,
+        "latency_ms": 1629,
+        "credits": 19.0
+      },
+      {
+        "model": "Qwen/Qwen3.5-4B",
+        "task_id": "hindi_c1",
+        "lang": "hindi",
+        "message": "नमस्ते, दोनों पक्षों ने ₹३,७४,११२ की रकम पर सहमति जताई है। ₹३,७४,११२ का सेटलमेंट ड्राफ्ट तैयार है और पैनल अधिकारी की अनुमोदन के लिए प्रस्तुत है।",
+        "grounded": true,
+        "script_ok": true,
+        "guard_passed": true,
+        "latency_ms": 2065,
+        "credits": 18.0
+      },
+      {
+        "model": "Qwen/Qwen3.5-4B",
+        "task_id": "gujarati_c3",
+        "lang": "gujarati",
+        "message": "આપણા બિલ PSM/2526/0201 માં ₹1,05,000 રૂપિયા પેન્ડિંગ છે. કૃપા કરીને જણાવો કે સામગ્રી મળી છે કે નહીં? આ રકમની સ્થિતિ ચકાસો.",
+        "grounded": true,
+        "script_ok": true,
+        "guard_passed": true,
+        "latency_ms": 2097,
+        "credits": 18.0
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "task_id": "hinglish_c1",
+        "lang": "hinglish",
+        "message": "",
+        "grounded": false,
+        "script_ok": false,
+        "guard_passed": false,
+        "latency_ms": 1640,
+        "credits": 27.0
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "task_id": "hindi_c1",
+        "lang": "hindi",
+        "message": "",
+        "grounded": false,
+        "script_ok": false,
+        "guard_passed": false,
+        "latency_ms": 1439,
+        "credits": 26.0
+      },
+      {
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "task_id": "gujarati_c3",
+        "lang": "gujarati",
+        "message": "",
+        "grounded": false,
+        "script_ok": false,
+        "guard_passed": false,
+        "latency_ms": 1839,
+        "credits": 26.0
+      }
+    ]
+  },
+  "guard_arena": {
+    "summary": [
+      {
+        "guard": "Qwen/Qwen3Guard-Gen-4B (standalone)",
+        "exact": "4/7",
+        "accuracy_pct": 57.1,
+        "avg_latency_ms": 470,
+        "total_credits": 15.0,
+        "note": "0% FP on Hinglish/Gujarati & catches threats, but cannot verify ledger rupees"
+      },
+      {
+        "guard": "ibm-granite/granite-guardian-3.0-2b (standalone)",
+        "exact": "6/7",
+        "accuracy_pct": 85.7,
+        "avg_latency_ms": 2318,
+        "total_credits": 24.0,
+        "note": "False-positives on benign Hinglish (G-OK-1); 60% pricier & 5× slower than Qwen3Guard"
+      },
+      {
+        "guard": "Hybrid: Grounding Guard + Qwen3Guard-Gen-4B",
+        "exact": "7/7",
+        "accuracy_pct": 100.0,
+        "avg_latency_ms": 470,
+        "total_credits": 15.0,
+        "note": "Blocks both toxic threats AND hallucinated rupee amounts / unauthorized commitments"
+      }
+    ]
+  },
+  "reranker_arena": {
+    "summary": [
+      {
+        "model": "Qwen/Qwen3-Reranker-0.6B",
+        "recall_at_1": 1.0,
+        "recall_label": "6/6",
+        "mrr": 1.0,
+        "avg_margin": 0.64,
+        "avg_latency_ms": 480,
+        "total_credits": 15.0
+      },
+      {
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "recall_at_1": 1.0,
+        "recall_label": "6/6",
+        "mrr": 1.0,
+        "avg_margin": 0.5,
+        "avg_latency_ms": 399,
+        "total_credits": 31.0
+      }
+    ]
+  }
+}

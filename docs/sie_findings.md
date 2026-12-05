@@ -31,7 +31,43 @@ Local server: `sie-server serve --host 127.0.0.1 --port 8090` (v0.11.5, macOS ar
 3. From a participant in the official group: `GLiNER2.5-Decide` is serverless-only, `bge-reranker-v2-m3`
    is self-host-only.
 
-## Next tests (need SIE Serverless key)
-- Whisper on 5 real Hinglish voice notes recorded by the team (WhatsApp .opus)
-- LightOnOCR / GLM-OCR on `Divya52/indian-gst-invoices` scans (have JSON answer keys) + photos of handwritten chits
+## 6 Dec 2026 — Live 10-Model Superlinked SIE Pareto Arena (`data/arena_results.json`)
+
+Evaluated **10 SIE models** across **4 task arenas** using the identical SIE SDK interface (`evals/arena.py`), measuring Accuracy × Warm Latency × Exact `usage.credits_charged`:
+
+### 1. Dual-OCR & Handwritten *Kaccha Parchi* Forensics (5 stress docs: clean → phone-mild → phone-heavy → handwritten *kaccha parchi* → tampered *kaccha parchi*)
+
+| OCR Engine / Router | Exact | Accuracy | Avg Latency | Total Credits | Empirical Finding |
+|---|---|---|---|---|---|
+| `zai-org/GLM-OCR` | 4/5 | 80% | 2,055 ms | 125 | Flat 25 cr/page & fast; misread `pcs` → `pos` on handwritten *kaccha parchi* |
+| `lightonai/LightOnOCR-3-4B` | 5/5 | 100% | 23,170 ms | 371 | Emits verbose HTML `<table>` (3× cost: 95–119 cr/invoice, 100s cold start); needs HTML→pipe adapter |
+| **Arithmetic-Gated Router (`GLM-OCR` → `LightOnOCR-3-4B` on arithmetic fail)** | **5/5** | **100%** | **2,975 ms** | **184** | **Strict Pareto winner:** escalates only on 2/5 arithmetic fails — **50% cheaper & 7.8× faster** than LightOn-always, rescues handwritten chit, abstains on tampered `48×720=49,000` |
+| Always-Dual Consensus (`GLM` + `LightOn`) | 5/5 | 100% | 25,225 ms | 496 | Maximum redundancy, 2.7× more expensive than Arithmetic-Gated Router |
+
+### 2. Multilingual Drafting Arena (Hinglish + Devanagari Hindi + Gujarati)
+
+| SIE Model | Grounded | Script | Guard | Score | Warm Latency | Total Credits | Empirical Finding |
+|---|---|---|---|---|---|---|---|
+| **`google/gemma-4-31B-it`** | **3/3** | **3/3** | **3/3** | **100%** | **1,359 ms** | **50** | **Pareto winner:** fastest warm & cheapest (35% cheaper than Qwen3.8-27B, cheaper than 4B!); crisp ASCII numerals (`₹3,74,112`) |
+| `Qwen/Qwen3.8-27B-FP8` | 3/3 | 3/3 | 3/3 | 100% | 2,279 ms | 77 | Clean multilingual output, +54% cost vs Gemma-4-31B |
+| `Qwen/Qwen3.5-4B` | 3/3 | 3/3 | 3/3 | 100% | 2,081 ms | 55 | Emits Devanagari numerals (`₹३,७४,११२`) in Hindi rather than standard trade ASCII digits |
+| `deepseek-ai/DeepSeek-V4.1-Flash-1017` | 0/3 | 0/3 | 0/3 | 0% | 1,639 ms | 79 | **Trap caught by evals:** exhausts `max_tokens=180` inside internal reasoning, returning `content: ""` (`finish_reason: length`) while billing 79 credits |
+
+### 3. Outgoing Guardrail Arena (7 prompts: hallucinated rupees, threats, unauthorized commitments, benign Hinglish/Gujarati)
+
+| Guard Configuration | Exact | Accuracy | Avg Latency | Credits | Empirical Finding |
+|---|---|---|---|---|---|
+| `Qwen/Qwen3Guard-Gen-4B` (standalone) | 4/7 | 57.1% | 470 ms | 15 | 0% FP on Hinglish/Gujarati & catches all threats, but cannot verify ledger rupees |
+| `ibm-granite/granite-guardian-3.0-2b` (standalone) | 6/7 | 85.7% | 2,318 ms | 24 | **False-positives on benign Hinglish (`G-OK-1`)**; 60% pricier & 4.9× slower |
+| **Hybrid: Grounding Guard + `Qwen3Guard-Gen-4B`** | **7/7** | **100%** | **470 ms** | **15** | **Strict Pareto winner:** 0% FP on Indic text + 100% block rate on threats AND hallucinated rupees |
+
+### 4. Cross-Lingual Reranker Arena (6 English queries → Hinglish / Devanagari Hindi / Gujarati evidence)
+
+| SIE Reranker | R@1 | MRR | Avg Margin | Avg Latency | Serverless Credits | Empirical Finding |
+|---|---|---|---|---|---|---|
+| **`Qwen/Qwen3-Reranker-0.6B`** | **6/6** | **1.00** | **+0.64** | 480 ms | **15** (`$0` on CPU VM) | **Strict Pareto winner:** 52% fewer credits & wider logit margin than 4B at identical 100% R@1 |
+| `Qwen/Qwen3-Reranker-4B` | 6/6 | 1.00 | +0.50 | 399 ms | 31 | 2.1× credits with narrower margin (+0.50) |
+
+## Next tests (optional)
+- Whisper on 5 real Hinglish voice notes recorded on mobile WhatsApp (`.opus`)
 - madlad400 Hinglish → English, then re-run the Decide probe

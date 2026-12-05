@@ -27,6 +27,9 @@ Target: **Infer-a-thon 2026 (Track 1: Agentic Businesses in India)** — deadlin
 
 - [x] UI: interactive Case-Desk web app (`src/who_owes_what/web/`) — reconciliation equation bar, two-sided ledger + court proofs, clickable source/photo/audio inspector, live reply & recompute loop, human approval gate, SIE `Qwen3-Reranker-0.6B` semantic search, `superlinked/pii-redact` panel brief anonymiser, guardrail red-team tester, real court decree tab, and custom WhatsApp/CSV upload
 - [x] Additional SIE CPU-VM capabilities (`Qwen/Qwen3-Reranker-0.6B` + `superlinked/pii-redact`)
+- [x] Dual-OCR Cross-Model Consensus & Arithmetic-Gated Router (`GLM-OCR` vs `LightOnOCR-3-4B`) + Handwritten & Tampered *Kaccha Parchi* Forensics (`ingest/consensus.py`, `synth/kaccha_parchi.py`)
+- [x] Live 10-Model Superlinked SIE Pareto Arena (`evals/arena.py`, `data/arena_results.json`) + interactive **10-Model SIE Pareto Arena** & **Kaccha Parchi Dual-OCR** UI views
+- [x] Multi-Turn Deterministic Negotiation State Machine (`agent/negotiate.py`): partial-return counter-offers, midpoint rate compromises, Court Rule E11 interest guard, and automatic party pivoting
 
 ## In progress / next
 

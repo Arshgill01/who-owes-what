@@ -15,13 +15,13 @@ All model inference runs **100% on Superlinked SIE** (no external LLM API keys).
 
 | Capability | SIE Model | SDK Method | Where Used in Code | Runtime |
 |---|---|---|---|---|
-| **Document OCR** (primary + fallback) | `zai-org/GLM-OCR` · `lightonai/LightOnOCR-3-4B` | `extract` | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py) (`_ocr`), [evals/suite.py](src/who_owes_what/evals/suite.py) | SIE Serverless GPU |
+| **Document OCR** (Arithmetic-Gated Router) | `zai-org/GLM-OCR` (primary) · `lightonai/LightOnOCR-3-4B` (arithmetic fallback) | `extract` | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py), [ingest/consensus.py](src/who_owes_what/ingest/consensus.py), [evals/arena.py](src/who_owes_what/evals/arena.py) | SIE Serverless GPU |
 | **Voice Note ASR** (Hindi & Gujarati `.opus`) | `openai/whisper-large-v3-turbo` | `extract` | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py) (`ingest`), [agent/whatsapp_live.py](src/who_owes_what/agent/whatsapp_live.py) | SIE Serverless GPU |
 | **Structured Extraction** (Hinglish chats & headers) | `fastino/gliner2-large-v1` | `extract` (`output_schema`) | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py) (`_facts`) | Self-hosted SIE CPU VM (`SIE_TEXT_URL`) |
-| **Semantic Contradiction Reranking** | `Qwen/Qwen3-Reranker-0.6B` | `score` | [agent/intel.py](src/who_owes_what/agent/intel.py) (`retrieve_relevant_evidence`), [web/server.py](src/who_owes_what/web/server.py) (`/api/cases/<id>/rerank`) | Self-hosted SIE CPU VM |
+| **Semantic Contradiction Reranking** | `Qwen/Qwen3-Reranker-0.6B` *(benchmarked vs `Qwen3-Reranker-4B`)* | `score` | [agent/intel.py](src/who_owes_what/agent/intel.py) (`retrieve_relevant_evidence`), [evals/arena.py](src/who_owes_what/evals/arena.py) | Self-hosted SIE CPU VM / Serverless |
 | **PII Redaction** (anonymised panel briefs) | `superlinked/pii-redact` | `extract` | [agent/intel.py](src/who_owes_what/agent/intel.py) (`anonymize_brief`), [agent/packet.py](src/who_owes_what/agent/packet.py) | Self-hosted SIE CPU VM |
-| **Multilingual Drafting** (Hinglish / Hindi / Gujarati) | `google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec` | `chat_completions` | [agent/loop.py](src/who_owes_what/agent/loop.py) (`_draft_with_sie`) | SIE Serverless GPU |
-| **Outgoing Safety Guardrail** | `Qwen/Qwen3Guard-Gen-4B` | `chat_completions` | [agent/guard.py](src/who_owes_what/agent/guard.py) (`check_outgoing_message`), [web/server.py](src/who_owes_what/web/server.py) (`/api/guard-test`) | SIE Serverless GPU |
+| **Multilingual Drafting** (Hinglish / Hindi / Gujarati) | `google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec` *(benchmarked vs `Qwen3.8-27B-FP8`, `Qwen3.5-4B`, `DeepSeek-V4.1-Flash`)* | `chat_completions` | [agent/loop.py](src/who_owes_what/agent/loop.py) (`_draft_with_sie`), [evals/arena.py](src/who_owes_what/evals/arena.py) | SIE Serverless GPU |
+| **Outgoing Safety Guardrail** | `Qwen/Qwen3Guard-Gen-4B` *(benchmarked vs `granite-guardian-3.0-2b`)* | `chat_completions` | [agent/guard.py](src/who_owes_what/agent/guard.py) (`check_outgoing_message`), [evals/arena.py](src/who_owes_what/evals/arena.py) | SIE Serverless GPU |
 
 > **Workflow vs. Agentic Split (why each model is chosen by evals):**
 > - **Repeatable steps** (WhatsApp parsing, invoice table arithmetic, court-rule delivery holds E1–E6, bank-row matching) run in deterministic Python + cheap specialized SLMs on a free CPU VM (`gliner2-large-v1`, `Qwen3-Reranker-0.6B`, `pii-redact`) — zero tokens spent on predictable accounting, and **100% immune to WhatsApp prompt injection**.
@@ -53,6 +53,7 @@ All model inference runs **100% on Superlinked SIE** (no external LLM API keys).
 | External unseen Indian GST invoices (`Divya52/indian-gst-invoices`, CC-BY-4.0) | **5 / 5** regional · **5 / 5** injection | Devanagari handwritten + Kannada photos + `total_zero`/`gstin_swap` visual prompt injections |
 | SIE Semantic Contradiction Reranker (`Qwen/Qwen3-Reranker-0.6B`, CPU VM) | **100% Recall@1** (`MRR 1.000`) | 6/6 English queries over Hinglish, Hindi voice transcripts, and chats |
 | Adversarial Security Suite (Prompt Injections + Doctored Bills + Dual Guard) | **18 / 18** (`100%`) | 6/6 WhatsApp prompt injections `₹0` impact; 4/4 tampered bills flagged; 8/8 `Qwen3Guard` + grounding checks exact |
+| **10-Model SIE Pareto Arena (`data/arena_results.json`)** | **4 / 4** Pareto winners | Arithmetic-Gated OCR (`5/5` at `184 cr`, 50% cheaper than LightOn-always), `Gemma-4-31B` (`100%`, `1.36s` warm, `50 cr` vs `DeepSeek-V4.1-Flash` `0%` reasoning trap), Hybrid Guard (`7/7` vs Granite Hinglish FP), `Qwen3-Reranker-0.6B` (`6/6`, 52% cheaper & wider margin than `4B`) |
 
 ## Closest existing product (and what we handle that it doesn't)
 
@@ -64,11 +65,12 @@ All model inference runs **100% on Superlinked SIE** (no external LLM API keys).
 
 ```bash
 uv sync
-uv run pytest                                                          # offline test suite (58 tests)
+uv run pytest                                                          # offline test suite (61 tests)
 scripts/vm/tunnel.sh                                                   # forward VM SIE text server to :8090
 uv run python -m who_owes_what.web.server --port 8000                  # open http://127.0.0.1:8000
 uv run python -m who_owes_what.ingest.pipeline data/cases/c1_seasonal_return
 uv run python -m who_owes_what.evals.suite --live                      # run 5-benchmark SIE & adversarial suite
+uv run python -m who_owes_what.evals.arena                             # run 10-model SIE Pareto Arena (cached)
 ```
 
 ## Layout
