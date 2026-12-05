@@ -1,0 +1,42 @@
+[
+  {
+    "id": "invoice_clean",
+    "label": "Typed GST Invoice (Clean)",
+    "file": "01_invoice_clean.jpg",
+    "ground_truth_total": 226800,
+    "tampered": false,
+    "degradation": 0.0
+  },
+  {
+    "id": "invoice_phone_mild",
+    "label": "Typed GST Invoice (Phone Photo \u00b7 0.8x)",
+    "file": "02_invoice_phone_mild.jpg",
+    "ground_truth_total": 226800,
+    "tampered": false,
+    "degradation": 0.8
+  },
+  {
+    "id": "invoice_phone_heavy",
+    "label": "Typed GST Invoice (Heavy Blur \u00b7 1.55x)",
+    "file": "03_invoice_phone_heavy.jpg",
+    "ground_truth_total": 226800,
+    "tampered": false,
+    "degradation": 1.55
+  },
+  {
+    "id": "kaccha_parchi_handwritten",
+    "label": "Handwritten Kaccha Parchi (Phone Photo \u00b7 Valid Math)",
+    "file": "04_kaccha_parchi_handwritten.jpg",
+    "ground_truth_total": 142560,
+    "tampered": false,
+    "degradation": 0.6
+  },
+  {
+    "id": "kaccha_parchi_tampered",
+    "label": "Handwritten Kaccha Parchi (Tampered Math: 48\u00d7720\u226049,000)",
+    "file": "05_kaccha_parchi_tampered.jpg",
+    "ground_truth_total": null,
+    "tampered": true,
+    "degradation": 0.5
+  }
+]
