@@ -56,7 +56,9 @@ def extract(model: str, item: dict, **kwargs: Any) -> dict:
         "latency_ms": latency_ms,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp = path.with_suffix(f".{time.time_ns()}.tmp")
+    tmp.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp.replace(path)
     return json.loads(path.read_text())
 
 
@@ -79,7 +81,9 @@ def chat(model: str, messages: list[dict[str, str]], **kwargs: Any) -> str:
     content = ((choices[0].get("message") or {}).get("content") or "").strip() if choices else ""
     keep = {"content": content, "usage": result.get("usage"), "request": result.get("request"), "latency_ms": latency_ms}
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp = path.with_suffix(f".{time.time_ns()}.tmp")
+    tmp.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp.replace(path)
     return content
 
 
