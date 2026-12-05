@@ -9,6 +9,26 @@ Superlinked has permission to republish this project as an example.
 
 ---
 
+## Superlinked SIE Models Used (and Where)
+
+All model inference runs **100% on Superlinked SIE** (no external LLM API keys). Every call routes through [sie/client.py](src/who_owes_what/sie/client.py) and is SHA-256 disk-cached in [sie/cache.py](src/who_owes_what/sie/cache.py). **No model output enters ledger arithmetic** ([ledger/engine.py](src/who_owes_what/ledger/engine.py) is plain deterministic Python).
+
+| Capability | SIE Model | SDK Method | Where Used in Code | Runtime |
+|---|---|---|---|---|
+| **Document OCR** (primary + fallback) | `zai-org/GLM-OCR` · `lightonai/LightOnOCR-3-4B` | `extract` | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py) (`_ocr`), [evals/suite.py](src/who_owes_what/evals/suite.py) | SIE Serverless GPU |
+| **Voice Note ASR** (Hindi & Gujarati `.opus`) | `openai/whisper-large-v3-turbo` | `extract` | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py) (`ingest`), [agent/whatsapp_live.py](src/who_owes_what/agent/whatsapp_live.py) | SIE Serverless GPU |
+| **Structured Extraction** (Hinglish chats & headers) | `fastino/gliner2-large-v1` | `extract` (`output_schema`) | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py) (`_facts`) | Self-hosted SIE CPU VM (`SIE_TEXT_URL`) |
+| **Semantic Contradiction Reranking** | `Qwen/Qwen3-Reranker-0.6B` | `score` | [agent/intel.py](src/who_owes_what/agent/intel.py) (`retrieve_relevant_evidence`), [web/server.py](src/who_owes_what/web/server.py) (`/api/cases/<id>/rerank`) | Self-hosted SIE CPU VM |
+| **PII Redaction** (anonymised panel briefs) | `superlinked/pii-redact` | `extract` | [agent/intel.py](src/who_owes_what/agent/intel.py) (`anonymize_brief`), [agent/packet.py](src/who_owes_what/agent/packet.py) | Self-hosted SIE CPU VM |
+| **Multilingual Drafting** (Hinglish / Hindi / Gujarati) | `google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec` | `chat_completions` | [agent/loop.py](src/who_owes_what/agent/loop.py) (`_draft_with_sie`) | SIE Serverless GPU |
+| **Outgoing Safety Guardrail** | `Qwen/Qwen3Guard-Gen-4B` | `chat_completions` | [agent/guard.py](src/who_owes_what/agent/guard.py) (`check_outgoing_message`), [web/server.py](src/who_owes_what/web/server.py) (`/api/guard-test`) | SIE Serverless GPU |
+
+> **Workflow vs. Agentic Split (why each model is chosen by evals):**
+> - **Repeatable steps** (WhatsApp parsing, invoice table arithmetic, court-rule delivery holds E1–E6, bank-row matching) run in deterministic Python + cheap specialized SLMs on a free CPU VM (`gliner2-large-v1`, `Qwen3-Reranker-0.6B`, `pii-redact`) — zero tokens spent on predictable accounting, and **100% immune to WhatsApp prompt injection**.
+> - **Multimodal & safety edges** use task-specific SIE Serverless models (`GLM-OCR` + `LightOnOCR-3` fallback, `whisper-large-v3-turbo`, `Qwen3Guard-Gen-4B`), disk-cached in `.cache/sie`.
+> - **Agentic loop** (`Gemma-4-31B` drafting → dual guard → reply re-computation → human approval) runs *only* on genuinely ambiguous or disputed long-tail items.
+> - Every model choice (including why we replaced GLiNER2 table extraction with arithmetic-aligned parsing and why we rejected `convaiinnovations/laya-multilingual` on romanised Hinglish) is measured in [docs/sie_findings.md](docs/sie_findings.md) and [data/eval_results.json](data/eval_results.json).
+
 ## Status
 
 - [x] Deterministic ledger with delivery-evidence rules drawn from real judgments (`src/who_owes_what/ledger/engine.py`)
@@ -44,22 +64,26 @@ Superlinked has permission to republish this project as an example.
 
 ```bash
 uv sync
-uv run pytest                                                          # offline test suite (55 tests)
+uv run pytest                                                          # offline test suite (58 tests)
 scripts/vm/tunnel.sh                                                   # forward VM SIE text server to :8090
 uv run python -m who_owes_what.web.server --port 8000                  # open http://127.0.0.1:8000
 uv run python -m who_owes_what.ingest.pipeline data/cases/c1_seasonal_return
+uv run python -m who_owes_what.evals.suite --live                      # run 5-benchmark SIE & adversarial suite
 ```
 
 ## Layout
 
 ```
 src/who_owes_what/
-  ledger/    deterministic hisaab: claimed / agreed / in dispute / held by rule
-  ingest/    WhatsApp export parser, amount normaliser, invoice table parser, case → evidence.jsonl
-  sie/       SIE client router (VM text + Serverless OCR/ASR) + disk cache
-synth/       synthetic demo case generators (watermarked docs, TTS voice notes)
+  ledger/    deterministic hisaab (engine.py), messy ref/bank matcher (match.py), evidence compiler (compile.py)
+  ingest/    WhatsApp export parser, amount normaliser, arithmetic-aligned invoice parser, case → evidence.jsonl
+  agent/     question planner, Gemma-4 drafting, Qwen3Guard + grounding guard, reranker/PII, s.65B packet, live WhatsApp
+  evals/     quantitative SIE & adversarial security benchmark suite (Divya52/indian-gst-invoices + red-team)
+  web/       zero-dependency Case-Desk HTTP server & UI
+  sie/       SIE client router (VM CPU + Serverless GPU) + SHA-256 disk cache
+synth/       synthetic demo case generators (watermarked docs, phone-photo degradation, TTS voice notes)
 data/real/   researched, sourced: court evidence rules, trade customs, datasets, real cases
-data/cases/  synthetic demo cases + answer keys
+data/cases/  synthetic demo cases C1–C5 + answer keys + live SIE evidence snapshots
 docs/        ARCHITECTURE, DECISIONS, ROADMAP, infra, sie_findings, synthetic_spec
 scripts/     probes/ (SIE experiments), vm/ (remote SIE server + tunnel)
 ```
