@@ -24,9 +24,11 @@ import hashlib
 import io
 import json
 import mimetypes
+import os
 import re
 import threading
 import time
+from collections import deque
 from dataclasses import asdict
 from datetime import datetime, timezone
 from http import HTTPStatus
@@ -136,11 +138,41 @@ CASE_META: dict[str, dict[str, Any]] = {
 }
 
 
+def _env_demo_mode() -> bool:
+    return os.environ.get("WHO_OWES_WHAT_DEMO_MODE", "").strip().lower() in ("1", "true", "yes")
+
+
+class _RateLimiter:
+    """Thread-safe per-IP sliding-window rate limiter for public demo mode."""
+
+    def __init__(self, max_requests: int = 60, window_seconds: int = 60) -> None:
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self._lock = threading.Lock()
+        self._hits: dict[str, deque[float]] = {}
+
+    def allow(self, key: str) -> tuple[bool, int]:
+        now = time.monotonic()
+        with self._lock:
+            dq = self._hits.setdefault(key, deque())
+            cutoff = now - self.window_seconds
+            while dq and dq[0] < cutoff:
+                dq.popleft()
+            if len(dq) >= self.max_requests:
+                retry_after = max(1, int(self.window_seconds - (now - dq[0])))
+                return False, retry_after
+            dq.append(now)
+            return True, 0
+
+
 class CaseStore:
     """In-memory case desk state backed by `data/cases/` and cached SIE outputs."""
 
-    def __init__(self, *, use_sie: bool = True) -> None:
+    def __init__(self, *, use_sie: bool = True, demo_mode: bool | None = None, rate_limit: int | None = None) -> None:
+        self.demo_mode = _env_demo_mode() if demo_mode is None else demo_mode
         self.use_sie = use_sie
+        limit = rate_limit if rate_limit is not None else int(os.environ.get("WHO_OWES_WHAT_RATE_LIMIT", "60"))
+        self.rate_limiter = _RateLimiter(max_requests=max(1, limit), window_seconds=60)
         self._lock = threading.Lock()
         self._states: dict[str, AgentState] = {}
         self._records: dict[str, list[dict[str, Any]]] = {}
@@ -818,6 +850,16 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
             raw = self.rfile.read(length) if length else b"{}"
             return json.loads(raw.decode("utf-8"))
 
+        def do_HEAD(self) -> None:
+            path = unquote(urlparse(self.path).path)
+            if path in ("/", "/index.html", "/v4", "/v4/", "/v4_minimal.html", "/api/health"):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json" if path.startswith("/api/") else "text/html; charset=utf-8")
+                self.end_headers()
+                return
+            self.send_response(404)
+            self.end_headers()
+
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
             path = unquote(parsed.path)
@@ -846,7 +888,7 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     return
 
                 if path == "/api/health":
-                    self._send_json({"ok": True})
+                    self._send_json({"ok": True, "demo_mode": store.demo_mode, "use_sie": store.use_sie})
                     return
 
                 if path == "/api/evals":
@@ -930,6 +972,25 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
             parsed = urlparse(self.path)
             path = unquote(parsed.path)
             try:
+                if store.demo_mode:
+                    client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "unknown").split(",")[0].strip()
+                    allowed_req, retry_after = store.rate_limiter.allow(client_ip)
+                    if not allowed_req:
+                        self._send_json(
+                            {"error": "rate_limit_exceeded", "retry_after_seconds": retry_after},
+                            HTTPStatus.TOO_MANY_REQUESTS,
+                        )
+                        return
+                    if path == "/api/forensics/ocr" or re.fullmatch(r"/api/cases/([^/]+)/whatsapp/send", path):
+                        self._send_json(
+                            {
+                                "error": "disabled_in_demo_mode",
+                                "detail": "Live uncached SIE photo uploads and outbound WhatsApp sends are disabled when WHO_OWES_WHAT_DEMO_MODE=1; cached forensic samples and deterministic ledger recompute remain active.",
+                            },
+                            HTTPStatus.FORBIDDEN,
+                        )
+                        return
+
                 body = self._read_json()
 
                 if path == "/api/guard-test":
@@ -1057,14 +1118,31 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
     return Handler
 
 
-def create_server(host: str = "127.0.0.1", port: int = 8000, *, use_sie: bool = True) -> ThreadingHTTPServer:
-    store = CaseStore(use_sie=use_sie)
+def create_server(
+    host: str = "127.0.0.1",
+    port: int = 8000,
+    *,
+    use_sie: bool = True,
+    demo_mode: bool | None = None,
+    rate_limit: int | None = None,
+) -> ThreadingHTTPServer:
+    dm = _env_demo_mode() if demo_mode is None else demo_mode
+    if dm:
+        sie_cache.CACHE_ONLY = True
+    store = CaseStore(use_sie=use_sie, demo_mode=dm, rate_limit=rate_limit)
     return ThreadingHTTPServer((host, port), _make_handler(store))
 
 
-def run_server(host: str = "127.0.0.1", port: int = 8000, *, use_sie: bool = True) -> None:
-    srv = create_server(host, port, use_sie=use_sie)
-    print(f"Who Owes What Case Desk running on http://{host}:{port} (use_sie={use_sie})", flush=True)
+def run_server(
+    host: str = "127.0.0.1",
+    port: int = 8000,
+    *,
+    use_sie: bool = True,
+    demo_mode: bool | None = None,
+) -> None:
+    dm = _env_demo_mode() if demo_mode is None else demo_mode
+    srv = create_server(host, port, use_sie=use_sie, demo_mode=dm)
+    print(f"Who Owes What Case Desk running on http://{host}:{port} (use_sie={use_sie}, demo_mode={dm})", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
@@ -1076,9 +1154,11 @@ def run_server(host: str = "127.0.0.1", port: int = 8000, *, use_sie: bool = Tru
 if __name__ == "__main__":
     import argparse
 
+    default_demo = _env_demo_mode()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--host", default=os.environ.get("HOST", "0.0.0.0" if default_demo else "127.0.0.1"))
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--demo", action="store_true", default=default_demo)
     args = ap.parse_args()
-    run_server(args.host, args.port, use_sie=not args.offline)
+    run_server(args.host, args.port, use_sie=not args.offline, demo_mode=args.demo)

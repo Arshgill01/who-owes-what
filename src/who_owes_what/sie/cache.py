@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -11,6 +12,11 @@ from typing import Any
 from .client import client
 
 CACHE = Path(".cache/sie")
+CACHE_ONLY = False
+
+
+def _is_cache_only() -> bool:
+    return CACHE_ONLY or os.environ.get("WHO_OWES_WHAT_DEMO_MODE", "").strip().lower() in ("1", "true", "yes")
 
 
 def _key(model: str, item: dict, kwargs: dict) -> str:
@@ -32,6 +38,8 @@ def extract(model: str, item: dict, **kwargs: Any) -> dict:
     path = CACHE / f"{_key(model, item, kwargs)}.json"
     if path.exists():
         return json.loads(path.read_text())
+    if _is_cache_only():
+        raise RuntimeError(f"SIE cache miss blocked in demo mode (WHO_OWES_WHAT_DEMO_MODE=1) for {model}")
     t0 = time.perf_counter()
     for attempt in range(4):
         try:
@@ -67,6 +75,8 @@ def chat(model: str, messages: list[dict[str, str]], **kwargs: Any) -> str:
     path = CACHE / f"chat_{_key(model, {'messages': messages}, kwargs)}.json"
     if path.exists():
         return json.loads(path.read_text())["content"]
+    if _is_cache_only():
+        raise RuntimeError(f"SIE chat cache miss blocked in demo mode (WHO_OWES_WHAT_DEMO_MODE=1) for {model}")
     t0 = time.perf_counter()
     for attempt in range(4):
         try:

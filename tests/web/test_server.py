@@ -210,3 +210,41 @@ def test_chaos_redraft_cost_ticker_and_ocr_upload_api(server_url):
         {"image_b64": b64, "filename": "parchi.jpg", "mode": "smart"},
     )
     assert st == 200 and ocr_res["filename"] == "parchi.jpg" and "ticker" in ocr_res
+
+
+def test_demo_mode_rate_limit_and_cache_only_guards():
+    import threading
+    from who_owes_what.sie import cache as sie_cache
+    from who_owes_what.web.server import create_server
+
+    prev_cache_only = sie_cache.CACHE_ONLY
+    srv = create_server("127.0.0.1", 0, use_sie=False, demo_mode=True, rate_limit=3)
+    host, port = srv.server_address
+    base = f"http://{host}:{port}"
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    try:
+        st, raw, _ = _get(f"{base}/api/health")
+        assert st == 200
+        health = json.loads(raw)
+        assert health["ok"] is True and health["demo_mode"] is True
+
+        # 1st POST: live photo OCR upload is blocked with HTTP 403 in demo mode
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            _post(f"{base}/api/forensics/ocr", {"image_b64": "", "filename": "x.jpg"})
+        assert exc.value.code == 403
+
+        # 2nd & 3rd POSTs: deterministic chaos fuzz allowed under rate limit
+        st2, _ = _post(f"{base}/api/chaos/run", {"n_cases": 10, "seed": 42})
+        st3, _ = _post(f"{base}/api/chaos/run", {"n_cases": 10, "seed": 43})
+        assert st2 == 200 and st3 == 200
+
+        # 4th POST within 60s exceeds rate_limit=3 → HTTP 429
+        with pytest.raises(urllib.error.HTTPError) as exc429:
+            _post(f"{base}/api/chaos/run", {"n_cases": 10, "seed": 44})
+        assert exc429.value.code == 429
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        sie_cache.CACHE_ONLY = prev_cache_only
+
