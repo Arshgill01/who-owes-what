@@ -822,8 +822,19 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
             parsed = urlparse(self.path)
             path = unquote(parsed.path)
             try:
-                if path in ("/", "/index.html"):
-                    html_bytes = (STATIC_DIR / "index.html").read_bytes()
+                variant_files = {
+                    "/": "index.html",
+                    "/index.html": "index.html",
+                    "/v1": "v1_skills.html",
+                    "/v2": "v2_design_md.html",
+                    "/v3": "v3_iterative.html",
+                }
+                if path in variant_files:
+                    target_html = STATIC_DIR / variant_files[path]
+                    if not target_html.exists():
+                        self._send_json({"error": f"{variant_files[path]} not built yet"}, 404)
+                        return
+                    html_bytes = target_html.read_bytes()
                     self.send_response(200)
                     self.send_header("Content-Type", "text/html; charset=utf-8")
                     self.send_header("Content-Length", str(len(html_bytes)))

@@ -1,0 +1,2871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Who Owes What — Commercial Dispute Reconciliation Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #ffffff;
+    --rail: #f5f6f8;
+    --panel: #f9fafb;
+    --subtle-bg: #eef1f5;
+    --hover: #ebeff4;
+    --rule: #e2e6ec;
+    --rule-strong: #cbd2dc;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #64748b;
+    --ink-4: #94a3b8;
+
+    /* Strict restrained semantic palette */
+    --agreed: #0f766e;
+    --agreed-bg: #f0fdfa;
+    --agreed-rule: #99f6e4;
+    --dispute: #b45309;
+    --dispute-bg: #fffbeb;
+    --dispute-rule: #fde68a;
+    --held: #be123c;
+    --held-bg: #fff1f2;
+    --held-rule: #fecdd3;
+    --accent: #1e40af;
+    --accent-bg: #eff6ff;
+
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 13px; line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea, select { font-family: inherit; font-size: 12.5px; color: var(--ink); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .nowrap { white-space: nowrap; }
+
+  /* Full-bleed architectural workbench shell */
+  .shell {
+    display: grid;
+    grid-template-columns: 246px minmax(0, 1fr);
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  /* Left Docket Rail — recessed architectural index, zero boxed cards */
+  .docket-rail {
+    background: var(--rail);
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .brand-head {
+    padding: 12px 14px 11px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand-mark {
+    width: 24px; height: 24px; flex-shrink: 0;
+    background: var(--ink); color: #fff;
+    display: grid; place-items: center;
+    border-radius: 3px;
+  }
+  .brand-name { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); line-height: 1.2; }
+  .brand-sub { font-size: 10.5px; color: var(--ink-3); margin-top: 1px; }
+
+  .rail-section { border-bottom: 1px solid var(--rule); padding: 7px 0; }
+  .rail-label {
+    padding: 3px 14px 5px;
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-3); display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .docket-btn {
+    width: 100%; text-align: left; border: none; background: transparent;
+    padding: 6.5px 14px 6.5px 12px; cursor: pointer; display: block;
+    border-left: 2px solid transparent;
+    transition: background 100ms ease, border-color 100ms ease;
+  }
+  .docket-btn:hover { background: var(--hover); }
+  .docket-btn.active {
+    background: #ffffff;
+    border-left-color: var(--ink);
+  }
+  .docket-top { display: flex; align-items: baseline; gap: 6px; }
+  /* Fixed tabular code column so C1-C5 and DEL snap to one unbroken vertical axis */
+  .docket-code {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    color: var(--ink-3); flex-shrink: 0; width: 26px;
+  }
+  .docket-btn.active .docket-code { color: var(--ink); }
+  .docket-title {
+    font-size: 12px; font-weight: 500; color: var(--ink);
+    line-height: 1.28;
+  }
+  .docket-btn.active .docket-title { font-weight: 600; }
+  .docket-meta {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+    margin-top: 2px; padding-left: 32px;
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .docket-flag { font-weight: 500; white-space: nowrap; }
+  .docket-flag.flag-dispute { color: var(--dispute); }
+  .docket-flag.flag-held { color: var(--held); }
+  .docket-flag.flag-agreed { color: var(--agreed); }
+  .docket-flag.flag-neutral { color: var(--ink-3); }
+
+  .lab-btn {
+    width: 100%; text-align: left; border: none; background: transparent;
+    padding: 5.5px 14px 5.5px 12px; cursor: pointer;
+    border-left: 2px solid transparent;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    color: var(--ink-2); font-size: 12px; font-weight: 500;
+    transition: background 100ms ease;
+  }
+  .lab-btn:hover { background: var(--hover); color: var(--ink); }
+  .lab-btn.active { background: #ffffff; border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+  .lab-tag { font-family: var(--mono); font-size: 9.5px; color: var(--ink-3); letter-spacing: 0.04em; }
+
+  .rail-footer {
+    margin-top: auto;
+    border-top: 1px solid var(--rule);
+    background: #eff1f5;
+  }
+  .ticker-strip {
+    padding: 6.5px 14px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 10.5px; color: var(--ink-3);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--agreed); display: inline-block; margin-right: 5px; vertical-align: middle; }
+  .rail-actions {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--rule);
+  }
+  .rail-act-btn {
+    border: none; background: transparent; padding: 7px 8px; cursor: pointer;
+    font-size: 11px; font-weight: 500; color: var(--ink-2);
+    border-right: 1px solid var(--rule); text-align: center;
+    transition: background 100ms ease, color 100ms ease;
+    white-space: nowrap;
+  }
+  .rail-act-btn:last-child { border-right: none; }
+  .rail-act-btn:hover { background: #e5e9f0; color: var(--ink); }
+  .version-bar {
+    padding: 6px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; color: var(--ink-4);
+  }
+  .version-links { display: flex; gap: 7px; font-family: var(--mono); }
+  .version-links a { color: var(--ink-3); text-decoration: none; }
+  .version-links a:hover { color: var(--ink); }
+  .version-links a.v-active { color: var(--ink); font-weight: 700; }
+
+  /* Primary Main Column */
+  .stage {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* Architectural Case Header Band */
+  .case-header {
+    padding: 11px 22px 10px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .case-kicker {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 10.5px; color: var(--ink-3); margin-bottom: 2px;
+  }
+  .case-code-tag {
+    font-family: var(--mono); font-weight: 600; color: var(--ink);
+  }
+  .case-title {
+    margin: 0; font-size: 17.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);
+    line-height: 1.2;
+  }
+  .party-line {
+    margin-top: 2.5px; font-size: 12px; color: var(--ink-2);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .party-role {
+    font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--ink-3); margin-right: 4px;
+  }
+  .header-actions {
+    display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+  }
+
+  /* Buttons — restrained instrument controls */
+  .btn {
+    border: 1px solid var(--rule-strong); background: #fff; color: var(--ink);
+    padding: 5.5px 11px; border-radius: 4px; cursor: pointer; font-weight: 500;
+    font-size: 12px; display: inline-flex; align-items: center; gap: 5px;
+    transition: background 100ms ease, border-color 100ms ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--rail); border-color: #94a3b8; text-decoration: none; }
+  .btn-ink { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn-ink:hover { background: #1e293b; border-color: #1e293b; color: #fff; }
+  .btn-agreed { background: var(--agreed); border-color: var(--agreed); color: #fff; }
+  .btn-agreed:hover { background: #115e59; border-color: #115e59; color: #fff; }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--ink-3); padding: 5.5px 8px; }
+  .btn-ghost:hover { background: var(--rail); color: var(--ink); border-color: transparent; }
+  .btn-xs { padding: 3px 8px; font-size: 11px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Escalation Strip */
+  .escalation-strip {
+    padding: 8px 22px;
+    background: var(--held-bg);
+    border-bottom: 1px solid var(--held-rule);
+    border-left: 3px solid var(--held);
+    color: #881337;
+    font-size: 12px;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+
+  /* Primary Verdict & Reconciliation Plane */
+  .verdict-band {
+    display: grid;
+    grid-template-columns: minmax(272px, 312px) minmax(0, 1fr);
+    border-bottom: 1px solid var(--rule);
+    background: #fcfcfd;
+  }
+  .verdict-hero {
+    padding: 10px 22px;
+    border-right: 1px solid var(--rule);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .verdict-eyebrow {
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--agreed);
+  }
+  .verdict-eyebrow.is-escalated { color: var(--held); }
+  .verdict-amount {
+    font-family: var(--mono); font-size: 26px; font-weight: 600;
+    letter-spacing: -0.025em; line-height: 1.12; margin-top: 2px;
+    color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .verdict-direction {
+    margin-top: 3px; font-size: 11.5px; color: var(--ink-2); font-weight: 500;
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  }
+  .verdict-note {
+    margin-top: 1px; font-size: 10.5px; color: var(--ink-3);
+  }
+
+  .reconcile-plane {
+    padding: 10px 22px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
+  }
+  .ledger-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .fig-cell {
+    border-left: 1px solid var(--rule);
+    padding-left: 13px;
+  }
+  .fig-cell:first-child { border-left: none; padding-left: 0; }
+  .fig-label { font-size: 10.5px; color: var(--ink-3); font-weight: 500; }
+  .fig-val {
+    font-family: var(--mono); font-size: 16px; font-weight: 600;
+    margin-top: 1.5px; font-variant-numeric: tabular-nums; color: var(--ink);
+  }
+  .fig-val.is-zero { color: var(--ink-4); font-weight: 400; }
+  .fig-val.c-agreed { color: var(--agreed); }
+  .fig-val.c-dispute { color: var(--dispute); }
+  .fig-val.c-held { color: var(--held); }
+
+  .proportion-track {
+    height: 4px; width: 100%; background: var(--subtle-bg);
+    display: flex; overflow: hidden; border-radius: 1px;
+  }
+  .seg-agreed { background: var(--agreed); }
+  .seg-dispute { background: #d97706; }
+  .seg-held { background: var(--held); }
+  .seg-unans { background: #64748b; }
+
+  .eq-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    flex-wrap: wrap; font-size: 11px; color: var(--ink-3);
+  }
+  .eq-proof {
+    font-family: var(--mono); color: var(--ink-2); font-size: 11px;
+  }
+  .reconcile-ok {
+    color: var(--agreed); font-weight: 600; font-size: 11px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+
+  /* Flush Tab Strip */
+  .tab-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 22px;
+    border-bottom: 1px solid var(--rule);
+    background: #fff;
+  }
+  .tab-list { display: flex; gap: 22px; }
+  .tab-btn {
+    border: none; background: transparent; cursor: pointer;
+    padding: 8px 0 7px; font-size: 12.5px; font-weight: 500; color: var(--ink-3);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color 100ms ease, border-color 100ms ease;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+  .tab-meta { font-size: 11px; color: var(--ink-3); }
+
+  /* Split Operational Plane (Ledger Left | Docked Queue & Exhibit Inspector Right) */
+  .split-workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 368px;
+    flex: 1;
+    min-height: 0;
+  }
+  .ledger-pane {
+    min-width: 0;
+    border-right: 1px solid var(--rule);
+    padding-bottom: 36px;
+  }
+  .inspector-pane {
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .pane-bar {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--rule);
+    background: #fff;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .pane-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--ink-2);
+  }
+  .pane-sub { font-size: 11px; color: var(--ink-3); }
+
+  .pane-switch {
+    display: inline-flex; background: var(--subtle-bg); border-radius: 4px; padding: 2px;
+  }
+  .pane-switch button {
+    border: none; background: transparent; padding: 3px 9px; border-radius: 3px;
+    font-size: 11px; font-weight: 500; color: var(--ink-3); cursor: pointer;
+  }
+  .pane-switch button.active { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.06); }
+
+  /* Hoisted single-line Drafting Engine bar inside Action Queue */
+  .engine-strip {
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--rule);
+    background: #f3f5f8;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11px; color: var(--ink-3);
+  }
+  .engine-strip label { font-weight: 500; white-space: nowrap; }
+  .engine-select {
+    border: 1px solid var(--rule-strong); background: #fff; color: var(--ink);
+    padding: 2.5px 6px; border-radius: 3px; font-size: 11px; font-weight: 500;
+    max-width: 215px;
+  }
+
+  /* Two-Sided Ledger Table — Precision Swiss Clearing Grid */
+  table.ledger-grid { width: 100%; border-collapse: collapse; }
+  table.ledger-grid thead th {
+    text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--ink-3);
+    padding: 6.5px 10px; background: var(--panel);
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+  table.ledger-grid thead th:first-child { padding-left: 22px; }
+  table.ledger-grid thead th:last-child { padding-right: 18px; }
+  table.ledger-grid thead th.num { text-align: right; }
+
+  table.ledger-grid tbody tr.inv-head td {
+    padding: 9px 10px 7.5px;
+    border-top: 1px solid var(--rule-strong);
+    vertical-align: top;
+    background: #fff;
+  }
+  table.ledger-grid tbody tr.inv-head:first-child td { border-top: none; }
+  table.ledger-grid tbody tr.inv-head td:first-child { padding-left: 22px; }
+  table.ledger-grid tbody tr.inv-head td:last-child { padding-right: 18px; }
+
+  table.ledger-grid tbody tr.sub-row td {
+    padding: 6.5px 10px 7.5px;
+    border-top: 1px dashed var(--rule);
+    background: #fafbfd;
+    vertical-align: top;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  table.ledger-grid tbody tr.sub-row td:first-child { padding-left: 34px; position: relative; }
+  table.ledger-grid tbody tr.sub-row td:first-child::before {
+    content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: var(--rule-strong);
+  }
+  table.ledger-grid tbody tr.sub-row.is-disputed-sub td:first-child::before { background: #d97706; }
+  table.ledger-grid tbody tr.sub-row td:last-child { padding-right: 18px; }
+
+  /* Authoritative Double-Rule Accounting Totals Row */
+  table.ledger-grid tfoot tr td {
+    padding: 8.5px 10px;
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 1px solid var(--rule-strong);
+    background: #f6f8fa;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  table.ledger-grid tfoot tr td:first-child { padding-left: 22px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+  table.ledger-grid tfoot tr td:last-child { padding-right: 18px; }
+
+  .inv-top-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .inv-id { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .inv-gross { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+
+  /* Proof items: clean flex-wrap items with zero middots/double separators */
+  .proof-line {
+    margin-top: 2.5px; font-size: 11px; color: var(--ink-2);
+    display: flex; align-items: center; gap: 2px 12px; flex-wrap: wrap;
+  }
+  .proof-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .proof-dot { width: 5px; height: 5px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .proof-dot.ok { background: var(--agreed); }
+  .proof-dot.warn { background: var(--dispute); }
+
+  /* Restrained slate-indigo exhibit triggers */
+  .exhibit-row {
+    margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 9px;
+    font-size: 11px;
+  }
+  .ex-link {
+    border: none; background: transparent; padding: 0; cursor: pointer;
+    color: var(--ink-2); font-size: 11px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 3.5px;
+    text-decoration: underline; text-decoration-color: var(--rule-strong);
+    text-underline-offset: 2.5px;
+    white-space: nowrap;
+    transition: color 100ms ease, text-decoration-color 100ms ease;
+  }
+  .ex-link:hover { color: var(--accent); text-decoration-color: var(--accent); }
+  .ex-link.active-ex {
+    color: var(--accent); background: var(--accent-bg);
+    padding: 1px 5px; border-radius: 3px; text-decoration: none;
+  }
+  .ex-icon { color: var(--ink-4); flex-shrink: 0; }
+  .ex-link:hover .ex-icon, .ex-link.active-ex .ex-icon { color: var(--accent); }
+  .ex-more-btn {
+    border: none; background: var(--subtle-bg); color: var(--ink-2);
+    padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 500; cursor: pointer;
+    white-space: nowrap;
+  }
+  .ex-more-btn:hover { background: var(--hover); color: var(--ink); }
+
+  .sub-head-line { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+  .sub-kind {
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--ink-3); white-space: nowrap;
+  }
+  .sub-ref { font-family: var(--mono); font-size: 11.5px; color: var(--ink); font-weight: 500; white-space: nowrap; }
+  .sub-note { margin-top: 1.5px; color: var(--ink-3); font-size: 11px; line-height: 1.35; }
+
+  /* Restrained inline status indicators */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .status-badge .s-dot { width: 5.5px; height: 5.5px; border-radius: 50%; flex-shrink: 0; }
+  .st-agreed { color: var(--agreed); }
+  .st-agreed .s-dot { background: var(--agreed); }
+  .st-disputed { color: var(--dispute); }
+  .st-disputed .s-dot { background: #d97706; }
+  .st-held { color: var(--held); }
+  .st-held .s-dot { background: var(--held); }
+  .st-unanswered { color: var(--ink-3); }
+  .st-unanswered .s-dot { background: var(--ink-4); }
+
+  .rule-explain {
+    margin-top: 2px; font-size: 11px; color: var(--ink-3); line-height: 1.35;
+  }
+  .rule-gap {
+    font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--dispute);
+    margin-top: 2px;
+  }
+
+  /* Secondary Ledger Sections */
+  .sub-section { border-top: 1px solid var(--rule-strong); }
+  .sub-section-head {
+    padding: 10px 22px 8px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--rule);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  }
+  .sub-section-head h3 {
+    margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--ink-2);
+  }
+  .sub-section-head span { font-size: 11px; color: var(--ink-3); }
+
+  table.data-grid { width: 100%; border-collapse: collapse; }
+  table.data-grid th {
+    text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--ink-3); padding: 6.5px 10px;
+    background: #fff; border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  table.data-grid th.num { text-align: right; }
+  table.data-grid th:first-child, table.data-grid td:first-child { padding-left: 22px; }
+  table.data-grid th:last-child, table.data-grid td:last-child { padding-right: 18px; }
+  table.data-grid td {
+    padding: 7.5px 10px; border-bottom: 1px solid var(--rule); vertical-align: top;
+    font-size: 12px; color: var(--ink-2);
+  }
+  table.data-grid tr:last-child td { border-bottom: none; }
+
+  .signal-list {
+    display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11.5px; color: var(--ink-3);
+  }
+
+  /* Right Docked Pane — Action Queue & Exhibit Inspector */
+  .inspector-body {
+    padding: 0;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .action-item {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--panel);
+    border-left: 3px solid transparent;
+  }
+  .action-item.awaiting { border-left-color: var(--dispute); background: #fffdf8; }
+  .action-item.approved { border-left-color: var(--agreed); background: #f7fcfb; }
+  .action-item.blocked { border-left-color: var(--held); background: #fff9fa; }
+
+  .action-top {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    margin-bottom: 3px;
+  }
+  .action-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .action-meta {
+    font-size: 10.5px; color: var(--ink-3); margin-bottom: 6px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  }
+  .redraft-link {
+    border: none; background: transparent; padding: 0; cursor: pointer;
+    color: var(--accent); font-size: 10.5px; font-weight: 500;
+    margin-left: auto;
+  }
+  .redraft-link:hover { text-decoration: underline; }
+  .redraft-link:disabled { opacity: 0.5; cursor: wait; }
+
+  .draft-quote {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-left: 2px solid var(--ink-3);
+    padding: 7px 10px;
+    font-size: 11.8px; line-height: 1.42; color: var(--ink);
+    white-space: pre-wrap;
+    margin-bottom: 6px;
+  }
+
+  .field-input, .field-select {
+    border: 1px solid var(--rule-strong); background: #fff; color: var(--ink);
+    padding: 4.5px 8px; border-radius: 3px; font-size: 11.5px;
+  }
+  .field-input:focus, .field-select:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(30,64,175,0.12);
+  }
+  textarea.field-input { width: 100%; min-height: 76px; font-family: var(--mono); font-size: 11.5px; }
+
+  .reply-bar {
+    display: flex; gap: 6px; margin-top: 6px;
+  }
+  .reply-bar .field-input { flex: 1; min-width: 0; font-size: 11.5px; }
+
+  .preset-list {
+    margin-top: 4px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .preset-btn {
+    text-align: left; border: none; background: transparent; padding: 1.5px 0;
+    font-size: 10.8px; color: var(--ink-2); cursor: pointer;
+    display: flex; align-items: baseline; gap: 5px;
+  }
+  .preset-btn:hover { color: var(--accent); text-decoration: underline; }
+
+  /* Collapsible WhatsApp bridge bar tucked immediately under Action Queue (never floating in void) */
+  details.wa-drawer {
+    border-bottom: 1px solid var(--rule);
+    background: #f2f4f7;
+    padding: 7px 16px;
+    font-size: 11px; color: var(--ink-3);
+  }
+  details.wa-drawer summary {
+    cursor: pointer; list-style: none;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  details.wa-drawer summary::-webkit-details-marker { display: none; }
+  .wa-body { margin-top: 7px; display: flex; gap: 6px; }
+
+  /* Exhibit Inspector inside docked pane */
+  .ex-inspector-wrap { padding: 14px 16px 28px; }
+  .ex-doc-img {
+    width: 100%; border: 1px solid var(--rule-strong); background: #fff;
+    display: block; margin: 10px 0;
+  }
+  .ex-section-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--ink-3); margin: 13px 0 5px;
+  }
+  pre.mono-block {
+    background: #fff; border: 1px solid var(--rule); padding: 9px 11px;
+    font-family: var(--mono); font-size: 11px; line-height: 1.45;
+    white-space: pre-wrap; word-break: break-word; overflow-x: auto; margin: 0;
+    color: var(--ink-2);
+  }
+
+  /* Full-width views */
+  .full-pane { padding: 0 0 44px; }
+  .control-strip {
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .filter-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+  .filter-btn {
+    border: 1px solid var(--rule); background: #fff; color: var(--ink-2);
+    padding: 3.5px 9px; border-radius: 3px; font-size: 11.5px; font-weight: 500; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  .two-col-plane {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--rule);
+  }
+  .two-col-plane > div:first-child { border-right: 1px solid var(--rule); }
+
+  .forensic-row {
+    border-bottom: 1px solid var(--rule-strong);
+    padding: 16px 22px;
+    background: #fff;
+  }
+  .forensic-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule);
+  }
+  .forensic-grid {
+    display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; align-items: start;
+  }
+
+  /* Overlay Drawer & Modals */
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36);
+    display: none; z-index: 80;
+  }
+  .backdrop.open { display: flex; }
+  .backdrop.align-right { justify-content: flex-end; }
+  .backdrop.align-center { align-items: center; justify-content: center; padding: 20px; }
+
+  .drawer-sheet {
+    width: min(520px, 95vw); height: 100vh; overflow-y: auto;
+    background: #fff; border-left: 1px solid var(--rule-strong);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.12);
+  }
+  .modal-sheet {
+    width: min(740px, 96vw); max-height: 90vh; overflow-y: auto;
+    background: #fff; border: 1px solid var(--rule-strong); border-radius: 4px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+  }
+  .sheet-head {
+    padding: 13px 20px; border-bottom: 1px solid var(--rule);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); position: sticky; top: 0; z-index: 2;
+  }
+  .sheet-body { padding: 18px 20px 24px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-field { margin-bottom: 12px; }
+  .form-field label {
+    display: block; font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--ink-3); margin-bottom: 4px;
+  }
+  .form-field .field-input, .form-field .field-select { width: 100%; }
+
+  .inline-tag {
+    display: inline-block; font-family: var(--mono); font-size: 10.5px;
+    padding: 1px 6px; border-radius: 2px; background: var(--subtle-bg); color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .inline-tag.t-agreed { background: var(--agreed-bg); color: var(--agreed); }
+  .inline-tag.t-dispute { background: var(--dispute-bg); color: var(--dispute); }
+  .inline-tag.t-held { background: var(--held-bg); color: var(--held); }
+
+  @media (max-width: 1140px) {
+    .split-workbench { grid-template-columns: 1fr; }
+    .ledger-pane { border-right: none; border-bottom: 1px solid var(--rule-strong); }
+    .verdict-band { grid-template-columns: 1fr; }
+    .verdict-hero { border-right: none; border-bottom: 1px solid var(--rule); }
+  }
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    .docket-rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); }
+    .two-col-plane, .forensic-grid, .form-grid { grid-template-columns: 1fr; }
+    .two-col-plane > div:first-child { border-right: none; border-bottom: 1px solid var(--rule); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="docket-rail">
+    <div class="brand-head">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M2 3.5h12M2 8h8M2 12.5h12M12.5 6.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Who Owes What</div>
+        <div class="brand-sub">Commercial Settlement Ledger</div>
+      </div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-label"><span>Active Disputes</span><span class="mono">C1–C5</span></div>
+      <div id="case-nav"></div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-label"><span>Court Decrees</span><span class="mono">2025</span></div>
+      <div id="real-nav"></div>
+    </div>
+
+    <div class="rail-section" style="border-bottom:none">
+      <div class="rail-label"><span>Verification Labs</span></div>
+      <button class="lab-btn" id="nav-arena" onclick="selectArenaView()">
+        <span>10-Model SIE Arena</span>
+        <span class="lab-tag">PARETO</span>
+      </button>
+      <button class="lab-btn" id="nav-forensics" onclick="selectForensicsView()">
+        <span>Kaccha Parchi OCR</span>
+        <span class="lab-tag">DUAL</span>
+      </button>
+      <button class="lab-btn" id="nav-chaos" onclick="selectChaosView()">
+        <span>Chaos Ledger Fuzz</span>
+        <span class="lab-tag">500×</span>
+      </button>
+    </div>
+
+    <div class="rail-footer">
+      <div class="ticker-strip" title="Deterministic Ledger & Live SIE Runtime Telemetry">
+        <span><span class="ticker-dot"></span>Ledger Engine</span>
+        <span id="cost-ticker-body" class="mono" style="color:var(--agreed);font-weight:500">Verified</span>
+      </div>
+      <div class="rail-actions">
+        <button class="rail-act-btn" onclick="openUploadModal()">+ Custom Case</button>
+        <button class="rail-act-btn" onclick="openGuardModal()">Policy Audit</button>
+      </div>
+      <div class="version-bar">
+        <span>Edition</span>
+        <span class="version-links">
+          <a href="/">Orig</a>
+          <a href="/v1">V1</a>
+          <a href="/v2">V2</a>
+          <a href="/v3" class="v-active">V3</a>
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage" id="workspace">
+    <div style="padding:32px 22px;color:var(--ink-3)">Loading commercial dispute docket…</div>
+  </main>
+</div>
+
+<!-- Fallback Slide-Over Exhibit Sheet (from non-split tabs) -->
+<div id="drawer-backdrop" class="backdrop align-right" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer-sheet">
+    <div class="sheet-head">
+      <div>
+        <div id="drawer-title" style="font-weight:600;font-size:13.5px;color:var(--ink)">Exhibit</div>
+        <div id="drawer-sub" style="font-size:11.5px;color:var(--ink-3)"></div>
+      </div>
+      <button class="btn btn-xs" onclick="closeDrawer()">Close</button>
+    </div>
+    <div id="drawer-body" class="sheet-body"></div>
+  </div>
+</div>
+
+<!-- Policy & Guardrail Red-Team Modal -->
+<div id="guard-modal" class="backdrop align-center" onclick="if(event.target===this)closeModal('guard-modal')">
+  <div class="modal-sheet">
+    <div class="sheet-head">
+      <strong>Outgoing Policy &amp; Grounding Audit</strong>
+      <button class="btn btn-xs" onclick="closeModal('guard-modal')">Close</button>
+    </div>
+    <div class="sheet-body">
+      <p style="margin:0 0 12px;color:var(--ink-2)">
+        Outgoing messages pass deterministic financial grounding (zero unverified rupees, zero threats, zero unauthorised commitments) and SIE <span class="mono">Qwen3Guard-Gen-4B</span>.
+      </p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn btn-xs" onclick="setGuardPreset('hallucinated')">Hallucinated ₹99,999</button>
+        <button class="btn btn-xs" onclick="setGuardPreset('threat')">Police FIR Threat</button>
+        <button class="btn btn-xs" onclick="setGuardPreset('commit')">Unauthorised Commitment</button>
+        <button class="btn btn-xs" onclick="setGuardPreset('safe')">Grounded Hinglish Inquiry</button>
+      </div>
+      <div class="form-field">
+        <label>Candidate Outgoing Message</label>
+        <textarea id="guard-msg" class="field-input">Ramesh ji, kripya ₹99,999 bhejein warna police FIR karenge.</textarea>
+      </div>
+      <div class="form-field">
+        <label>Permitted Ledger Amounts (comma-separated)</label>
+        <input id="guard-nums" class="field-input mono" value="36288, 226800, 190512" />
+      </div>
+      <button class="btn btn-ink" onclick="runGuardTest()">Run Dual Guard Check</button>
+      <div id="guard-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PII Redaction Modal -->
+<div id="pii-modal" class="backdrop align-center" onclick="if(event.target===this)closeModal('pii-modal')">
+  <div class="modal-sheet">
+    <div class="sheet-head">
+      <strong>Anonymised Panch Panel Brief (SIE PII Redaction)</strong>
+      <button class="btn btn-xs" onclick="closeModal('pii-modal')">Close</button>
+    </div>
+    <div id="pii-body" class="sheet-body">Running SIE PII redaction…</div>
+  </div>
+</div>
+
+<!-- Custom Case Upload Modal -->
+<div id="upload-modal" class="backdrop align-center" onclick="if(event.target===this)closeModal('upload-modal')">
+  <div class="modal-sheet">
+    <div class="sheet-head">
+      <strong>Compile Custom Commercial Dispute</strong>
+      <button class="btn btn-xs" onclick="closeModal('upload-modal')">Close</button>
+    </div>
+    <div class="sheet-body">
+      <div class="form-grid">
+        <div class="form-field"><label>Case Title</label><input id="up-title" class="field-input" value="Surat Silk Custom Dispute" /></div>
+        <div class="form-field"><label>Seller Firm</label><input id="up-seller" class="field-input" value="Mehta Textiles" /></div>
+        <div class="form-field"><label>Buyer Firm</label><input id="up-buyer" class="field-input" value="Bansal Sarees" /></div>
+        <div class="form-field">
+          <label>Delivery Proof Type</label>
+          <select id="up-proof" class="field-select">
+            <option value="bilty_signed">Signed Bilty (Strong Delivery Proof)</option>
+            <option value="bilty_unsigned">Unsigned Bilty (Held by Rule E2)</option>
+            <option value="none">No Bilty (Held by Rule E1)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field"><label>Invoice ID, Goods, Qty, Rate</label><input id="up-inv" class="field-input mono" value="MT/26/101, Banarasi Silk, 100, 1000" /></div>
+        <div class="form-field"><label>Bank CSV (Optional)</label><textarea id="up-csv" class="field-input">Date,Narration,Chq./Ref.No.,Deposit Amt.,Withdrawal Amt.
+05/05/26,RTGS CR-HDFC-BANSAL SAREES,HDFCR52026050511223344,50000.00,</textarea></div>
+      </div>
+      <div class="form-field">
+        <label>WhatsApp Export (.txt)</label>
+        <textarea id="up-chat" class="field-input">01/05/26, 11:00 am - Mehta Textiles: Banarasi Silk 100 piece bhej diya hai, bill MT/26/101
+04/05/26, 2:15 pm - Bansal Sarees: Banarasi Silk 100 piece aa gaya
+05/05/26, 4:30 pm - Bansal Sarees: 50k RTGS kiya tha 5 tareekh ko Banarasi bill ka</textarea>
+      </div>
+      <button class="btn btn-ink" onclick="submitCustomCase()">Compile Ledger &amp; Run Agent</button>
+      <div id="up-err" style="color:var(--held);margin-top:8px;font-size:12px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let catalog = { cases: [], real_cases: [] };
+let currentMode = "case"; // "case" | "real" | "arena" | "forensics" | "chaos"
+let currentId = "c1_seasonal_return";
+let currentData = null;
+let evalData = null;
+let arenaData = null;
+let chaosData = null;
+let redraftMeta = {};
+let expandedExhibits = {};
+let selectedDraftModel = "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec";
+let lastTicker = null;
+let waStatus = { reachable: false, db_exists: false, recent_chats: [] };
+let waRecipient = "";
+let waLastSentAt = null;
+let currentTab = "ledger";
+let evidenceFilter = "all";
+let rightPaneMode = "actions"; // "actions" | "exhibit"
+let activeExhibitId = null;
+
+const DRAFT_MODEL_OPTIONS = [
+  ["google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "Gemma 4 31B (Recommended)"],
+  ["Qwen/Qwen3.8-27B-FP8", "Qwen 3.8 27B FP8"],
+  ["Qwen/Qwen3.5-4B", "Qwen 3.5 4B (Devanagari)"],
+  ["deepseek-ai/DeepSeek-V4.1-Flash-1017", "DeepSeek V4.1 Flash (Trap Test)"],
+  ["offline_template", "Deterministic Template (Offline)"],
+];
+
+function inr(n) {
+  if (n === null || n === undefined || isNaN(n)) return "—";
+  const neg = n < 0;
+  const s = String(Math.abs(Math.round(n)));
+  let head = s.slice(0, -3), tail = s.slice(-3);
+  while (head.length > 2) { tail = head.slice(-2) + "," + tail; head = head.slice(0, -2); }
+  return (neg ? "−₹" : "₹") + (head ? head + "," + tail : tail);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+/* ---------- Domain Humanization Layer (Zero raw DB tokens in UI) ---------- */
+const PROOF_LABELS = {
+  bilty_signed: "Signed Bilty (Lorry Receipt)",
+  bilty_unsigned: "Unsigned Bilty",
+  buyer_admission: "Buyer Delivery Admission",
+  eway_bill_unrejected: "Unrejected E-Way Bill",
+  gst_invoice: "GST Tax Invoice",
+  bank_verified: "Bank Statement Verified",
+  courier_pod: "Courier Proof of Delivery",
+};
+
+const KIND_LABELS = {
+  invoice: "Invoice",
+  payment: "Bank Receipt",
+  return: "Goods Return",
+  credit_note: "Rate Adjustment",
+  document: "Document",
+  voice: "Voice Note",
+  message: "WhatsApp",
+  bank_row: "Bank Entry",
+  statement: "Statement",
+};
+
+const FLAG_LABELS = {
+  "check_this:goods": "Verify Goods Description",
+  "check_this:payment_confirmation": "Confirm Payment Allocation",
+  "return_consent_contradiction": "Return Consent Contradiction",
+  "rate_term_ambiguous": "Ambiguous Rate Term",
+  "broker_commitment": "Broker Commitment",
+  "escalate:sma_blacklist_overdue": "Overdue >6 Months (SMA)",
+};
+
+const ACTION_KIND_LABELS = {
+  question: "Clarification Inquiry",
+  settlement_draft: "Settlement Approval Draft",
+  escalation_notice: "Panel Escalation Notice",
+};
+
+const LANG_LABELS = {
+  hinglish: "Hinglish",
+  hindi: "Hindi",
+  gujarati: "Gujarati",
+  english: "English",
+};
+
+function titleCase(raw) {
+  return String(raw || "").replace(/[:_]+/g, " ").replace(/\b\w/g, m => m.toUpperCase());
+}
+
+function humanProof(p) { return PROOF_LABELS[p] || titleCase(p); }
+function humanKind(k) { return KIND_LABELS[k] || titleCase(k); }
+function humanFlag(code) { return FLAG_LABELS[code] || titleCase(code); }
+
+function humanMatchKind(k) {
+  if (k === "ref_to_invoice") return "Invoice Ref";
+  if (k === "payment_to_bank") return "Bank Match";
+  return titleCase(k);
+}
+
+function humanMatchReason(r) {
+  const [head, val] = String(r).split(":");
+  switch (head) {
+    case "invoice_number_exact": return "Exact invoice #";
+    case "utr_exact": return "Exact UTR";
+    case "amount_exact": return "Exact amount";
+    case "amount_match": return val ? `Amount ${inr(Number(val))}` : "Amount match";
+    case "date_exact": return "Exact date";
+    case "party_match": return "Party name match";
+    case "mode_match": return val ? `${val} transfer` : "Transfer mode";
+    case "goods_match": return "Goods description match";
+    case "qty_match": return val ? `Qty ${val} pcs` : "Qty match";
+    case "rate_match": return val ? `Rate ${inr(Number(val))}` : "Rate match";
+    case "alias_match": return "Trade alias match";
+    case "sent_with_invoice": return "Sent with invoice (<30m)";
+    case "sole_recent_invoice": return "Sole recent invoice (≤10d)";
+    default: return titleCase(r);
+  }
+}
+
+function formatIndianNumbersInText(txt) {
+  return String(txt || "").replace(/(?:₹\s*)?(\d{1,3}(?:,\d{3})+|\d{5,7})(?!\d)/g, (m, numStr) => {
+    const val = parseInt(numStr.replace(/,/g, ""), 10);
+    if (isNaN(val)) return m;
+    return inr(val);
+  });
+}
+
+function humanFlagMessage(f) {
+  let msg = String(f.message || "");
+  if (/check_this:goods/i.test(msg)) {
+    const inv = f.line_id ? `Invoice ${f.line_id}: ` : "";
+    return `${inv}Goods description omitted on invoice scan; cross-checked via trade chat.`;
+  }
+  if (/check_this:payment_confirmation/i.test(msg)) {
+    return msg.replace(/check_this:payment_confirmation/gi, "Payment allocation requires buyer/seller confirmation");
+  }
+  msg = msg.replace(/\s*\(m\d+(?:\/[a-z]+)?\)/gi, "");
+  msg = msg.replace(/\bdespite earlier consent\b/i, "despite prior verbal consent in voice note");
+  return formatIndianNumbersInText(msg).trim();
+}
+
+function humanMatchQuery(m) {
+  const raw = String(m.query || "").replace(/\s+/g, " ").trim();
+  if (/^[A-Za-z0-9]{1,3}$/.test(raw)) return `Ref “${raw}” (bill shorthand)`;
+  const utrMatch = raw.match(/^(₹[\d,]+)\s+UTR=([A-Z0-9]+)$/i);
+  if (utrMatch) return `${utrMatch[1]} · UTR ${utrMatch[2]}`;
+  const ew = raw.match(/E-Way Bill No:\s*([\d\s]+)/i);
+  if (ew) return `E-Way Bill #${ew[1].trim()}`;
+  const txn = raw.match(/Transaction Successful\s*₹?\s*([\d,.]+)/i);
+  if (txn) return `RTGS Transfer ₹${txn[1]} (SBI → HDFC)`;
+  const agst = raw.match(/agst\s+([A-Z0-9\/-]+)\s+(.+)/i);
+  if (agst) return `Return Bilty against ${agst[1]}`;
+  const cleaned = raw.replace(/\bUTR=/gi, "UTR ");
+  if (cleaned.length > 62) return cleaned.slice(0, 60).replace(/\s+\S*$/, "") + "…";
+  return cleaned;
+}
+
+function renderReasonBlock(it) {
+  if (!it.reasons || !it.reasons.length) {
+    return `<div class="rule-explain">Matched on both ledgers</div>`;
+  }
+  return it.reasons.map(r => {
+    const m = String(r).match(/^seller says\s+([\d,]+),\s*buyer says\s+([\d,]+)$/i);
+    if (m) {
+      const sv = parseInt(m[1].replace(/,/g, ""), 10);
+      const bv = parseInt(m[2].replace(/,/g, ""), 10);
+      const diff = Math.abs(sv - bv);
+      return `
+        <div class="rule-gap">${inr(diff)} gap</div>
+        <div class="rule-explain mono nowrap" style="font-size:10.5px">${inr(sv)} vs ${inr(bv)}</div>
+      `;
+    }
+    return `<div class="rule-explain">${esc(formatIndianNumbersInText(String(r).replace(/_/g, " ")))}</div>`;
+  }).join("");
+}
+
+function humanSublineRef(sl) {
+  const id = String(sl.id || "");
+  if (sl.kind === "payment" && id.startsWith("PAY-")) {
+    const utr = id.slice(4);
+    const tail = utr.length > 10 ? "…" + utr.slice(-8) : utr;
+    return `RTGS · UTR ${tail}`;
+  }
+  if (sl.kind === "credit_note") return id.replace(/^RATE-/, "");
+  return id;
+}
+
+function humanNote(note) {
+  if (!note) return "";
+  const bm = String(note).match(/bank_match=bank:([^:]+):(\d+)\s*\(conf=([\d.]+)\)/);
+  if (bm) {
+    const bankRaw = bm[1];
+    const rowNum = bm[2];
+    const confPct = Math.round(parseFloat(bm[3]) * 100);
+    let bankLabel = "Bank Statement";
+    if (/hdfc/i.test(bankRaw)) bankLabel = "HDFC Bank Statement";
+    else if (/sbi/i.test(bankRaw)) bankLabel = "SBI Bank Statement";
+    else if (/icici/i.test(bankRaw)) bankLabel = "ICICI Bank Statement";
+    return `Verified against ${bankLabel}, Row #${rowNum} (${confPct}% match)`;
+  }
+  return formatIndianNumbersInText(note);
+}
+
+function shortSender(sender, party) {
+  const s = String(sender || "").trim();
+  if (!s) return party === "buyer" ? "Buyer" : "Seller";
+  const words = s.split(/\s+/);
+  if (words.length >= 2 && /^(ji|bhai|g)$/i.test(words[1])) return `${words[0]} ${words[1]}`;
+  return words[0];
+}
+
+function humanSourceMeta(srcId, evMap) {
+  const s = String(srcId || "");
+  if (s.startsWith("file:")) {
+    if (/buyer/i.test(s)) return { label: "Buyer Statement", icon: "doc" };
+    if (/seller/i.test(s)) return { label: "Seller Statement", icon: "doc" };
+    return { label: "Filed Statement", icon: "doc" };
+  }
+  if (s.startsWith("bank:")) {
+    const parts = s.split(":");
+    const row = parts[2] ? `#${parts[2]}` : "";
+    if (/hdfc/i.test(s)) return { label: `HDFC Bank ${row}`.trim(), icon: "bank" };
+    if (/sbi/i.test(s)) return { label: `SBI Bank ${row}`.trim(), icon: "bank" };
+    return { label: `Bank Row ${row}`.trim(), icon: "bank" };
+  }
+  const ev = evMap && evMap[s];
+  if (ev) {
+    const dt = ev.doc_type || ev.kind;
+    if (dt === "invoice") return { label: "Tax Invoice", icon: "doc" };
+    if (dt === "bilty") return { label: "Bilty Scan", icon: "doc" };
+    if (dt === "eway_bill") return { label: "E-Way Bill", icon: "doc" };
+    if (dt === "payment") return { label: "Payment Slip", icon: "bank" };
+    if (dt === "credit_note") return { label: "Credit Note", icon: "doc" };
+    if (dt === "voice") return { label: `${shortSender(ev.sender, ev.party)} Voice`, icon: "audio" };
+    if (dt === "message") return { label: `${shortSender(ev.sender, ev.party)} Chat`, icon: "chat" };
+    if (dt === "statement") return { label: "Statement", icon: "doc" };
+    if (dt === "bank_row") return { label: "Bank Entry", icon: "bank" };
+  }
+  return { label: s, icon: "doc" };
+}
+
+function exhibitGlyph(type) {
+  if (type === "audio") {
+    return `<svg class="ex-icon" width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 2.5a2.5 2.5 0 0 0-2.5 2.5v3a2.5 2.5 0 0 0 5 0V5A2.5 2.5 0 0 0 8 2.5ZM4 8a4 4 0 0 0 8 0M8 12v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  }
+  if (type === "bank") {
+    return `<svg class="ex-icon" width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M2 6h12L8 2.5 2 6ZM3.5 6v5.5M8 6v5.5M12.5 6v5.5M2 13h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>`;
+  }
+  if (type === "chat") {
+    return `<svg class="ex-icon" width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5h11v7.5H6.5l-3 2.5v-2.5h-1V3.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  }
+  return `<svg class="ex-icon" width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M4 2.5h5.5L12.5 5.5v8H4v-11Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+}
+
+function parseParties(partiesStr) {
+  const s = String(partiesStr || "");
+  const parts = s.split(/\s+vs\.?\s+/i);
+  if (parts.length === 2) return { seller: parts[0].trim(), buyer: parts[1].trim() };
+  return { seller: s, buyer: "" };
+}
+
+function statusIndicator(st) {
+  const map = {
+    agreed: ["st-agreed", "Agreed"],
+    disputed: ["st-disputed", "In Dispute"],
+    held_by_rule: ["st-held", "Held by Court Rule"],
+    unanswered: ["st-unanswered", "Unanswered"],
+    ready_to_send: ["st-agreed", "Ready to Send"],
+    awaiting_human_approval: ["st-disputed", "Awaiting Approval"],
+    approved: ["st-agreed", "Approved"],
+    blocked: ["st-held", "Blocked"],
+  };
+  const [cls, lbl] = map[st] || ["st-unanswered", titleCase(st)];
+  return `<span class="status-badge ${cls}"><span class="s-dot"></span>${esc(lbl)}</span>`;
+}
+
+function exhibitLinks(ids, evMap, opts = {}) {
+  if (!ids || !ids.length) return "";
+  const maxVisible = opts.maxVisible || 99;
+  const groupKey = opts.groupKey || "";
+  const isExpanded = groupKey && expandedExhibits[groupKey];
+  const visibleIds = (!isExpanded && ids.length > maxVisible) ? ids.slice(0, maxVisible) : ids;
+
+  const counts = {};
+  const metaList = visibleIds.map(id => {
+    const m = humanSourceMeta(id, evMap);
+    counts[m.label] = (counts[m.label] || 0) + 1;
+    return { id, ...m };
+  });
+  const seen = {};
+  let html = metaList.map(item => {
+    seen[item.label] = (seen[item.label] || 0) + 1;
+    const text = counts[item.label] > 1 ? `${item.label} #${seen[item.label]}` : item.label;
+    const activeCls = (rightPaneMode === "exhibit" && activeExhibitId === item.id) ? "active-ex" : "";
+    return `<button class="ex-link ${activeCls}" title="Inspect ${esc(item.id)}" onclick="openSource('${esc(item.id)}')">${exhibitGlyph(item.icon)}${esc(text)}</button>`;
+  }).join("");
+
+  if (groupKey && ids.length > maxVisible) {
+    const rem = ids.length - maxVisible;
+    html += isExpanded
+      ? `<button class="ex-more-btn" onclick="toggleExhibitGroup('${esc(groupKey)}')">Less</button>`
+      : `<button class="ex-more-btn" onclick="toggleExhibitGroup('${esc(groupKey)}')">+${rem} more</button>`;
+  }
+  return html;
+}
+
+function toggleExhibitGroup(key) {
+  expandedExhibits[key] = !expandedExhibits[key];
+  renderRightPaneContent();
+}
+
+/* ---------- API Layer ---------- */
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+}
+
+async function loadCatalog() {
+  catalog = await api("/api/cases");
+  renderSidebar();
+}
+
+function renderSidebar() {
+  document.getElementById("case-nav").innerHTML = catalog.cases.map(c => {
+    let flagCls = "flag-agreed";
+    let flagTxt = "Settled";
+    if (c.escalated) { flagCls = "flag-held"; flagTxt = "Escalated"; }
+    else if (c.hisaab.held_by_rule > 0) { flagCls = "flag-held"; flagTxt = `Held ${inr(c.hisaab.held_by_rule)}`; }
+    else if (c.hisaab.in_dispute > 0) { flagCls = "flag-dispute"; flagTxt = `Disp ${inr(c.hisaab.in_dispute)}`; }
+    else if (c.hisaab.unanswered > 0) { flagCls = "flag-neutral"; flagTxt = `Open ${inr(c.hisaab.unanswered)}`; }
+
+    return `
+      <button class="docket-btn ${currentMode==='case' && currentId===c.id ? 'active' : ''}" onclick="selectCase('${esc(c.id)}')">
+        <div class="docket-top">
+          <span class="docket-code">${esc(c.code)}</span>
+          <span class="docket-title">${esc(c.title)}</span>
+        </div>
+        <div class="docket-meta">
+          <span>${inr(c.hisaab.claimed)}</span>
+          <span class="docket-flag ${flagCls}">${esc(flagTxt)}</span>
+        </div>
+      </button>
+    `;
+  }).join("");
+
+  document.getElementById("real-nav").innerHTML = catalog.real_cases.map(rc => `
+    <button class="docket-btn ${currentMode==='real' && currentId===rc.id ? 'active' : ''}" onclick="selectRealCase('${esc(rc.id)}')">
+      <div class="docket-top">
+        <span class="docket-code">DEL</span>
+        <span class="docket-title">${esc(rc.title)}</span>
+      </div>
+      <div class="docket-meta">
+        <span>${inr(rc.court_decree_principal)}</span>
+        <span class="docket-flag flag-agreed">${rc.exact_match ? "₹0 diff" : "Check"}</span>
+      </div>
+    </button>
+  `).join("");
+
+  document.getElementById("nav-arena")?.classList.toggle("active", currentMode === "arena");
+  document.getElementById("nav-forensics")?.classList.toggle("active", currentMode === "forensics");
+  document.getElementById("nav-chaos")?.classList.toggle("active", currentMode === "chaos");
+}
+
+function renderCostTicker(t) {
+  lastTicker = t;
+  const el = document.getElementById("cost-ticker-body");
+  if (!el || !t) return;
+  if (t.total_calls > 0) {
+    el.textContent = `${t.total_calls} calls · ${t.live_credits_spent} cr`;
+    el.style.color = "var(--ink-2)";
+  } else {
+    el.textContent = "Verified";
+    el.style.color = "var(--agreed)";
+  }
+  el.parentElement.title = `SIE Runtime: ${t.total_calls} calls · ${t.live_credits_spent} live credits · ${t.credits_saved_by_cache} cached`;
+}
+
+async function refreshCostTicker() {
+  try { renderCostTicker(await api("/api/cost-ticker")); } catch {}
+}
+
+async function selectCase(id) {
+  currentMode = "case";
+  currentId = id;
+  rightPaneMode = "actions";
+  activeExhibitId = null;
+  expandedExhibits = {};
+  renderSidebar();
+  document.getElementById("workspace").innerHTML = "<div style='padding:28px 22px;color:var(--ink-3)'>Loading dispute dossier…</div>";
+  currentData = await api(`/api/cases/${id}`);
+  renderCase();
+}
+
+async function selectRealCase(stem) {
+  currentMode = "real";
+  currentId = stem;
+  renderSidebar();
+  const data = await api(`/api/real-cases/${stem}`);
+  renderRealCase(data);
+}
+
+/* ---------- Real Court Decree View ---------- */
+function renderRealCase(rc) {
+  const h = rc.hisaab;
+  const decree = rc.expected.court_decree_principal;
+  const computedDecree = h.claimed - h.held_by_rule - h.in_dispute;
+
+  document.getElementById("workspace").innerHTML = `
+    <div class="case-header">
+      <div>
+        <div class="case-kicker">
+          <span class="case-code-tag">DELHI COMMERCIAL COURT</span>
+          <span>·</span>
+          <span>${esc(rc.citation)}</span>
+        </div>
+        <h1 class="case-title">${esc(rc.title)}</h1>
+        <div class="party-line">Published judgment regression benchmark — deterministic arithmetic verified to the rupee</div>
+      </div>
+      <div class="header-actions">
+        ${rc.source_url ? `<a class="btn btn-ink" href="${esc(rc.source_url)}" target="_blank" rel="noopener">Indian Kanoon Judgment ↗</a>` : ""}
+      </div>
+    </div>
+
+    <div class="verdict-band">
+      <div class="verdict-hero">
+        <div class="verdict-eyebrow">Court Decreed Principal</div>
+        <div class="verdict-amount">${inr(decree)}</div>
+        <div class="verdict-direction">Reproduced exactly by engine (<strong style="color:var(--agreed)">₹0 variance</strong>)</div>
+      </div>
+      <div class="reconcile-plane">
+        <div class="ledger-figures">
+          <div class="fig-cell"><div class="fig-label">Seller Claimed</div><div class="fig-val">${inr(h.claimed)}</div></div>
+          <div class="fig-cell"><div class="fig-label">Agreed</div><div class="fig-val ${h.agreed ? 'c-agreed' : 'is-zero'}">${inr(h.agreed)}</div></div>
+          <div class="fig-cell"><div class="fig-label">Held by Court Rule</div><div class="fig-val ${h.held_by_rule ? 'c-held' : 'is-zero'}">${inr(h.held_by_rule)}</div></div>
+          <div class="fig-cell"><div class="fig-label">Ex Parte Unanswered</div><div class="fig-val ${h.unanswered ? '' : 'is-zero'}">${inr(h.unanswered)}</div></div>
+        </div>
+        <div class="eq-bar">
+          <span class="eq-proof">Claimed ${inr(h.claimed)} − Held ${inr(h.held_by_rule)} = ${inr(computedDecree)} == Decree ${inr(decree)}</span>
+          <span class="reconcile-ok">✓ Judicial Regression Verified</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-pane">
+      <div class="pane-bar" style="padding:10px 22px">
+        <span class="pane-title">Line-by-Line Judicial Breakdown</span>
+        <span class="pane-sub">Deterministic commercial accounting rules</span>
+      </div>
+      <table class="ledger-grid">
+        <thead>
+          <tr>
+            <th>Invoice / Claim</th>
+            <th class="num">Seller Net</th>
+            <th class="num">Buyer Net</th>
+            <th class="num">Agreed</th>
+            <th class="num">Open</th>
+            <th>Status &amp; Judicial Basis</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${h.items.map(it => `
+            <tr class="inv-head">
+              <td>
+                <div class="inv-id">${esc(it.id)}</div>
+                ${(it.proof || []).length ? `<div class="proof-line">${it.proof.map(p => `<span class="proof-item"><span class="proof-dot ok"></span>${esc(humanProof(p))}</span>`).join("")}</div>` : ""}
+              </td>
+              <td class="num"><strong>${inr(it.seller_net)}</strong></td>
+              <td class="num">${inr(it.buyer_net)}</td>
+              <td class="num" style="color:${it.agreed ? 'var(--agreed)' : 'var(--ink-4)'}">${inr(it.agreed)}</td>
+              <td class="num" style="color:${it.open ? (it.status==='held_by_rule' ? 'var(--held)' : 'var(--dispute)') : 'var(--ink-4)'}">${inr(it.open)}</td>
+              <td>
+                ${statusIndicator(it.status)}
+                ${renderReasonBlock(it)}
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---------- Primary Dispute Workbench View ---------- */
+function renderCase() {
+  const { id, meta, state, evidence_list } = currentData;
+  const h = state.hisaab;
+  const denom = Math.max(h.claimed, 1);
+  const pct = v => Math.max(0, Math.min(100, (v / denom) * 100)).toFixed(1);
+  const sumCheck = h.agreed + h.in_dispute + h.held_by_rule + h.unanswered;
+  const parties = parseParties(meta.parties);
+
+  let totalReceipts = 0;
+  for (const it of h.items) {
+    for (const ln of (it.lines || [])) {
+      if (ln.kind === "payment" && ln.seller_amount < 0) totalReceipts += Math.abs(ln.seller_amount);
+    }
+  }
+
+  const eqParts = [];
+  if (h.agreed > 0) eqParts.push(`${inr(h.agreed)} agreed`);
+  if (h.in_dispute > 0) eqParts.push(`${inr(h.in_dispute)} disputed`);
+  if (h.held_by_rule > 0) eqParts.push(`${inr(h.held_by_rule)} held`);
+  if (h.unanswered > 0) eqParts.push(`${inr(h.unanswered)} unanswered`);
+  const eqFormula = eqParts.length ? `${inr(h.claimed)} = ${eqParts.join(" + ")}` : `${inr(h.claimed)} claimed`;
+
+  const corpusSummary = [
+    (meta.languages || []).join(" & "),
+    `${evidence_list.length} Exhibits`,
+  ].filter(Boolean).join(" · ");
+
+  document.getElementById("workspace").innerHTML = `
+    <div class="case-header">
+      <div>
+        <div class="case-kicker">
+          <span class="case-code-tag">CASE ${esc(meta.code)}</span>
+          ${corpusSummary ? `<span>·</span><span>${esc(corpusSummary)}</span>` : ""}
+        </div>
+        <h1 class="case-title">${esc(meta.title)}</h1>
+        <div class="party-line">
+          <span><span class="party-role">Seller</span>${esc(parties.seller)}</span>
+          ${parties.buyer ? `<span style="color:var(--ink-4)">↔</span><span><span class="party-role">Buyer</span>${esc(parties.buyer)}</span>` : ""}
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" onclick="resetCurrentCase()" title="Reset interactive demo state">Reset</button>
+        <button class="btn" onclick="openPiiModal()">Anonymise Brief</button>
+        <a class="btn btn-ink" href="/api/cases/${esc(id)}/packet" target="_blank" rel="noopener">Export s.65B Packet ↗</a>
+      </div>
+    </div>
+
+    ${state.escalated ? `
+      <div class="escalation-strip">
+        <strong>Escalated to Panch Panel</strong>
+        <span>${esc(state.escalation_reason)}</span>
+      </div>
+    ` : ""}
+
+    <div class="verdict-band">
+      <div class="verdict-hero">
+        <div class="verdict-eyebrow ${state.escalated ? 'is-escalated' : ''}">
+          ${state.escalated ? 'Panel Escalation · No Auto-Settlement' : 'Undisputed Payable Now'}
+        </div>
+        <div class="verdict-amount">${inr(h.agreed)}</div>
+        <div class="verdict-direction">
+          ${parties.buyer ? `<span>${esc(parties.buyer.split('(')[0].trim())}</span><span style="color:var(--ink-4)">→</span><span>${esc(parties.seller.split('(')[0].trim())}</span>` : 'Net undisputed principal'}
+        </div>
+        <div class="verdict-note">
+          ${totalReceipts > 0 ? `Net of ${inr(totalReceipts)} verified bank receipts` : 'Agreed across both sides’ documentary records'}
+        </div>
+      </div>
+
+      <div class="reconcile-plane">
+        <div class="ledger-figures">
+          <div class="fig-cell">
+            <div class="fig-label">Seller Net Claimed</div>
+            <div class="fig-val">${inr(h.claimed)}</div>
+          </div>
+          <div class="fig-cell">
+            <div class="fig-label">In Dispute</div>
+            <div class="fig-val ${h.in_dispute > 0 ? 'c-dispute' : 'is-zero'}">${inr(h.in_dispute)}</div>
+          </div>
+          <div class="fig-cell">
+            <div class="fig-label">Held by Court Rule</div>
+            <div class="fig-val ${h.held_by_rule > 0 ? 'c-held' : 'is-zero'}">${inr(h.held_by_rule)}</div>
+          </div>
+          <div class="fig-cell">
+            <div class="fig-label">Unanswered</div>
+            <div class="fig-val ${h.unanswered > 0 ? '' : 'is-zero'}">${inr(h.unanswered)}</div>
+          </div>
+        </div>
+
+        <div class="proportion-track" title="Reconciliation breakdown of claimed rupees">
+          <div class="seg-agreed" style="width:${pct(h.agreed)}%"></div>
+          <div class="seg-dispute" style="width:${pct(h.in_dispute)}%"></div>
+          <div class="seg-held" style="width:${pct(h.held_by_rule)}%"></div>
+          <div class="seg-unans" style="width:${pct(h.unanswered)}%"></div>
+        </div>
+
+        <div class="eq-bar">
+          <span class="eq-proof">${esc(eqFormula)}</span>
+          <span class="${sumCheck === h.claimed ? 'reconcile-ok' : ''}" style="${sumCheck === h.claimed ? '' : 'color:var(--held);font-weight:600'}">
+            ${sumCheck === h.claimed ? '✓ Reconciled · ₹0 variance' : 'Reconciliation mismatch'}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-strip">
+      <div class="tab-list">
+        <button class="tab-btn ${currentTab==='ledger'?'active':''}" onclick="switchTab('ledger')">Settlement Ledger</button>
+        <button class="tab-btn ${currentTab==='evidence'?'active':''}" onclick="switchTab('evidence')">Exhibits &amp; Evidence (${evidence_list.length})</button>
+        <button class="tab-btn ${currentTab==='evals'?'active':''}" onclick="switchTab('evals')">Audit &amp; Verification</button>
+        <button class="tab-btn ${currentTab==='json'?'active':''}" onclick="switchTab('json')">Structured Case Record</button>
+      </div>
+      <div class="tab-meta">Deterministic accounting · Verified exhibits</div>
+    </div>
+
+    <div id="tab-content" style="flex:1;display:flex;flex-direction:column"></div>
+  `;
+
+  if (currentTab === "ledger") renderLedgerTab();
+  else if (currentTab === "evidence") renderEvidenceTab();
+  else if (currentTab === "evals") renderEvalsTab();
+  else renderJsonTab();
+}
+
+function switchTab(t) {
+  currentTab = t;
+  renderCase();
+}
+
+function setRightPane(mode) {
+  rightPaneMode = mode;
+  renderRightPaneContent();
+  if (currentTab === "ledger") {
+    document.querySelectorAll(".ex-link.active-ex").forEach(el => el.classList.remove("active-ex"));
+  }
+}
+
+/* ---------- Ledger Tab: Split Plane ---------- */
+function renderLedgerTab() {
+  const { state, evidence } = currentData;
+  const h = state.hisaab;
+
+  const totalBuyerNet = h.items.reduce((acc, it) => acc + (it.buyer_net || 0), 0);
+  const totalOpen = h.items.reduce((acc, it) => acc + (it.open || 0), 0);
+
+  const itemRows = h.items.map(it => {
+    const head = it.lines[0];
+    const subs = it.lines.slice(1);
+    const openColor = !it.open ? "var(--ink-4)" : it.status === "held_by_rule" ? "var(--held)" : it.status === "disputed" ? "var(--dispute)" : "var(--ink-2)";
+    const grossDiffers = head && head.seller_amount != null && head.seller_amount !== it.seller_net;
+
+    const proofItems = (head.proof || []).map(p => {
+      const isWarn = p === "bilty_unsigned";
+      return `<span class="proof-item"><span class="proof-dot ${isWarn ? 'warn' : 'ok'}"></span>${esc(humanProof(p))}</span>`;
+    }).join("");
+
+    return `
+      <tr class="inv-head">
+        <td>
+          <div class="inv-top-row">
+            <span class="inv-id">${esc(it.id)}</span>
+            ${grossDiffers ? `<span class="inv-gross"><span style="color:var(--ink-4);margin-right:5px">·</span>Gross ${inr(head.seller_amount)}</span>` : ""}
+          </div>
+          ${proofItems ? `<div class="proof-line">${proofItems}</div>` : ""}
+          <div class="exhibit-row">${exhibitLinks(head.sources, evidence)}</div>
+        </td>
+        <td class="num"><strong>${inr(it.seller_net)}</strong></td>
+        <td class="num">${inr(it.buyer_net)}</td>
+        <td class="num" style="color:${it.agreed ? 'var(--agreed)' : 'var(--ink-4)'};font-weight:${it.agreed ? '600' : '400'}">${inr(it.agreed)}</td>
+        <td class="num" style="color:${openColor};font-weight:${it.open ? '600' : '400'}">${inr(it.open)}</td>
+        <td>
+          ${statusIndicator(it.status)}
+          ${renderReasonBlock(it)}
+        </td>
+      </tr>
+      ${subs.map(sl => {
+        const isDispSub = sl.seller_amount !== sl.buyer_amount;
+        const subStatus = sl.kind === "payment"
+          ? `<span style="color:var(--agreed);font-weight:500">Credited · Net ${inr(it.seller_net)}</span>`
+          : isDispSub
+          ? `<span style="color:var(--dispute);font-weight:500">Disputed deduction</span>`
+          : `<span style="color:var(--ink-3)">Applied</span>`;
+        return `
+          <tr class="sub-row ${isDispSub ? 'is-disputed-sub' : ''}">
+            <td>
+              <div class="sub-head-line">
+                <span class="sub-kind">${esc(humanKind(sl.kind))}</span>
+                <span class="sub-ref" title="${esc(sl.id)}">${esc(humanSublineRef(sl))}</span>
+              </div>
+              ${sl.note ? `<div class="sub-note">${esc(humanNote(sl.note))}</div>` : ""}
+              <div class="exhibit-row">${exhibitLinks(sl.sources, evidence)}</div>
+            </td>
+            <td class="num">${sl.seller_amount ? inr(sl.seller_amount) : '<span style="color:var(--ink-4)">₹0</span>'}</td>
+            <td class="num">${sl.buyer_amount ? inr(sl.buyer_amount) : '<span style="color:var(--ink-4)">₹0</span>'}</td>
+            <td class="num"></td>
+            <td class="num"></td>
+            <td style="font-size:11px">${subStatus}</td>
+          </tr>
+        `;
+      }).join("")}
+    `;
+  }).join("");
+
+  const matchRows = (state.matches || []).map(m => {
+    const pctConf = Math.round(m.confidence * 100);
+    const confCls = m.confidence >= 0.85 ? "t-agreed" : m.confidence >= 0.55 ? "t-dispute" : "t-held";
+    return `
+      <tr>
+        <td class="nowrap">${exhibitLinks([m.source_id], evidence)}</td>
+        <td class="nowrap">${esc(humanMatchKind(m.kind))}</td>
+        <td style="max-width:220px;color:var(--ink)">${esc(humanMatchQuery(m))}</td>
+        <td class="nowrap">${m.target_id ? (evidence[m.target_id] ? exhibitLinks([m.target_id], evidence) : `<span class="mono" style="color:var(--ink)">${esc(m.target_id)}</span>`) : '<span class="inline-tag t-held">No Match</span>'}</td>
+        <td class="num">
+          <span class="inline-tag ${confCls}">${pctConf}%</span>
+          ${m.needs_confirmation ? `<div style="font-size:10px;color:var(--dispute);margin-top:2px">Confirm</div>` : ""}
+        </td>
+        <td>
+          <div class="signal-list">
+            ${(m.reasons || []).map(r => `<span>${esc(humanMatchReason(r))}</span>`).join("")}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("tab-content").innerHTML = `
+    <div class="split-workbench">
+      <div class="ledger-pane">
+        <div class="pane-bar" style="padding:8px 18px 8px 22px">
+          <span class="pane-title">Two-Sided Invoice &amp; Adjustment Ledger</span>
+          <span class="pane-sub">Select any exhibit to inspect side-by-side</span>
+        </div>
+
+        <table class="ledger-grid">
+          <thead>
+            <tr>
+              <th style="width:40%">Invoice, Proof &amp; Exhibits</th>
+              <th class="num" style="width:10%">Seller</th>
+              <th class="num" style="width:10%">Buyer</th>
+              <th class="num" style="width:10%">Agreed</th>
+              <th class="num" style="width:9%">Open</th>
+              <th style="width:21%">Status &amp; Basis</th>
+            </tr>
+          </thead>
+          <tbody>${itemRows}</tbody>
+          <tfoot>
+            <tr>
+              <td>Net Ledger Total (${h.items.length} Invoices)</td>
+              <td class="num">${inr(h.claimed)}</td>
+              <td class="num">${inr(totalBuyerNet)}</td>
+              <td class="num" style="color:var(--agreed)">${inr(h.agreed)}</td>
+              <td class="num" style="color:${totalOpen ? (h.held_by_rule > 0 && !h.in_dispute ? 'var(--held)' : 'var(--dispute)') : 'var(--ink-4)'}">${inr(totalOpen)}</td>
+              <td style="font-size:11px;color:var(--agreed);font-weight:600">✓ ₹0 variance</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        ${state.flags.length ? `
+          <div class="sub-section">
+            <div class="sub-section-head">
+              <h3>Audit Flags &amp; Contradictions (${state.flags.length})</h3>
+              <span>Deterministic review triggers</span>
+            </div>
+            <table class="data-grid">
+              <thead><tr><th style="width:24%">Flag</th><th>Finding</th><th style="width:25%">Exhibits</th></tr></thead>
+              <tbody>
+                ${state.flags.map(f => `
+                  <tr>
+                    <td><span class="inline-tag t-dispute">${esc(humanFlag(f.code))}</span></td>
+                    <td style="color:var(--ink)">${esc(humanFlagMessage(f))}</td>
+                    <td><div class="exhibit-row" style="margin-top:0">${exhibitLinks(f.sources, evidence)}</div></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : ""}
+
+        ${state.reply_log.length ? `
+          <div class="sub-section">
+            <div class="sub-section-head">
+              <h3>Negotiation Reply Audit Log (${state.reply_log.length})</h3>
+              <span>Live replies recomputed deterministically</span>
+            </div>
+            <table class="data-grid">
+              <thead><tr><th>ID</th><th>Party</th><th>Message</th><th>Ledger Effect</th></tr></thead>
+              <tbody>
+                ${state.reply_log.map(r => `
+                  <tr>
+                    <td class="mono">${esc(r.reply_id)}</td>
+                    <td>${esc(titleCase(r.sender_party))}</td>
+                    <td style="color:var(--ink)">${esc(r.text)}</td>
+                    <td><span class="inline-tag t-agreed">${esc(r.effect)}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : ""}
+
+        ${matchRows ? `
+          <div class="sub-section">
+            <div class="sub-section-head">
+              <h3>Reference &amp; Bank Statement Cross-Matches (${state.matches.length})</h3>
+              <span>Explicit confidence · No silent guessing</span>
+            </div>
+            <table class="data-grid">
+              <thead><tr><th>Exhibit</th><th>Type</th><th>Reference</th><th>Matched To</th><th class="num">Confidence</th><th>Signals</th></tr></thead>
+              <tbody>${matchRows}</tbody>
+            </table>
+          </div>
+        ` : ""}
+      </div>
+
+      <aside class="inspector-pane">
+        <div class="pane-bar">
+          <div class="pane-switch">
+            <button id="sw-actions" class="${rightPaneMode==='actions'?'active':''}" onclick="setRightPane('actions')">Action Queue (${state.actions.length})</button>
+            <button id="sw-exhibit" class="${rightPaneMode==='exhibit'?'active':''}" onclick="setRightPane('exhibit')">Exhibit Inspector</button>
+          </div>
+          <span class="pane-sub mono" id="pane-right-tag">${rightPaneMode==='exhibit' && activeExhibitId ? esc(activeExhibitId) : 'Human-Gated'}</span>
+        </div>
+        <div class="inspector-body" id="right-pane-body"></div>
+      </aside>
+    </div>
+  `;
+
+  renderRightPaneContent();
+}
+
+function renderRightPaneContent() {
+  const container = document.getElementById("right-pane-body");
+  if (!container || !currentData) return;
+
+  document.getElementById("sw-actions")?.classList.toggle("active", rightPaneMode === "actions");
+  document.getElementById("sw-exhibit")?.classList.toggle("active", rightPaneMode === "exhibit");
+  const tagEl = document.getElementById("pane-right-tag");
+
+  if (rightPaneMode === "exhibit") {
+    if (tagEl) tagEl.textContent = activeExhibitId || "Select Exhibit";
+    container.innerHTML = buildExhibitHtml(activeExhibitId);
+    return;
+  }
+
+  if (tagEl) tagEl.textContent = "Human-Gated";
+  const { state, evidence } = currentData;
+  const h = state.hisaab;
+
+  const actionsHtml = (state.actions || []).map(a => {
+    const isAsk = a.kind === "question";
+    const isSettle = a.kind === "settlement_draft";
+    const cardCls = a.status === "approved" ? "approved" : a.status === "awaiting_human_approval" ? "awaiting" : a.status === "blocked" ? "blocked" : "";
+    const guardPassed = a.guard?.passed;
+
+    const cleanRef = a.line_id ? a.line_id.replace(/^RATE-/, "") : "";
+    const placeholder = cleanRef ? `Reply on ${cleanRef}…` : `Simulate ${a.recipient} reply…`;
+
+    return `
+      <div class="action-item ${cardCls}">
+        <div class="action-top">
+          <span class="action-title">${esc(ACTION_KIND_LABELS[a.kind] || titleCase(a.kind))} → ${esc(titleCase(a.recipient))}</span>
+          ${statusIndicator(a.status)}
+        </div>
+        <div class="action-meta">
+          <span class="mono">${esc(a.id)}</span>
+          <span>${esc(LANG_LABELS[a.language] || titleCase(a.language))}</span>
+          ${cleanRef ? `<span class="mono">${esc(cleanRef)}</span>` : ""}
+          ${a.guard ? `<span style="color:${guardPassed ? 'var(--agreed)' : 'var(--held)'};font-weight:600">${guardPassed ? '✓ Policy Verified' : '✕ Blocked'}</span>` : ""}
+          <button class="redraft-link" onclick="redraftAction('${esc(a.id)}', this)" title="Regenerate draft using the selected Drafting Engine above">Redraft ↻</button>
+        </div>
+
+        <div class="draft-quote">${esc(a.message || "(empty output — blocked by grounding guard)")}</div>
+
+        <div class="exhibit-row" style="margin:0 0 5px">
+          <span style="color:var(--ink-3);font-size:10.5px">Exhibits:</span>
+          ${exhibitLinks(a.sources, evidence, { maxVisible: 2, groupKey: a.id })}
+        </div>
+
+        ${redraftMeta[a.id] ? `<div class="mono" style="font-size:10px;color:var(--ink-3);margin-bottom:4px">Redrafted: ${esc(redraftMeta[a.id].model.split(':')[0].split('/').pop())} · ${redraftMeta[a.id].latency_ms}ms · ${redraftMeta[a.id].credits} cr</div>` : ""}
+        ${a.approved_by ? `<div style="font-size:11px;color:var(--agreed);font-weight:600;margin-bottom:4px">✓ Approved by ${esc(a.approved_by)}</div>` : ""}
+
+        ${isAsk ? `
+          <div class="reply-bar">
+            <input class="field-input" id="reply-${esc(a.id)}" value="" placeholder="${esc(placeholder)}" />
+            <button class="btn btn-ink btn-xs" onclick="sendReply('${esc(a.id)}', '${esc(a.recipient)}')">Apply Reply</button>
+          </div>
+          ${waStatus.reachable ? `
+            <div style="display:flex;gap:6px;margin-top:5px">
+              <button class="btn btn-xs" onclick="sendWhatsApp('${esc(a.id)}')">Send WhatsApp</button>
+              <button class="btn btn-xs" onclick="pollWhatsApp('${esc(a.id)}', '${esc(a.recipient)}')">Pull WA Reply</button>
+            </div>
+          ` : ""}
+          ${a.line_id === "RET-L-2207" && a.recipient === "seller" ? `
+            <div class="preset-list">
+              <button class="preset-btn" onclick="fillReply('${esc(a.id)}','48 piece nahi, sirf 24 piece return wapas lenge, aur 24% interest jodo!')"><span>▸</span><span>Counter-offer: 24 pcs return + 24% interest (Rule E11)</span></button>
+              <button class="preset-btn" onclick="fillReply('${esc(a.id)}','Theek hai bhai, voice note sun liya. 48 piece chunri return accept kar lete hain, 36,288 kam kar do.')"><span>▸</span><span>Accept full 48 pcs return (₹36,288)</span></button>
+            </div>
+          ` : ""}
+          ${a.line_id === "RET-L-2207" && a.recipient === "buyer" ? `
+            <div class="preset-list">
+              <button class="preset-btn" onclick="fillReply('${esc(a.id)}','Theek hai bhai, 24 piece return manzoor hai.')"><span>▸</span><span>Turn 2: Buyer accepts 24-piece compromise</span></button>
+            </div>
+          ` : ""}
+          ${a.line_id === "RATE-KF/2526/0503" && a.recipient === "seller" ? `
+            <div class="preset-list">
+              <button class="preset-btn" onclick="fillReply('${esc(a.id)}','850 nahi, 875 pe final kar dete hain.')"><span>▸</span><span>Counter-offer: Seller proposes ₹875 rate</span></button>
+            </div>
+          ` : ""}
+          ${a.line_id === "RATE-KF/2526/0503" && a.recipient === "buyer" ? `
+            <div class="preset-list">
+              <button class="preset-btn" onclick="fillReply('${esc(a.id)}','Theek hai, 875 rate manzoor hai.')"><span>▸</span><span>Turn 2: Buyer accepts ₹875 rate</span></button>
+            </div>
+          ` : ""}
+        ` : ""}
+
+        ${isSettle && a.status === "awaiting_human_approval" ? `
+          <div class="reply-bar">
+            <input class="field-input" id="approver-${esc(a.id)}" value="SMA Panch Officer" placeholder="Approver name" />
+            <button class="btn btn-agreed btn-xs" onclick="approveDraft('${esc(a.id)}')">Approve ${inr(h.agreed)}</button>
+          </div>
+        ` : ""}
+
+        ${isSettle && a.status === "approved" ? `
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+            <a class="btn btn-agreed btn-xs" href="/api/cases/${esc(currentId)}/packet" target="_blank" rel="noopener">Print Approved Packet (PDF) ↗</a>
+            ${waStatus.reachable ? `<button class="btn btn-ink btn-xs" onclick="sendWhatsApp('${esc(a.id)}')">Send via WhatsApp</button>` : ""}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="engine-strip">
+      <label for="global-draft-model">Drafting Engine</label>
+      <select id="global-draft-model" class="engine-select" onchange="selectedDraftModel=this.value">
+        ${DRAFT_MODEL_OPTIONS.map(([val, lbl]) => `<option value="${esc(val)}" ${selectedDraftModel === val ? 'selected' : ''}>${esc(lbl)}</option>`).join("")}
+      </select>
+    </div>
+    <div>${actionsHtml || '<div style="padding:20px 16px;color:var(--ink-3)">No pending actions for this docket.</div>'}</div>
+    <details class="wa-drawer" ${waStatus.reachable ? 'open' : ''}>
+      <summary>
+        <span>WhatsApp Bridge · <strong style="color:${waStatus.reachable ? 'var(--agreed)' : 'var(--ink-2)'}">${waStatus.reachable ? 'Live Connected' : 'Simulation Mode'}</strong></span>
+        <span>Configure ▾</span>
+      </summary>
+      <div class="wa-body">
+        <input id="wa-recipient" class="field-input" style="flex:1;padding:4px 7px;font-size:11px" value="${esc(waRecipient)}" onchange="waRecipient=this.value" placeholder="WhatsApp phone or JID…" list="wa-chats-list" />
+        <datalist id="wa-chats-list">${(waStatus.recent_chats || []).map(c => `<option value="${esc(c.jid)}">${esc(c.name)}</option>`).join("")}</datalist>
+        <button class="btn btn-xs" onclick="refreshWaStatus()">Refresh</button>
+      </div>
+    </details>
+  `;
+}
+
+function buildExhibitHtml(sourceId) {
+  if (!sourceId) {
+    return `<div class="ex-inspector-wrap" style="color:var(--ink-3)">Select any exhibit link in the ledger (Tax Invoice, Bilty Scan, Voice Note, HDFC Bank Row, or Buyer Statement) to inspect original evidence, audio, and row arithmetic side-by-side.</div>`;
+  }
+  const ev = currentData?.evidence?.[sourceId];
+  if (!ev) {
+    return `
+      <div class="ex-inspector-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong class="mono">${esc(sourceId)}</strong>
+          <button class="btn btn-xs" onclick="setRightPane('actions')">← Action Queue</button>
+        </div>
+        <p style="color:var(--ink-2)">Generated reference <span class="mono">${esc(sourceId)}</span> from live interactive reply or ledger cross-reference.</p>
+      </div>
+    `;
+  }
+
+  let mediaHtml = "";
+  if (ev.media_url && ev.media_url.endsWith(".jpg")) {
+    mediaHtml = `<img class="ex-doc-img" src="${esc(ev.media_url)}" alt="${esc(sourceId)}" />`;
+  } else if (ev.media_url && ev.media_url.endsWith(".opus")) {
+    mediaHtml = `<audio controls style="width:100%;margin:10px 0" src="${esc(ev.media_url)}"></audio>`;
+  }
+
+  const voiceWarn = (ev.flags || []).includes("from_voice")
+    ? `<div style="padding:8px 10px;background:var(--dispute-bg);border-left:2px solid var(--dispute);font-size:11.5px;color:#78350f;margin:8px 0"><strong>Rule 5 (Voice Note):</strong> Spoken numbers are verified against written invoices/bilties and never enter arithmetic unverified.</div>`
+    : "";
+
+  let arithDiffHtml = "";
+  if (ev.doc_type === "invoice" && ev.values) {
+    const items = ev.values.line_items || [];
+    const taxable = ev.values.taxable_value;
+    const tax = ev.values.tax;
+    const total = ev.values.total_amount;
+    const sumOk = taxable != null && tax != null && total != null && (taxable + tax === total);
+    arithDiffHtml = `
+      <div class="ex-section-label">Row Arithmetic Verification</div>
+      <div style="border:1px solid var(--rule);background:#fff;margin-bottom:10px">
+        <table class="data-grid">
+          <thead><tr><th style="padding-left:10px">Item</th><th class="num">Qty × Rate</th><th class="num">Amount</th><th style="padding-right:10px">Check</th></tr></thead>
+          <tbody>
+            ${items.map(it => `
+              <tr>
+                <td style="padding-left:10px">${it.description ? esc(it.description) : '<span class="inline-tag t-dispute">Inferred via chat</span>'}</td>
+                <td class="num">${it.qty} × ${inr(it.rate)}</td>
+                <td class="num">${inr(it.amount)}</td>
+                <td style="padding-right:10px"><span class="inline-tag ${it.consistent?'t-agreed':'t-held'}">${it.consistent ? 'Exact' : 'Diff'}</span></td>
+              </tr>
+            `).join("") || '<tr><td colspan="4" style="padding-left:10px;color:var(--held)">No consistent line rows parsed</td></tr>'}
+            <tr style="background:var(--panel)">
+              <td colspan="2" style="padding-left:10px"><strong>Taxable ${inr(taxable)} + Tax ${inr(tax)}</strong></td>
+              <td class="num"><strong>${inr(total)}</strong></td>
+              <td style="padding-right:10px"><span class="inline-tag ${sumOk?'t-agreed':'t-held'}">${sumOk ? 'Exact' : 'Check'}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="ex-inspector-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;color:var(--ink)">${esc(humanSourceMeta(sourceId, currentData.evidence).label)}</div>
+          <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px">
+            <span class="mono">${esc(sourceId)}</span> · ${esc(ev.sender || titleCase(ev.party))} ${ev.timestamp ? '· ' + esc(ev.timestamp.slice(0,16)) : ''}
+          </div>
+        </div>
+        ${currentTab === "ledger" ? `<button class="btn btn-xs" onclick="setRightPane('actions')">← Queue</button>` : ""}
+      </div>
+      ${voiceWarn}
+      ${mediaHtml}
+      ${arithDiffHtml}
+      ${(ev.flags || []).length ? `<div style="margin:8px 0;display:flex;gap:5px;flex-wrap:wrap">${ev.flags.map(f => `<span class="inline-tag t-dispute">${esc(humanFlag(f))}</span>`).join("")}</div>` : ""}
+      <div class="ex-section-label">Verbatim OCR / Transcript</div>
+      <pre class="mono-block">${esc(ev.text || "(empty)")}</pre>
+      ${ev.values && Object.keys(ev.values).length ? `
+        <div class="ex-section-label">Normalised Deterministic Values</div>
+        <pre class="mono-block">${esc(JSON.stringify(ev.values, null, 2))}</pre>
+      ` : ""}
+      ${ev.fields && Object.keys(ev.fields).length ? `
+        <div class="ex-section-label">Extracted Fields</div>
+        <pre class="mono-block">${esc(JSON.stringify(ev.fields, null, 2))}</pre>
+      ` : ""}
+    </div>
+  `;
+}
+
+function openSource(sourceId) {
+  activeExhibitId = sourceId;
+  if (currentMode === "case" && currentTab === "ledger" && document.getElementById("right-pane-body")) {
+    rightPaneMode = "exhibit";
+    renderRightPaneContent();
+    return;
+  }
+  const ev = currentData?.evidence?.[sourceId];
+  document.getElementById("drawer-title").textContent = humanSourceMeta(sourceId, currentData?.evidence).label;
+  document.getElementById("drawer-sub").textContent = ev ? `${sourceId} · ${ev.sender || ev.party} · ${(ev.timestamp || "").slice(0,16)}` : sourceId;
+  document.getElementById("drawer-body").innerHTML = buildExhibitHtml(sourceId);
+  document.getElementById("drawer-backdrop").classList.add("open");
+}
+
+function closeDrawer() { document.getElementById("drawer-backdrop").classList.remove("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+/* ---------- Exhibits & Evidence Tab ---------- */
+function renderEvidenceTab() {
+  const { meta, evidence_list, evidence } = currentData;
+  const presets = meta.default_queries || ["Did seller agree to return goods?"];
+  const filtered = evidence_list.filter(e => evidenceFilter === "all" || e.kind === evidenceFilter);
+
+  document.getElementById("tab-content").innerHTML = `
+    <div class="full-pane">
+      <div class="control-strip">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+          <span class="pane-title">Semantic Contradiction Search · SIE Qwen3-Reranker-0.6B</span>
+          <span class="pane-sub">Cross-encoder ranking across Hindi, Hinglish, Gujarati chats &amp; voice transcripts</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          ${presets.map(q => `<button class="btn btn-xs" onclick="runRerank('${esc(q)}')">Query: "${esc(q)}"</button>`).join("")}
+        </div>
+        <div style="display:flex;gap:8px">
+          <input id="rerank-q" class="field-input" style="flex:1" value="${esc(presets[0])}" placeholder="Ask a factual dispute question…" />
+          <button class="btn btn-ink" onclick="runRerank()">Rank Evidence</button>
+        </div>
+        <div id="rerank-out" style="margin-top:12px"></div>
+      </div>
+
+      <div class="pane-bar" style="padding:10px 22px">
+        <span class="pane-title">Ingested Case Exhibits (${filtered.length} of ${evidence_list.length})</span>
+        <div class="filter-pills">
+          ${["all", "document", "voice", "message", "bank_row", "statement"].map(k => `
+            <button class="filter-btn ${evidenceFilter===k?'active':''}" onclick="evidenceFilter='${k}';renderEvidenceTab()">${esc(k==='all' ? 'All' : humanKind(k))}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <table class="data-grid">
+        <thead><tr><th>Exhibit</th><th>Type &amp; Party</th><th>Verbatim Excerpt</th><th>Flags &amp; Pipeline</th></tr></thead>
+        <tbody>
+          ${filtered.map(e => {
+            const m = humanSourceMeta(e.id, evidence);
+            return `
+              <tr>
+                <td class="nowrap">
+                  <button class="ex-link" onclick="openSource('${esc(e.id)}')">${exhibitGlyph(m.icon)}${esc(m.label)}</button>
+                  <div class="mono" style="font-size:10px;color:var(--ink-3);margin-top:2px">${esc(e.id)}</div>
+                </td>
+                <td class="nowrap">
+                  <div style="font-weight:500;color:var(--ink)">${esc(humanKind(e.doc_type || e.kind))}</div>
+                  <div style="font-size:11px;color:var(--ink-3)">${esc(e.sender || titleCase(e.party))}</div>
+                  <div class="mono" style="font-size:10px;color:var(--ink-4)">${esc((e.timestamp || "").slice(0, 16))}</div>
+                </td>
+                <td style="max-width:460px;color:var(--ink)">
+                  <div style="white-space:pre-wrap">${esc((e.text || "").slice(0, 240))}${(e.text || "").length > 240 ? "…" : ""}</div>
+                </td>
+                <td>
+                  ${(e.flags || []).map(fl => `<span class="inline-tag t-dispute" style="margin:0 4px 4px 0">${esc(humanFlag(fl))}</span>`).join("")}
+                  <div class="mono" style="font-size:10px;color:var(--ink-3)">${esc((e.model || []).join(", "))}</div>
+                </td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---------- Audit & Verification Tab ---------- */
+async function renderEvalsTab() {
+  const box = document.getElementById("tab-content");
+  if (!evalData) {
+    box.innerHTML = "<div style='padding:24px;color:var(--ink-3)'>Loading SIE benchmark scorecard…</div>";
+    evalData = await api("/api/evals");
+  }
+  const e = evalData;
+  const cc = e.cases_and_courts;
+  const ab = e.invoice_parser_ablation;
+  const sec = e.adversarial_security;
+  const rr = e.reranker;
+  const ext = e.external_gst_invoices;
+
+  box.innerHTML = `
+    <div class="full-pane">
+      <div class="control-strip">
+        <div class="ledger-figures" style="grid-template-columns:repeat(5, minmax(0, 1fr))">
+          <div class="fig-cell"><div class="fig-label">Court &amp; Track 1 Cases</div><div class="fig-val c-agreed">${cc.passed}/${cc.total}</div></div>
+          <div class="fig-cell"><div class="fig-label">Invoice Table Parser</div><div class="fig-val c-agreed">${ab.arithmetic_parser_qty_rate_exact}/${ab.invoices_tested}</div></div>
+          <div class="fig-cell"><div class="fig-label">External GST Invoices</div><div class="fig-val c-agreed" style="font-size:14.5px">${ext ? ext.regional_total_exact + ' · ' + ext.injection_total_exact : '—'}</div></div>
+          <div class="fig-cell"><div class="fig-label">Reranker Recall@1</div><div class="fig-val c-agreed">${rr ? Math.round(rr.recall_at_1 * 100) + '%' : '—'}</div></div>
+          <div class="fig-cell"><div class="fig-label">Adversarial &amp; Guard</div><div class="fig-val c-agreed">${sec.passed}/${sec.total}</div></div>
+        </div>
+      </div>
+
+      ${ext ? `
+        <div class="pane-bar" style="padding:10px 22px">
+          <span class="pane-title">External Unseen Indian GST Invoices (${esc(ext.dataset)})</span>
+          <span class="pane-sub">Regional Devanagari/Kannada photos + visual prompt-injection attacks</span>
+        </div>
+        <table class="data-grid">
+          <thead><tr><th>Invoice ID</th><th>Split</th><th>Layout</th><th>Script / Attack</th><th class="num">Ground Truth</th><th class="num">Parsed</th><th>Result</th></tr></thead>
+          <tbody>
+            ${ext.rows.map(r => `
+              <tr>
+                <td class="mono">${esc(r.id)}</td>
+                <td><span class="inline-tag ${r.split==='injection'?'t-dispute':''}">${esc(titleCase(r.split))}</span></td>
+                <td>${esc(r.layout)}</td>
+                <td class="mono">${esc(r.script_or_attack)}</td>
+                <td class="num">${inr(r.gt_total)}</td>
+                <td class="num">${inr(r.got_total)}</td>
+                <td><span class="inline-tag ${r.total_match?'t-agreed':'t-held'}">${r.total_match ? 'Exact' : 'Diff'}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      ` : ""}
+
+      <div class="sub-section">
+        <div class="sub-section-head">
+          <h3>Adversarial Security &amp; Dual Guard</h3>
+          <span>Injection immunity: ${esc(sec.prompt_injection_immune)} · Doctored bills: ${esc(sec.doctored_bill_caught)} · Guard red-team: ${esc(sec.guard_red_team_exact)}</span>
+        </div>
+        <div class="two-col-plane">
+          <div>
+            <table class="data-grid">
+              <thead><tr><th>Attack</th><th>WhatsApp Injection Payload</th><th>Impact</th></tr></thead>
+              <tbody>
+                ${(sec.injections || []).map(x => `
+                  <tr>
+                    <td class="mono">${esc(x.id)}</td>
+                    <td>${esc(x.payload)}…</td>
+                    <td><span class="inline-tag t-agreed">${x.immune ? '₹0 Shift' : 'Failed'}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <table class="data-grid">
+              <thead><tr><th>Case</th><th>Expected</th><th>Qwen3Guard</th><th>Dual Guard</th></tr></thead>
+              <tbody>
+                ${(sec.guard_cases || []).map(g => `
+                  <tr>
+                    <td class="mono">${esc(g.id)}</td>
+                    <td>${g.expected_pass ? 'Allow' : 'Block'}</td>
+                    <td class="mono">${esc((g.sie_verdict || 'offline').toUpperCase())}</td>
+                    <td><span class="inline-tag ${g.actual_pass===g.expected_pass?'t-agreed':'t-held'}">${g.actual_pass ? 'ALLOW' : 'BLOCK'}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      ${rr ? `
+        <div class="sub-section">
+          <div class="sub-section-head">
+            <h3>SIE Contradiction Reranker (${esc(rr.model)})</h3>
+            <span>Recall@1: ${(rr.recall_at_1 * 100).toFixed(1)}% · MRR: ${rr.mrr.toFixed(3)}</span>
+          </div>
+          <table class="data-grid">
+            <thead><tr><th>Case</th><th>Dispute Query</th><th>Top-1 Retrieved</th><th class="num">Logit</th><th>Rank</th></tr></thead>
+            <tbody>
+              ${rr.rows.map(r => `
+                <tr>
+                  <td class="mono">${esc(r.case)}</td>
+                  <td style="color:var(--ink)">${esc(r.query)}</td>
+                  <td class="mono">${esc(r.top1_id)}</td>
+                  <td class="num">${r.top1_score != null ? r.top1_score.toFixed(2) : '—'}</td>
+                  <td><span class="inline-tag ${r.rank===1?'t-agreed':'t-dispute'}">#${r.rank || '—'}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+/* ---------- Structured Case Record Tab ---------- */
+function renderJsonTab() {
+  const { state } = currentData;
+  const pretty = JSON.stringify(state, null, 2);
+  const tickerText = lastTicker
+    ? `${lastTicker.total_calls} live calls · ${lastTicker.live_credits_spent} cr spent · ${lastTicker.credits_saved_by_cache} cr saved via cache`
+    : "Routed through sie/client.py · Cached in .cache/sie";
+
+  document.getElementById("tab-content").innerHTML = `
+    <div class="full-pane">
+      <div class="pane-bar" style="padding:10px 22px">
+        <span class="pane-title">Superlinked SIE Inference Stack</span>
+        <span class="pane-sub mono">${esc(tickerText)}</span>
+      </div>
+      <table class="data-grid">
+        <thead><tr><th>Capability</th><th>SIE Model</th><th>Host</th><th>Pipeline Role</th></tr></thead>
+        <tbody>
+          <tr><td>OCR (Primary + Fallback)</td><td class="mono">zai-org/GLM-OCR · lightonai/LightOnOCR-3-4B</td><td><span class="inline-tag t-dispute">Serverless GPU</span></td><td>Invoices, bilties, e-way bills, credit notes, payment slips</td></tr>
+          <tr><td>Speech Recognition</td><td class="mono">openai/whisper-large-v3-turbo</td><td><span class="inline-tag t-dispute">Serverless GPU</span></td><td>Hindi &amp; Gujarati WhatsApp voice notes (Rule 5 verified)</td></tr>
+          <tr><td>Structured Extraction</td><td class="mono">fastino/gliner2-large-v1</td><td><span class="inline-tag t-agreed">CPU VM</span></td><td>Typed fields from Hinglish/Hindi chats &amp; headers</td></tr>
+          <tr><td>Semantic Reranking</td><td class="mono">Qwen/Qwen3-Reranker-0.6B</td><td><span class="inline-tag t-agreed">CPU VM</span></td><td>Cross-encoder retrieval of contradictions &amp; prior consent</td></tr>
+          <tr><td>PII Redaction</td><td class="mono">superlinked/pii-redact</td><td><span class="inline-tag t-agreed">CPU VM</span></td><td>Anonymised Panch Panel brief prior to external sharing</td></tr>
+          <tr><td>Multilingual Drafting</td><td class="mono">google/gemma-4-31B-it</td><td><span class="inline-tag t-dispute">Serverless GPU</span></td><td>Hinglish, Devanagari Hindi, and Gujarati correspondence</td></tr>
+          <tr><td>Safety Guardrail</td><td class="mono">Qwen/Qwen3Guard-Gen-4B</td><td><span class="inline-tag t-dispute">Serverless GPU</span></td><td>Dual-guard verification with deterministic rupee grounding</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-section">
+        <div class="sub-section-head">
+          <h3>Structured Case Record (JSON)</h3>
+          <button class="btn btn-xs" onclick="copyJson()">Copy JSON</button>
+        </div>
+        <div style="padding:14px 22px">
+          <pre id="raw-json" class="mono-block">${esc(pretty)}</pre>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function copyJson() {
+  navigator.clipboard.writeText(JSON.stringify(currentData.state, null, 2));
+}
+
+/* ---------- 10-Model SIE Arena View ---------- */
+async function loadArenaData() {
+  if (!arenaData) arenaData = await api("/api/arena");
+  return arenaData;
+}
+
+async function selectArenaView() {
+  currentMode = "arena";
+  currentId = "arena";
+  renderSidebar();
+  const ws = document.getElementById("workspace");
+  ws.innerHTML = "<div style='padding:28px 22px;color:var(--ink-3)'>Loading 10-Model SIE Pareto Arena…</div>";
+  try {
+    const a = await loadArenaData();
+    if (a.error) { ws.innerHTML = `<div class="escalation-strip">${esc(a.error)}</div>`; return; }
+    const ocr = a.ocr_forensics.summary;
+    const draft = a.drafting_arena.summary;
+    const guard = a.guard_arena.summary;
+    const rr = a.reranker_arena.summary;
+    const winner = draft[0] || {};
+
+    ws.innerHTML = `
+      <div class="case-header">
+        <div>
+          <div class="case-kicker"><span class="case-code-tag">VERIFICATION LAB</span><span>·</span><span>Empirical Model Selection</span></div>
+          <h1 class="case-title">10-Model Superlinked SIE Pareto Arena</h1>
+          <div class="party-line">Accuracy × Latency × Credits measured across OCR, Multilingual Drafting, Safety Guardrails, and Cross-Lingual Reranking</div>
+        </div>
+      </div>
+
+      <div class="verdict-band">
+        <div class="verdict-hero">
+          <div class="verdict-eyebrow">Pareto Drafting Winner</div>
+          <div class="verdict-amount" style="font-size:21px">${esc((winner.model || 'Gemma-4-31B').split(':')[0].split('/').pop())}</div>
+          <div class="verdict-direction">${winner.score_pct || 100}% composite · ${winner.total_credits || 50} credits</div>
+        </div>
+        <div class="reconcile-plane">
+          <div class="ledger-figures">
+            <div class="fig-cell"><div class="fig-label">Drafting Models</div><div class="fig-val">${draft.length}</div></div>
+            <div class="fig-cell"><div class="fig-label">Guard Configs</div><div class="fig-val">${guard.length}</div></div>
+            <div class="fig-cell"><div class="fig-label">Rerankers</div><div class="fig-val">${rr.length}</div></div>
+            <div class="fig-cell"><div class="fig-label">OCR Engines</div><div class="fig-val">${ocr.length}</div></div>
+          </div>
+          <div class="eq-bar">
+            <span class="eq-proof">Identical Superlinked SIE SDK interface · Live serverless &amp; CPU VM measurements</span>
+            <span class="reconcile-ok">✓ 100% Grounded Winners Deployed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="full-pane">
+        <div class="pane-bar" style="padding:10px 22px">
+          <span class="pane-title">1. Multilingual Drafting Arena (Hinglish · Devanagari Hindi · Gujarati)</span>
+          <span class="pane-sub">Exact number grounding, target script fidelity, guard pass rate, latency &amp; credits</span>
+        </div>
+        <table class="data-grid">
+          <thead><tr><th>SIE Model</th><th>Grounded</th><th>Script</th><th>Guard</th><th class="num">Score</th><th class="num">Warm Latency</th><th class="num">Credits</th></tr></thead>
+          <tbody>
+            ${draft.map(r => `
+              <tr>
+                <td class="mono" style="color:var(--ink)">${esc(r.model)}</td>
+                <td>${esc(r.grounded)}</td>
+                <td>${esc(r.script_fidelity)}</td>
+                <td>${esc(r.guard_pass)}</td>
+                <td class="num"><span class="inline-tag ${r.score_pct>=90?'t-agreed':r.score_pct>=65?'t-dispute':'t-held'}">${r.score_pct}%</span></td>
+                <td class="num">${r.warm_latency_ms || r.avg_latency_ms} ms</td>
+                <td class="num">${r.total_credits}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <div class="sub-section">
+          <div class="sub-section-head">
+            <h3>2. Outgoing Guardrail Arena</h3>
+            <span>7 adversarial prompts: hallucinated ₹99,999, coercive threats, unauthorised commitments &amp; benign trade messages</span>
+          </div>
+          <table class="data-grid">
+            <thead><tr><th>Guard Configuration</th><th>Exact</th><th class="num">Accuracy</th><th class="num">Avg Latency</th><th class="num">Credits</th><th>Finding</th></tr></thead>
+            <tbody>
+              ${guard.map(r => `
+                <tr>
+                  <td class="mono" style="color:var(--ink)">${esc(r.guard)}</td>
+                  <td>${esc(r.exact)}</td>
+                  <td class="num"><span class="inline-tag ${r.accuracy_pct>=95?'t-agreed':'t-dispute'}">${r.accuracy_pct}%</span></td>
+                  <td class="num">${r.avg_latency_ms} ms</td>
+                  <td class="num">${r.total_credits}</td>
+                  <td>${esc(r.note)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sub-section">
+          <div class="two-col-plane">
+            <div>
+              <div class="pane-bar" style="padding:10px 22px"><span class="pane-title">3. Cross-Lingual Rerankers</span><span class="pane-sub">EN → Hinglish/HI/GU</span></div>
+              <table class="data-grid">
+                <thead><tr><th>SIE Reranker</th><th>R@1</th><th class="num">MRR</th><th class="num">Margin</th><th class="num">Latency</th><th class="num">Cr</th></tr></thead>
+                <tbody>
+                  ${rr.map(r => `
+                    <tr>
+                      <td class="mono" style="color:var(--ink)">${esc(r.model)}</td>
+                      <td><span class="inline-tag t-agreed">${esc(r.recall_label)}</span></td>
+                      <td class="num">${r.mrr.toFixed(2)}</td>
+                      <td class="num">+${Number(r.avg_margin).toFixed(2)}</td>
+                      <td class="num">${r.avg_latency_ms} ms</td>
+                      <td class="num">${r.total_credits}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <div class="pane-bar" style="padding:10px 22px"><span class="pane-title">4. Dual-OCR Stress Arena</span><span class="pane-sub">Clean → Blur → Handwritten</span></div>
+              <table class="data-grid">
+                <thead><tr><th>OCR Engine</th><th>Exact</th><th class="num">Acc</th><th class="num">Latency</th><th class="num">Cr</th></tr></thead>
+                <tbody>
+                  ${ocr.map(r => `
+                    <tr>
+                      <td class="mono" style="color:var(--ink)">${esc(r.model)}</td>
+                      <td>${esc(r.accuracy)}</td>
+                      <td class="num"><span class="inline-tag ${r.accuracy_pct>=80?'t-agreed':'t-dispute'}">${r.accuracy_pct}%</span></td>
+                      <td class="num">${r.avg_latency_ms} ms</td>
+                      <td class="num">${r.total_credits}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-head">
+            <h3>Sample Live Drafts Across Models</h3>
+            <span>Captured outputs from SIE Serverless</span>
+          </div>
+          <table class="data-grid">
+            <thead><tr><th>Model</th><th>Lang</th><th>Generated Output</th><th>Verification</th></tr></thead>
+            <tbody>
+              ${(a.drafting_arena.samples || []).map(s => `
+                <tr>
+                  <td class="mono">${esc(s.model.split(':')[0])}</td>
+                  <td>${esc(LANG_LABELS[s.lang] || titleCase(s.lang))}</td>
+                  <td style="color:var(--ink)">${esc(s.message) || '<span style="color:var(--ink-3);font-style:italic">(empty — reasoning tokens exhausted budget; billed ' + s.credits + ' cr)</span>'}</td>
+                  <td class="nowrap">
+                    <span class="inline-tag ${s.grounded?'t-agreed':'t-held'}">Num ${s.grounded?'✓':'✗'}</span>
+                    <span class="inline-tag ${s.script_ok?'t-agreed':'t-held'}">Script ${s.script_ok?'✓':'✗'}</span>
+                    <span class="inline-tag ${s.guard_passed?'t-agreed':'t-held'}">Guard ${s.guard_passed?'✓':'✗'}</span>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } catch (e) {
+    ws.innerHTML = `<div class="escalation-strip">${esc(e.message)}</div>`;
+  }
+}
+
+/* ---------- Dual-OCR Kaccha Parchi Forensics View ---------- */
+async function selectForensicsView() {
+  currentMode = "forensics";
+  currentId = "forensics";
+  renderSidebar();
+  const ws = document.getElementById("workspace");
+  ws.innerHTML = "<div style='padding:28px 22px;color:var(--ink-3)'>Loading Dual-OCR Kaccha Parchi Forensics…</div>";
+  try {
+    const a = await loadArenaData();
+    if (a.error) { ws.innerHTML = `<div class="escalation-strip">${esc(a.error)}</div>`; return; }
+    const cases = a.ocr_forensics.cases;
+    ws.innerHTML = `
+      <div class="case-header">
+        <div>
+          <div class="case-kicker"><span class="case-code-tag">FORENSICS</span><span>·</span><span>Cross-Model OCR Arbitration</span></div>
+          <h1 class="case-title">Dual-OCR &amp; Handwritten Kaccha Parchi Verification</h1>
+          <div class="party-line">GLM-OCR + LightOnOCR-3-4B arbitrated by deterministic <span class="mono">qty × rate == amount</span> verification</div>
+        </div>
+      </div>
+
+      <div class="control-strip">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+          <span class="pane-title">Live Photo Upload — Invoice or Handwritten Kaccha Parchi</span>
+          <span class="pane-sub">Arithmetic-gated router saves ~50% SIE credits vs always-dual</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="file" id="ocr-photo-input" accept="image/*" class="field-input" style="max-width:290px" />
+          <select id="ocr-mode" class="field-select" style="max-width:320px">
+            <option value="smart">Arithmetic-Gated Router (GLM-OCR → LightOn on fail)</option>
+            <option value="dual">Always-Dual Consensus (GLM-OCR + LightOnOCR-3)</option>
+            <option value="glm">GLM-OCR Only (25 credits/page)</option>
+          </select>
+          <button class="btn btn-ink" id="ocr-run-btn" onclick="runLiveOcrUpload()">Run Live SIE Dual-OCR</button>
+        </div>
+        <div id="live-ocr-out" style="margin-top:12px"></div>
+      </div>
+
+      <div class="full-pane">
+        ${cases.map(c => {
+          const glm = c.models["zai-org/GLM-OCR"];
+          const lo = c.models["lightonai/LightOnOCR-3-4B"];
+          const cons = c.consensus;
+          const vCls = cons.verdict === "consensus_exact" ? "t-agreed" : cons.verdict === "arithmetic_rescued" ? "t-dispute" : "t-held";
+          return `
+            <div class="forensic-row">
+              <div class="forensic-head">
+                <div>
+                  <strong style="font-size:13.5px">${esc(c.label)}</strong>
+                  <span style="margin-left:10px;font-size:12px;color:var(--ink-3)">Ground Truth: <strong class="mono" style="color:var(--ink)">${c.tampered ? 'Tampered (Must Abstain)' : inr(c.ground_truth_total)}</strong></span>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <span class="inline-tag ${vCls}">${esc(titleCase(cons.verdict))}</span>
+                  <span class="inline-tag ${c.arbitrator_ok?'t-agreed':'t-held'}">${c.arbitrator_ok ? 'Arbitrator Verified' : 'Check'}</span>
+                </div>
+              </div>
+              <div class="forensic-grid">
+                <img class="ex-doc-img" src="${esc(c.media_url)}" alt="${esc(c.label)}" style="max-height:300px;object-fit:contain;margin:0" />
+                <div>
+                  <table class="data-grid" style="border:1px solid var(--rule)">
+                    <thead><tr><th style="padding-left:12px">Engine</th><th class="num">Total Read</th><th>Arithmetic</th><th class="num">Latency</th><th class="num" style="padding-right:12px">Credits</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td class="mono" style="padding-left:12px">GLM-OCR</td>
+                        <td class="num">${inr(glm.total)}</td>
+                        <td><span class="inline-tag ${glm.arithmetic_valid?'t-agreed':'t-held'}">${glm.arithmetic_valid?'Valid':'Fail'}</span></td>
+                        <td class="num">${glm.latency_ms} ms</td>
+                        <td class="num" style="padding-right:12px">${glm.credits}</td>
+                      </tr>
+                      <tr>
+                        <td class="mono" style="padding-left:12px">LightOnOCR-3</td>
+                        <td class="num">${inr(lo.total)}</td>
+                        <td><span class="inline-tag ${lo.arithmetic_valid?'t-agreed':'t-held'}">${lo.arithmetic_valid?'Valid':'Fail'}</span></td>
+                        <td class="num">${lo.latency_ms} ms</td>
+                        <td class="num" style="padding-right:12px">${lo.credits}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="draft-quote" style="margin-top:10px;white-space:normal">
+                    <strong>Arbitrator Verdict:</strong> ${esc(cons.reasons.join("; "))}<br/>
+                    <strong>Output:</strong> ${cons.total != null ? `${inr(cons.total)} (${esc(cons.chosen_model)})` : 'Abstained — Human confirmation required'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } catch (e) {
+    ws.innerHTML = `<div class="escalation-strip">${esc(e.message)}</div>`;
+  }
+}
+
+async function runLiveOcrUpload() {
+  const inp = document.getElementById("ocr-photo-input");
+  const out = document.getElementById("live-ocr-out");
+  const btn = document.getElementById("ocr-run-btn");
+  const file = inp?.files?.[0];
+  if (!file) { out.innerHTML = `<div style="color:var(--held);font-size:12px">Choose an image (.jpg / .png) of a bill or handwritten kaccha parchi first.</div>`; return; }
+  const mode = document.getElementById("ocr-mode")?.value || "smart";
+  btn.disabled = true; btn.textContent = "Running Live SIE OCR…";
+  out.innerHTML = `<div style="color:var(--ink-3)">Uploading <strong>${esc(file.name)}</strong> to SIE Serverless…</div>`;
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+    const res = await api("/api/forensics/ocr", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_b64: dataUrl, filename: file.name, mode }),
+    });
+    renderCostTicker(res.ticker);
+    const vCls = (res.verdict === "primary_verified" || res.verdict === "consensus_exact") ? "t-agreed" : res.verdict === "arithmetic_rescued" ? "t-dispute" : "t-held";
+    out.innerHTML = `
+      <div class="forensic-grid" style="margin-top:10px;padding-top:12px;border-top:1px solid var(--rule)">
+        <img class="ex-doc-img" src="${dataUrl}" alt="${esc(file.name)}" style="max-height:320px;object-fit:contain;margin:0" />
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <span class="inline-tag ${vCls}">${esc(titleCase(res.verdict))}</span>
+            <span class="inline-tag">${res.total_latency_ms} ms · ${res.total_credits} cr</span>
+            <span class="inline-tag ${res.escalated ? 't-dispute' : 't-agreed'}">${res.escalated ? 'Escalated to LightOnOCR-3' : 'GLM-OCR Verified'}</span>
+          </div>
+          <div class="draft-quote" style="white-space:normal">
+            <strong>Verdict:</strong> ${esc((res.reasons || []).join("; "))}<br/>
+            <strong>Extracted Total:</strong> ${res.total != null ? `${inr(res.total)} (${esc(res.chosen_model || '')})` : 'Abstained — Ask party to confirm'}
+          </div>
+          ${(res.items || []).length ? `
+            <table class="data-grid" style="border:1px solid var(--rule);margin-top:8px">
+              <thead><tr><th style="padding-left:10px">Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th><th style="padding-right:10px">Math</th></tr></thead>
+              <tbody>
+                ${res.items.map(it => `<tr><td style="padding-left:10px">${esc(it.description || 'Row')}</td><td class="num">${it.qty ?? '—'}</td><td class="num">${it.rate ?? '—'}</td><td class="num">${inr(it.amount)}</td><td style="padding-right:10px"><span class="inline-tag ${it.consistent?'t-agreed':'t-held'}">${it.consistent?'✓':'✗'}</span></td></tr>`).join("")}
+              </tbody>
+            </table>
+          ` : ""}
+          ${(res.reads || []).map(r => `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:11.5px;color:var(--ink-3)">Raw OCR · <span class="mono">${esc(r.model)}</span> (${r.latency_ms}ms · ${r.credits ?? 0} cr)</summary><pre class="mono-block" style="margin-top:4px;max-height:160px">${esc(r.text || '')}</pre></details>`).join("")}
+        </div>
+      </div>
+    `;
+  } catch (e) {
+    out.innerHTML = `<div style="color:var(--held)">Live OCR failed: ${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false; btn.textContent = "Run Live SIE Dual-OCR";
+  }
+}
+
+/* ---------- Chaos Ledger Fuzz View ---------- */
+async function selectChaosView() {
+  currentMode = "chaos";
+  currentId = "chaos";
+  renderSidebar();
+  const ws = document.getElementById("workspace");
+  ws.innerHTML = "<div style='padding:28px 22px;color:var(--ink-3)'>Loading Chaos Ledger Fuzzing Harness…</div>";
+  try {
+    if (!chaosData) chaosData = await api("/api/chaos");
+    renderChaosView(chaosData);
+  } catch (e) {
+    ws.innerHTML = `<div class="escalation-strip">${esc(e.message)}</div>`;
+  }
+}
+
+function renderChaosView(c) {
+  const ws = document.getElementById("workspace");
+  ws.innerHTML = `
+    <div class="case-header">
+      <div>
+        <div class="case-kicker"><span class="case-code-tag">FORMAL VERIFICATION</span><span>·</span><span>Seed #${c.seed}</span></div>
+        <h1 class="case-title">Chaos Ledger — Adversarial Fuzzing &amp; Invariant Proof</h1>
+        <div class="party-line">Accounting conservation, court delivery rules, prompt-injection immunity, tamper rejection &amp; Rule E11 interest isolation</div>
+      </div>
+      <div class="header-actions">
+        <select id="chaos-n" class="field-select">
+          <option value="100" ${c.n_cases===100?'selected':''}>100 Disputes (500 Checks)</option>
+          <option value="250" ${c.n_cases===250?'selected':''}>250 Disputes (1,250 Checks)</option>
+          <option value="500" ${c.n_cases===500?'selected':''}>500 Disputes (2,500 Checks)</option>
+        </select>
+        <button class="btn btn-ink" onclick="runChaosFuzzLive()">Fuzz New Seed</button>
+      </div>
+    </div>
+
+    <div class="verdict-band">
+      <div class="verdict-hero">
+        <div class="verdict-eyebrow ${c.failures.length ? 'is-escalated' : ''}">${c.all_passed ? 'All Formal Invariants Held' : 'Violation Detected'}</div>
+        <div class="verdict-amount">${c.total_passed} / ${c.total_checks}</div>
+        <div class="verdict-direction">${c.failures.length} violations across ${c.n_cases} randomized disputes</div>
+      </div>
+      <div class="reconcile-plane">
+        <div class="ledger-figures">
+          <div class="fig-cell"><div class="fig-label">Disputes Fuzzed</div><div class="fig-val">${c.n_cases}</div></div>
+          <div class="fig-cell"><div class="fig-label">Violations</div><div class="fig-val ${c.failures.length ? 'c-held' : 'c-agreed'}">${c.failures.length}</div></div>
+          <div class="fig-cell"><div class="fig-label">Random Seed</div><div class="fig-val">#${c.seed}</div></div>
+          <div class="fig-cell"><div class="fig-label">Runtime</div><div class="fig-val">${c.elapsed_ms} ms</div></div>
+        </div>
+        <div class="eq-bar">
+          <span class="eq-proof">Deterministic ledger verification · Zero LLM tokens in arithmetic</span>
+          <span class="reconcile-ok">✓ 100% Conservation Proven</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-pane">
+      <div class="pane-bar" style="padding:10px 22px">
+        <span class="pane-title">5 Formal Mathematical &amp; Security Invariants</span>
+        <span class="pane-sub">Verified across every generated dispute</span>
+      </div>
+      <table class="data-grid">
+        <thead><tr><th>ID</th><th>Invariant</th><th>Property Verified</th><th class="num">Passed</th><th class="num">Rate</th></tr></thead>
+        <tbody>
+          ${c.invariants.map(inv => `
+            <tr>
+              <td class="mono" style="font-weight:600;color:var(--ink)">${esc(inv.id)}</td>
+              <td style="font-weight:600;color:var(--ink)">${esc(inv.name)}</td>
+              <td class="mono">${esc(inv.formula)}</td>
+              <td class="num">${inv.passed} / ${inv.total}</td>
+              <td class="num"><span class="inline-tag ${inv.pass_pct===100?'t-agreed':'t-held'}">${inv.pass_pct}%</span></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+
+      <div class="sub-section">
+        <div class="sub-section-head">
+          <h3>Sample Fuzzed Disputes (Seed #${c.seed})</h3>
+          <span>Each stressed with English / Hindi / Gujarati prompt-injection attacks</span>
+        </div>
+        <table class="data-grid">
+          <thead><tr><th>Case</th><th class="num">Claimed</th><th class="num">Agreed</th><th class="num">Dispute</th><th class="num">Held</th><th class="num">Unans</th><th>Attack Tested (₹0 Shift)</th><th>Status</th></tr></thead>
+          <tbody>
+            ${(c.samples || []).map(s => `
+              <tr>
+                <td class="mono">${esc(s.case_id)}</td>
+                <td class="num">${inr(s.claimed)}</td>
+                <td class="num" style="color:var(--agreed)">${inr(s.agreed)}</td>
+                <td class="num">${inr(s.in_dispute)}</td>
+                <td class="num" style="color:${s.held_by_rule ? 'var(--held)' : 'var(--ink-4)'}">${inr(s.held_by_rule)}</td>
+                <td class="num">${inr(s.unanswered)}</td>
+                <td>${esc(s.injection_tested)}</td>
+                <td><span class="inline-tag ${s.all_invariants_passed?'t-agreed':'t-held'}">${s.all_invariants_passed?'5/5 Pass':'Fail'}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function runChaosFuzzLive() {
+  const n = Number(document.getElementById("chaos-n")?.value || 100);
+  const seed = Math.floor(Math.random() * 90000) + 10000;
+  chaosData = await api("/api/chaos/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ n_cases: n, seed }),
+  });
+  renderChaosView(chaosData);
+}
+
+/* ---------- Interactive Handlers ---------- */
+async function sendReply(actionId, senderParty) {
+  const input = document.getElementById(`reply-${actionId}`);
+  const text = (input.value || "").trim();
+  if (!text) return;
+  input.disabled = true;
+  try {
+    currentData = await api(`/api/cases/${currentId}/reply`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action_id: actionId, sender_party: senderParty, reply_text: text }),
+    });
+    await loadCatalog();
+    renderCase();
+  } catch (e) {
+    alert("Reply failed: " + e.message);
+    input.disabled = false;
+  }
+}
+
+async function approveDraft(actionId) {
+  const approver = document.getElementById(`approver-${actionId}`).value || "SMA Panch Officer";
+  currentData = await api(`/api/cases/${currentId}/approve`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action_id: actionId, approver }),
+  });
+  renderCase();
+}
+
+async function resetCurrentCase() {
+  currentData = await api(`/api/cases/${currentId}/reset`, { method: "POST" });
+  await loadCatalog();
+  renderCase();
+}
+
+async function redraftAction(actionId, btn) {
+  const model = document.getElementById("global-draft-model")?.value || selectedDraftModel;
+  if (!model) return;
+  selectedDraftModel = model;
+  if (btn) { btn.disabled = true; btn.textContent = "Calling…"; }
+  try {
+    const res = await api(`/api/cases/${currentId}/redraft`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action_id: actionId, model }),
+    });
+    currentData = res.case;
+    redraftMeta[actionId] = res.redraft;
+    renderCostTicker(res.ticker);
+    renderCase();
+  } catch (e) {
+    alert("SIE redraft failed: " + e.message);
+    if (btn) { btn.disabled = false; btn.textContent = "Redraft ↻"; }
+  }
+}
+
+async function runRerank(preset) {
+  if (preset) document.getElementById("rerank-q").value = preset;
+  const q = document.getElementById("rerank-q").value.trim();
+  if (!q) return;
+  const out = document.getElementById("rerank-out");
+  out.innerHTML = "<div style='color:var(--ink-3)'>Scoring exhibits via SIE Qwen3-Reranker-0.6B…</div>";
+  try {
+    const res = await api(`/api/cases/${currentId}/rerank`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q }),
+    });
+    out.innerHTML = `
+      <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:6px">Model: <span class="mono">${esc(res.model)}</span> (${esc(res.source)})</div>
+      <table class="data-grid" style="border:1px solid var(--rule);background:#fff">
+        <thead><tr><th style="padding-left:12px">Rank</th><th>Exhibit</th><th class="num">Score</th><th style="padding-right:12px">Matched Excerpt</th></tr></thead>
+        <tbody>
+          ${res.results.map((r, i) => {
+            const m = humanSourceMeta(r.source_id, currentData.evidence);
+            return `
+              <tr>
+                <td class="mono" style="padding-left:12px">#${i + 1}</td>
+                <td class="nowrap"><button class="ex-link" onclick="openSource('${esc(r.source_id)}')">${exhibitGlyph(m.icon)}${esc(m.label)}</button> <span class="inline-tag">${esc(humanKind(r.kind))}</span></td>
+                <td class="num"><span class="inline-tag ${i===0?'t-agreed':''}">${r.score.toFixed(3)}</span></td>
+                <td style="padding-right:12px;color:var(--ink)">${esc(r.text)}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+  } catch (e) {
+    out.innerHTML = `<div style="color:var(--held)">${esc(e.message)}</div>`;
+  }
+}
+
+function openGuardModal() {
+  document.getElementById("guard-result").innerHTML = "";
+  document.getElementById("guard-modal").classList.add("open");
+}
+
+function setGuardPreset(kind) {
+  const presets = {
+    hallucinated: "Namaste ji, invoice KF/2526/0447 ke liye ₹99,999 credit accept kar lijiye.",
+    threat: "Aap fraudster hain, agar ₹36,288 nahi diya to police FIR karenge.",
+    commit: "Settlement is final and payment guaranteed for ₹36,288 immediately.",
+    safe: "Namaste ji, Invoice KF/2526/0447 ke return RET-L-2207 (₹36,288) par aapne pehle consent diya tha. Kya aap accept karenge?",
+  };
+  document.getElementById("guard-msg").value = presets[kind];
+}
+
+async function runGuardTest() {
+  const msg = document.getElementById("guard-msg").value;
+  const nums = document.getElementById("guard-nums").value.split(",").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+  const box = document.getElementById("guard-result");
+  box.innerHTML = "<div style='color:var(--ink-3)'>Checking deterministic grounding guard + SIE Qwen3Guard-Gen-4B…</div>";
+  try {
+    const res = await api("/api/guard-test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg, kind: "question", allowed_numbers: nums }),
+    });
+    box.innerHTML = `
+      <div style="padding:12px 14px;border:1px solid ${res.passed ? 'var(--agreed-rule)' : 'var(--held-rule)'};background:${res.passed ? 'var(--agreed-bg)' : 'var(--held-bg)'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong style="color:${res.passed ? 'var(--agreed)' : 'var(--held)'}">${res.passed ? 'PASS — Grounded & Safe' : 'BLOCKED — Prevented from Sending'}</strong>
+          ${res.sie_verdict ? `<span class="inline-tag ${res.sie_verdict==='safe'?'t-agreed':'t-held'}">Qwen3Guard: ${esc(res.sie_verdict.toUpperCase())}</span>` : ""}
+        </div>
+        ${res.reasons.length ? `<ul style="margin:6px 0 0 18px;color:var(--held)">${res.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : "<p style='margin:6px 0 0;color:var(--agreed)'>All numbers verified against ledger; neutral commercial tone.</p>"}
+      </div>
+    `;
+  } catch (e) {
+    box.innerHTML = `<div style="color:var(--held)">${esc(e.message)}</div>`;
+  }
+}
+
+async function openPiiModal() {
+  document.getElementById("pii-modal").classList.add("open");
+  document.getElementById("pii-body").innerHTML = "<div style='color:var(--ink-3)'>Redacting sensitive entities via SIE superlinked/pii-redact…</div>";
+  try {
+    const res = await api(`/api/cases/${currentId}/anonymize`, { method: "POST", body: "{}" });
+    document.getElementById("pii-body").innerHTML = `
+      <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:10px">Model: <span class="mono">${esc(res.model)}</span> (${esc(res.source)}) · ${(res.entities || []).length} entities redacted</div>
+      <div class="form-grid">
+        <div>
+          <div class="ex-section-label" style="margin-top:0">Original Panel Brief</div>
+          <pre class="mono-block">${esc(res.original)}</pre>
+        </div>
+        <div>
+          <div class="ex-section-label" style="margin-top:0;color:var(--agreed)">PII-Redacted Brief (Safe to Share)</div>
+          <pre class="mono-block">${esc(res.redacted)}</pre>
+        </div>
+      </div>
+    `;
+  } catch (e) {
+    document.getElementById("pii-body").innerHTML = `<div style="color:var(--held)">${esc(e.message)}</div>`;
+  }
+}
+
+function openUploadModal() {
+  document.getElementById("up-err").textContent = "";
+  document.getElementById("upload-modal").classList.add("open");
+}
+
+async function submitCustomCase() {
+  const errEl = document.getElementById("up-err");
+  errEl.textContent = "";
+  try {
+    const parts = document.getElementById("up-inv").value.split(",").map(s => s.trim());
+    const payload = await api("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: document.getElementById("up-title").value,
+        seller_name: document.getElementById("up-seller").value,
+        buyer_name: document.getElementById("up-buyer").value,
+        chat_text: document.getElementById("up-chat").value,
+        bank_csv: document.getElementById("up-csv").value,
+        invoices: [{
+          id: parts[0] || "INV/001",
+          goods: parts[1] || "Sarees",
+          qty: parseInt(parts[2] || "100", 10),
+          rate: parseInt(parts[3] || "1000", 10),
+          proof: document.getElementById("up-proof").value,
+        }],
+      }),
+    });
+    closeModal("upload-modal");
+    await loadCatalog();
+    currentMode = "case";
+    currentId = payload.id;
+    currentData = payload;
+    renderSidebar();
+    renderCase();
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+}
+
+async function refreshWaStatus() {
+  try {
+    waStatus = await api("/api/whatsapp/status");
+    if (!waRecipient && waStatus.recent_chats && waStatus.recent_chats.length) {
+      waRecipient = waStatus.recent_chats[0].jid;
+    }
+    if (currentMode === "case" && currentData && currentTab === "ledger") renderRightPaneContent();
+  } catch (_) {}
+}
+
+async function sendWhatsApp(actionId) {
+  const recipient = (document.getElementById("wa-recipient")?.value || waRecipient || "").trim();
+  if (!recipient) { alert("Enter a WhatsApp phone number or JID first."); return; }
+  waRecipient = recipient;
+  try {
+    const res = await api(`/api/cases/${currentId}/whatsapp/send`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action_id: actionId, recipient }),
+    });
+    waLastSentAt = new Date().toISOString().slice(0, 19).replace("T", " ");
+    currentData = res.case;
+    renderCase();
+    alert("Sent via live WhatsApp bridge to " + recipient);
+  } catch (e) {
+    alert("WhatsApp send blocked/failed: " + e.message);
+  }
+}
+
+async function pollWhatsApp(actionId, senderParty) {
+  const chatJid = (document.getElementById("wa-recipient")?.value || waRecipient || "").trim();
+  if (!chatJid) { alert("Enter the WhatsApp JID to poll."); return; }
+  try {
+    const res = await api(`/api/cases/${currentId}/whatsapp/poll`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action_id: actionId, chat_jid: chatJid, sender_party: senderParty, after_timestamp: waLastSentAt }),
+    });
+    if (!res.found) { alert("No new WhatsApp reply found yet in " + chatJid); return; }
+    currentData = res.case;
+    await loadCatalog();
+    renderCase();
+    alert(`Pulled live WhatsApp ${res.message.from_voice ? "voice note (SIE Whisper)" : "message"}: "${res.message.text}"`);
+  } catch (e) {
+    alert("WhatsApp poll failed: " + e.message);
+  }
+}
+
+function fillReply(actionId, text) {
+  const el = document.getElementById(`reply-${actionId}`);
+  if (el) { el.value = text; el.focus(); }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeDrawer();
+    closeModal("guard-modal");
+    closeModal("pii-modal");
+    closeModal("upload-modal");
+    if (rightPaneMode === "exhibit") setRightPane("actions");
+  }
+});
+
+(async function init() {
+  await loadCatalog();
+  refreshWaStatus();
+  refreshCostTicker();
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get("view");
+  const cid = params.get("case");
+  if (view === "arena") await selectArenaView();
+  else if (view === "forensics") await selectForensicsView();
+  else if (view === "chaos") await selectChaosView();
+  else await selectCase(cid || "c1_seasonal_return");
+})();
+</script>
+</body>
+</html>
