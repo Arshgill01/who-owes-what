@@ -37,6 +37,7 @@ from ..agent import (
     RERANK_MODEL,
     AgentState,
     anonymize_brief,
+    apply_negotiation_turn,
     apply_reply,
     approve_action,
     bridge_status,
@@ -295,7 +296,7 @@ class CaseStore:
         state, records = self._load_case(case_id)
         reply_id = f"r{len(state.reply_log) + 1:04d}"
         try:
-            updated = apply_reply(
+            updated = apply_negotiation_turn(
                 state,
                 action_id=action_id,
                 sender_party=sender_party,
@@ -306,7 +307,7 @@ class CaseStore:
                 use_sie_guard=self.use_sie,
             )
         except Exception:
-            updated = apply_reply(
+            updated = apply_negotiation_turn(
                 state,
                 action_id=action_id,
                 sender_party=sender_party,
@@ -378,6 +379,12 @@ class CaseStore:
         if eval_path.exists():
             return json.loads(eval_path.read_text(encoding="utf-8"))
         return run_offline_benchmarks()
+
+    def get_arena_results(self) -> dict[str, Any]:
+        arena_path = ROOT / "data" / "arena_results.json"
+        if arena_path.exists():
+            return json.loads(arena_path.read_text(encoding="utf-8"))
+        return {"error": "Run uv run python -m who_owes_what.evals.arena to generate arena results."}
 
     def render_packet_html(self, case_id: str, *, anonymize: bool = False) -> str:
         state, records = self._load_case(case_id)
@@ -570,6 +577,10 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
 
                 if path == "/api/evals":
                     self._send_json(store.get_eval_results())
+                    return
+
+                if path == "/api/arena":
+                    self._send_json(store.get_arena_results())
                     return
 
                 if path == "/api/whatsapp/status":

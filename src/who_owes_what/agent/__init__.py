@@ -11,6 +11,7 @@ from .loop import (
     plan_actions,
     run_agent,
 )
+from .negotiate import apply_negotiation_turn
 from .packet import evidence_sha256, render_settlement_packet
 from .whatsapp_live import bridge_status, fetch_latest_reply, list_recent_chats, send_action_via_whatsapp
 
@@ -24,6 +25,7 @@ __all__ = [
     "RERANK_MODEL",
     "RankedEvidence",
     "anonymize_brief",
+    "apply_negotiation_turn",
     "apply_reply",
     "approve_action",
     "bridge_status",

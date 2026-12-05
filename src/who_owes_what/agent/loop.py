@@ -342,19 +342,33 @@ def plan_actions(
                         )
                     )
                 else:
+                    # If seller already offered a partial credit/return (< 0), pivot the next question to buyer!
+                    seller_offered_partial = (dl.seller_amount or 0) < 0 and (dl.buyer_amount or 0) < (dl.seller_amount or 0)
+                    recipient = "buyer" if seller_offered_partial else (
+                        "seller" if (dl.seller_amount or 0) > (dl.buyer_amount or 0) else "buyer"
+                    )
+                    lang = b_lang if recipient == "buyer" else s_lang
+                    if seller_offered_partial:
+                        brief = (
+                            f"Invoice {item.id} ke {dl.id} par seller ne ₹{inr(abs(dl.seller_amount or 0))} ka compromise offer kiya hai "
+                            f"(aapke ₹{inr(abs(dl.buyer_amount or 0))} claim ke mukable, farq ₹{inr(diff)}). "
+                            f"Kya aap ₹{inr(abs(dl.seller_amount or 0))} par sahmat hain?"
+                        )
+                    else:
+                        brief = (
+                            f"Item {dl.id} (against {item.id}) par ₹{inr(diff)} ka farq hai "
+                            f"(seller ₹{inr(abs(dl.seller_amount or 0))}, buyer ₹{inr(abs(dl.buyer_amount or 0))}). Kripya clarity dein."
+                        )
                     actions.append(
                         OutgoingAction(
                             id=next_id("ASK"),
                             kind="question",
-                            recipient="seller" if (dl.seller_amount or 0) > (dl.buyer_amount or 0) else "buyer",
-                            language=s_lang,
+                            recipient=recipient,
+                            language=lang,
                             line_id=dl.id,
                             sources=list(dl.sources),
-                            allowed_numbers=sorted(nums),
-                            fact_brief=(
-                                f"Item {dl.id} (against {item.id}) par ₹{inr(diff)} ka farq hai "
-                                f"(seller ₹{inr(abs(dl.seller_amount or 0))}, buyer ₹{inr(abs(dl.buyer_amount or 0))}). Kripya clarity dein."
-                            ),
+                            allowed_numbers=sorted(nums | {abs(dl.seller_amount or 0), abs(dl.buyer_amount or 0)}),
+                            fact_brief=brief,
                         )
                     )
 

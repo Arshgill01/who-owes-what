@@ -139,3 +139,35 @@ def test_evals_packet_and_whatsapp_status_endpoints(server_url):
 
     st, raw_wa, _ = _get(f"{server_url}/api/whatsapp/status")
     assert st == 200 and "reachable" in json.loads(raw_wa)
+
+
+def test_arena_forensics_media_and_multiturn_negotiation_api(server_url):
+    # Forensics kaccha parchi image served via /api/media
+    st, img_bytes, ct = _get(f"{server_url}/api/media/forensics_kaccha_parchi/04_kaccha_parchi_handwritten.jpg")
+    assert st == 200 and ct == "image/jpeg" and len(img_bytes) > 1000
+
+    # /api/arena endpoint returns valid JSON payload (either report or available=False)
+    st, raw_arena, _ = _get(f"{server_url}/api/arena")
+    assert st == 200
+    arena_data = json.loads(raw_arena)
+    assert isinstance(arena_data, dict)
+
+    # Multi-turn counter-offer + Court Rule E11 interest guard via /api/cases/<id>/reply
+    _post(f"{server_url}/api/cases/c1_seasonal_return/reset", {})
+    _, raw, _ = _get(f"{server_url}/api/cases/c1_seasonal_return")
+    c1 = json.loads(raw)
+    ret_q = next(a for a in c1["state"]["actions"] if a["line_id"] == "RET-L-2207")
+    st, turn1 = _post(
+        f"{server_url}/api/cases/c1_seasonal_return/reply",
+        {
+            "action_id": ret_q["id"],
+            "sender_party": "seller",
+            "reply_text": "48 piece nahi, sirf 24 piece return wapas lenge, aur 24% interest jodo!",
+        },
+    )
+    assert st == 200
+    assert turn1["state"]["hisaab"]["in_dispute"] == 24444
+    assert any(f["code"] == "court_rule_e11_interest" for f in turn1["state"]["flags"])
+    next_ret = next(a for a in turn1["state"]["actions"] if a["line_id"] == "RET-L-2207")
+    assert next_ret["recipient"] == "buyer"
+    _post(f"{server_url}/api/cases/c1_seasonal_return/reset", {})

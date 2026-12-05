@@ -266,6 +266,24 @@
       <div id="real-nav"></div>
     </div>
 
+    <div class="nav-group">
+      <div class="nav-heading">SIE Lab &amp; Forensics</div>
+      <button class="nav-item" id="nav-arena" onclick="selectArenaView()">
+        <div class="nav-row">
+          <span class="nav-code" style="color:var(--primary)">ARENA</span>
+          <span class="nav-title">10-Model SIE Pareto Arena</span>
+        </div>
+        <div class="nav-sub">Accuracy × Latency × Credits</div>
+      </button>
+      <button class="nav-item" id="nav-forensics" onclick="selectForensicsView()">
+        <div class="nav-row">
+          <span class="nav-code" style="color:var(--red)">OCR</span>
+          <span class="nav-title">Kaccha Parchi Dual-OCR</span>
+        </div>
+        <div class="nav-sub">Handwritten &amp; Tamper Diff</div>
+      </button>
+    </div>
+
     <div class="sidebar-tools">
       <button class="btn btn-primary" onclick="openUploadModal()">+ Upload Custom Case</button>
       <button class="btn" onclick="openGuardModal()">Guardrail Red-Team Test</button>
@@ -373,6 +391,7 @@ let currentMode = "case"; // "case" | "real"
 let currentId = "c1_seasonal_return";
 let currentData = null;
 let evalData = null;
+let arenaData = null;
 let waStatus = { reachable: false, db_exists: false, recent_chats: [] };
 let waRecipient = "";
 let waLastSentAt = null;
@@ -439,6 +458,9 @@ function renderSidebar() {
       <div class="nav-sub">Decree ${inr(rc.court_decree_principal)} · ${rc.exact_match ? 'Exact ₹0 diff' : 'Diff'}</div>
     </button>
   `).join("");
+
+  document.getElementById("nav-arena")?.classList.toggle("active", currentMode === "arena");
+  document.getElementById("nav-forensics")?.classList.toggle("active", currentMode === "forensics");
 }
 
 async function selectCase(id) {
@@ -673,11 +695,32 @@ function renderLedgerTab() {
 
         ${isAsk ? `
           <div class="reply-box">
-            <input class="input" id="reply-${esc(a.id)}" value="${esc(prefill)}" placeholder="Simulate ${esc(a.recipient)} reply (e.g. accept return, send UTR, confirm bill)..." />
+            <input class="input" id="reply-${esc(a.id)}" value="${esc(prefill)}" placeholder="Simulate ${esc(a.recipient)} reply (counter-offer, UTR, compromise, or accept)..." />
             <button class="btn btn-primary btn-sm" onclick="sendReply('${esc(a.id)}', '${esc(a.recipient)}')">Receive Reply &amp; Recompute</button>
             ${waStatus.reachable ? `<button class="btn btn-sm" onclick="sendWhatsApp('${esc(a.id)}')">Send via WhatsApp</button>` : ""}
             ${waStatus.reachable ? `<button class="btn btn-sm" onclick="pollWhatsApp('${esc(a.id)}', '${esc(a.recipient)}')">Pull WA Reply / Voice</button>` : ""}
           </div>
+          ${a.line_id === "RET-L-2207" && a.recipient === "seller" ? `
+            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="fillReply('${esc(a.id)}','48 piece nahi, sirf 24 piece return wapas lenge, aur 24% interest jodo!')">Try Multi-Turn: Counter-offer 24 pcs + 24% interest (Rule E11)</button>
+              <button class="btn btn-sm" onclick="fillReply('${esc(a.id)}','Theek hai bhai, voice note sun liya. 48 piece chunri return accept kar lete hain, 36,288 kam kar do.')">Try: Accept full 48 pcs</button>
+            </div>
+          ` : ""}
+          ${a.line_id === "RET-L-2207" && a.recipient === "buyer" ? `
+            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="fillReply('${esc(a.id)}','Theek hai bhai, 24 piece return manzoor hai.')">Try Turn 2: Buyer accepts 24-piece compromise</button>
+            </div>
+          ` : ""}
+          ${a.line_id === "RATE-KF/2526/0503" && a.recipient === "seller" ? `
+            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="fillReply('${esc(a.id)}','850 nahi, 875 pe final kar dete hain.')">Try Compromise: Seller offers ₹875 rate</button>
+            </div>
+          ` : ""}
+          ${a.line_id === "RATE-KF/2526/0503" && a.recipient === "buyer" ? `
+            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="fillReply('${esc(a.id)}','Theek hai, 875 rate manzoor hai.')">Try Turn 2: Buyer accepts ₹875 rate</button>
+            </div>
+          ` : ""}
         ` : ""}
 
         ${isSettle && a.status === "awaiting_human_approval" ? `
@@ -1300,10 +1343,239 @@ async function pollWhatsApp(actionId, senderParty) {
   }
 }
 
+function fillReply(actionId, text) {
+  const el = document.getElementById(`reply-${actionId}`);
+  if (el) el.value = text;
+}
+
+async function loadArenaData() {
+  if (!arenaData) arenaData = await api("/api/arena");
+  return arenaData;
+}
+
+async function selectArenaView() {
+  currentMode = "arena";
+  currentId = "arena";
+  renderSidebar();
+  const ws = document.getElementById("workspace");
+  ws.innerHTML = "<p style='color:var(--muted)'>Loading 10-Model SIE Arena results...</p>";
+  try {
+    const a = await loadArenaData();
+    if (a.error) { ws.innerHTML = `<div class="banner-esc">${esc(a.error)}</div>`; return; }
+    const ocr = a.ocr_forensics.summary;
+    const draft = a.drafting_arena.summary;
+    const guard = a.guard_arena.summary;
+    const rr = a.reranker_arena.summary;
+
+    ws.innerHTML = `
+      <div class="topbar">
+        <div>
+          <h2>10-Model Superlinked SIE Arena (Accuracy × Latency × Credits)</h2>
+          <div class="topbar-meta">Same SIE SDK interface, swapped models — empirical Pareto selection across OCR, Drafting, Guardrails, and Cross-Lingual Reranking</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h3>1. Multilingual Drafting Arena (Hinglish + Devanagari Hindi + Gujarati)</h3>
+          <span>Scored on exact number grounding, target script fidelity, Qwen3Guard safety, latency &amp; SIE credits</span>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>SIE Model</th><th>Grounded</th><th>Script</th><th>Guard</th><th class="num">Score</th><th class="num">Warm Latency</th><th class="num">Total Credits</th></tr></thead>
+            <tbody>
+              ${draft.map(r => `
+                <tr>
+                  <td style="font-family:var(--mono);font-size:12px">${esc(r.model)}</td>
+                  <td>${esc(r.grounded)}</td>
+                  <td>${esc(r.script_fidelity)}</td>
+                  <td>${esc(r.guard_pass)}</td>
+                  <td class="num"><span class="chip ${r.score_pct>=90?'chip-green':r.score_pct>=65?'chip-amber':'chip-red'}">${r.score_pct}%</span></td>
+                  <td class="num">${r.warm_latency_ms || r.avg_latency_ms} ms</td>
+                  <td class="num">${r.total_credits}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h3>2. Outgoing Guardrail Arena (Standalone Safety vs Hybrid Financial + Safety)</h3>
+          <span>7 adversarial prompts: hallucinated ₹99,999, coercive threats, unauthorized commitments &amp; benign Hinglish/Gujarati</span>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Guard Configuration</th><th>Exact</th><th class="num">Accuracy</th><th class="num">Avg Latency</th><th class="num">Credits</th><th>Finding</th></tr></thead>
+            <tbody>
+              ${guard.map(r => `
+                <tr>
+                  <td style="font-family:var(--mono);font-size:12px">${esc(r.guard)}</td>
+                  <td>${esc(r.exact)}</td>
+                  <td class="num"><span class="chip ${r.accuracy_pct>=95?'chip-green':'chip-amber'}">${r.accuracy_pct}%</span></td>
+                  <td class="num">${r.avg_latency_ms} ms</td>
+                  <td class="num">${r.total_credits}</td>
+                  <td style="font-size:12px;color:var(--muted)">${esc(r.note)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="section">
+          <div class="section-head"><h3>3. Cross-Lingual Reranker Arena</h3><span>English queries → Hinglish/Hindi/Gujarati</span></div>
+          <div class="card">
+            <table>
+              <thead><tr><th>SIE Reranker</th><th>R@1</th><th class="num">MRR</th><th class="num">Margin</th><th class="num">Latency</th><th class="num">Credits</th></tr></thead>
+              <tbody>
+                ${rr.map(r => `
+                  <tr>
+                    <td style="font-family:var(--mono);font-size:11.5px">${esc(r.model)}</td>
+                    <td><span class="chip chip-green">${esc(r.recall_label)}</span></td>
+                    <td class="num">${r.mrr.toFixed(2)}</td>
+                    <td class="num">+${Number(r.avg_margin).toFixed(2)}</td>
+                    <td class="num">${r.avg_latency_ms} ms</td>
+                    <td class="num">${r.total_credits}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><h3>4. Dual-OCR Stress Arena</h3><span>Clean → Heavy Blur → Handwritten &amp; Tampered</span></div>
+          <div class="card">
+            <table>
+              <thead><tr><th>OCR Engine</th><th>Exact</th><th class="num">Acc</th><th class="num">Latency</th><th class="num">Credits</th></tr></thead>
+              <tbody>
+                ${ocr.map(r => `
+                  <tr>
+                    <td style="font-family:var(--mono);font-size:11.5px">${esc(r.model)}</td>
+                    <td>${esc(r.accuracy)}</td>
+                    <td class="num"><span class="chip ${r.accuracy_pct>=80?'chip-green':'chip-amber'}">${r.accuracy_pct}%</span></td>
+                    <td class="num">${r.avg_latency_ms} ms</td>
+                    <td class="num">${r.total_credits}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><h3>Sample Gujarati / Hindi / Hinglish Drafts Across Models</h3><span>Live outputs captured from SIE Serverless</span></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Model</th><th>Lang</th><th>Generated Message</th><th>Checks</th></tr></thead>
+            <tbody>
+              ${(a.drafting_arena.samples || []).map(s => `
+                <tr>
+                  <td style="font-family:var(--mono);font-size:11px">${esc(s.model.split(':')[0])}</td>
+                  <td><span class="chip">${esc(s.lang)}</span></td>
+                  <td style="font-size:12.5px">${esc(s.message) || '<span style="color:var(--muted);font-style:italic">(empty — reasoning tokens exhausted max_tokens=180; still billed ' + s.credits + ' credits)</span>'}</td>
+                  <td>
+                    <span class="chip ${s.grounded?'chip-green':'chip-red'}">Num ${s.grounded?'✓':'✗'}</span>
+                    <span class="chip ${s.script_ok?'chip-green':'chip-red'}">Script ${s.script_ok?'✓':'✗'}</span>
+                    <span class="chip ${s.guard_passed?'chip-green':'chip-red'}">Guard ${s.guard_passed?'✓':'✗'}</span>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } catch (e) {
+    ws.innerHTML = `<div class="banner-esc">${esc(e.message)}</div>`;
+  }
+}
+
+async function selectForensicsView() {
+  currentMode = "forensics";
+  currentId = "forensics";
+  renderSidebar();
+  const ws = document.getElementById("workspace");
+  ws.innerHTML = "<p style='color:var(--muted)'>Loading Dual-OCR Kaccha Parchi Forensics...</p>";
+  try {
+    const a = await loadArenaData();
+    if (a.error) { ws.innerHTML = `<div class="banner-esc">${esc(a.error)}</div>`; return; }
+    const cases = a.ocr_forensics.cases;
+    ws.innerHTML = `
+      <div class="topbar">
+        <div>
+          <h2>Dual-OCR &amp; Handwritten Kaccha Parchi Forensics</h2>
+          <div class="topbar-meta">Cross-model arbitration between <code>zai-org/GLM-OCR</code> and <code>lightonai/LightOnOCR-3-4B</code> using deterministic <code>qty × rate == amount</code> verification</div>
+        </div>
+      </div>
+      <div class="action-list">
+        ${cases.map(c => {
+          const glm = c.models["zai-org/GLM-OCR"];
+          const lo = c.models["lightonai/LightOnOCR-3-4B"];
+          const cons = c.consensus;
+          const vCls = cons.verdict === "consensus_exact" ? "chip-green" : cons.verdict === "arithmetic_rescued" ? "chip-amber" : "chip-red";
+          return `
+            <div class="action-card">
+              <div class="action-head">
+                <div>
+                  <strong>${esc(c.label)}</strong>
+                  <span class="chip" style="margin-left:6px">GT: ${c.tampered ? 'TAMPERED (Must Abstain)' : inr(c.ground_truth_total)}</span>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <span class="chip ${vCls}">${esc(cons.verdict.toUpperCase())}</span>
+                  <span class="chip ${c.arbitrator_ok?'chip-green':'chip-red'}">${c.arbitrator_ok ? 'ARBITRATOR CORRECT ✓' : 'CHECK'}</span>
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:10px">
+                <div>
+                  <img class="doc-img" src="${esc(c.media_url)}" alt="${esc(c.label)}" style="max-height:360px;object-fit:contain;margin:0" />
+                </div>
+                <div>
+                  <table>
+                    <thead><tr><th>Engine</th><th class="num">Total Read</th><th>Math</th><th class="num">Latency</th><th class="num">Cr</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td style="font-family:var(--mono);font-size:11.5px">GLM-OCR</td>
+                        <td class="num">${inr(glm.total)}</td>
+                        <td><span class="chip ${glm.arithmetic_valid?'chip-green':'chip-red'}">${glm.arithmetic_valid?'Valid ✓':'Fail ✗'}</span></td>
+                        <td class="num">${glm.latency_ms} ms</td>
+                        <td class="num">${glm.credits}</td>
+                      </tr>
+                      <tr>
+                        <td style="font-family:var(--mono);font-size:11.5px">LightOnOCR-3</td>
+                        <td class="num">${inr(lo.total)}</td>
+                        <td><span class="chip ${lo.arithmetic_valid?'chip-green':'chip-red'}">${lo.arithmetic_valid?'Valid ✓':'Fail ✗'}</span></td>
+                        <td class="num">${lo.latency_ms} ms</td>
+                        <td class="num">${lo.credits}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="action-msg" style="font-size:12.5px;margin-top:10px;white-space:normal"><strong>Arbitrator Verdict:</strong> ${esc(cons.reasons.join("; "))}<br/><strong>Chosen Output:</strong> ${cons.total != null ? inr(cons.total) + ' (' + esc(cons.chosen_model) + ')' : 'ABSTAINED — Ask party to confirm'}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } catch (e) {
+    ws.innerHTML = `<div class="banner-esc">${esc(e.message)}</div>`;
+  }
+}
+
 (async function init() {
   await loadCatalog();
   refreshWaStatus();
-  await selectCase("c1_seasonal_return");
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get("view");
+  const cid = params.get("case");
+  if (view === "arena") await selectArenaView();
+  else if (view === "forensics") await selectForensicsView();
+  else await selectCase(cid || "c1_seasonal_return");
 })();
 </script>
 </body>
