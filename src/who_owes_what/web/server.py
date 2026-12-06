@@ -60,7 +60,9 @@ from ..agent.loop import _template_message
 from ..evals import run_offline_benchmarks
 from ..evals.chaos import run_chaos_suite
 from ..ingest.consensus import PRIMARY_OCR, SECONDARY_OCR, _score_read, arbitrate_reads
+from ..ingest.documents import labelled_amount
 from ..ingest.normalize import amount as parse_amount
+from ..ingest.pipeline import ASR, DOC_MARKERS, Evidence, _parse_invoice
 from ..ingest.whatsapp import load_export, parse_text
 from ..ledger import compile_evidence, compute, load_case, load_evidence
 from ..sie import cache as sie_cache
@@ -296,6 +298,77 @@ class CaseStore:
             })
         return {"cases": cases, "real_cases": real_cases}
 
+    def _build_pipeline_trace(
+        self,
+        state: AgentState,
+        records: list[dict[str, Any]],
+        models_used: set[str],
+    ) -> list[dict[str, Any]]:
+        n_docs = sum(1 for r in records if r.get("kind") == "document")
+        n_voice = sum(1 for r in records if r.get("kind") == "voice")
+        n_msgs = sum(1 for r in records if r.get("kind") in ("message", "statement"))
+        n_bank = sum(1 for r in records if r.get("kind") == "bank_row")
+        h = state.compiled.hisaab
+        conserved = h.claimed == (h.agreed + h.in_dispute + h.held_by_rule + h.unanswered)
+        matches = state.compiled.matches
+        matched_n = sum(1 for m in matches if m.match.target_id is not None)
+        unmatched_n = len(matches) - matched_n
+        guarded_ok = sum(1 for a in state.actions if a.guard and a.guard.passed)
+        guarded_blocked = sum(1 for a in state.actions if a.guard and not a.guard.passed)
+        human_wait = sum(1 for a in state.actions if a.requires_human_approval and not a.approved_by)
+        approved_n = sum(1 for a in state.actions if a.approved_by)
+        ingest_models = [m for m in sorted(models_used) if any(k in m.lower() for k in ("ocr", "whisper", "gliner", "deterministic"))]
+        return [
+            {
+                "id": "ingest",
+                "title": "Ingest & OCR / ASR",
+                "engine": ", ".join(ingest_models) if ingest_models else "deterministic parser",
+                "status": "done",
+                "summary": f"{n_docs} docs · {n_voice} voice · {n_msgs} messages · {n_bank} bank rows",
+                "detail": "Extracts text & spans only. Every record carries an immutable source ID; voice numbers are flagged from_voice.",
+            },
+            {
+                "id": "match",
+                "title": "Messy Ref & Bank Match",
+                "engine": "ledger/match.py (deterministic)",
+                "status": "done" if unmatched_n == 0 else "attention",
+                "summary": f"{matched_n} matched · {unmatched_n} abstained/open" if matches else "No ambiguous refs in file",
+                "detail": "Links short bills, nicknames, and bank UTRs with explicit confidence scores; abstains instead of guessing.",
+            },
+            {
+                "id": "ledger",
+                "title": "Deterministic Ledger",
+                "engine": "ledger/engine.py (0 LLM math)",
+                "status": "done" if conserved else "attention",
+                "summary": f"₹{h.claimed:,} = ₹{h.agreed:,} agreed + ₹{h.in_dispute:,} disputed + ₹{h.held_by_rule:,} held" + (f" + ₹{h.unanswered:,} unanswered" if h.unanswered else ""),
+                "detail": "Plain Python conservation law + Indian commercial court rules (E1–E6, E10, E11, E13). Zero model output enters arithmetic.",
+            },
+            {
+                "id": "agent",
+                "title": "Mediation Questions",
+                "engine": DRAFT_MODEL if DRAFT_MODEL in models_used else "template / Gemma-4-31B",
+                "status": "escalated" if state.escalated else ("done" if not state.actions else "active"),
+                "summary": "Escalated to Panch Panel" if state.escalated else f"{len(state.actions)} action{'s' if len(state.actions) != 1 else ''} · {len(state.reply_log)} reply turns",
+                "detail": "Drafts one specific, cited question per open item in each party's language (Hinglish, Hindi, or Gujarati).",
+            },
+            {
+                "id": "guard",
+                "title": "Dual Safety Guard",
+                "engine": f"{GUARD_MODEL} + numeric grounding",
+                "status": "attention" if guarded_blocked else "done",
+                "summary": f"{guarded_ok} passed · {guarded_blocked} blocked",
+                "detail": "Checks every outgoing message for ungrounded rupees (hallucinated numbers) and unsafe/threatening phrasing.",
+            },
+            {
+                "id": "approval",
+                "title": "Human Sign-off Gate",
+                "engine": "Case Officer approval",
+                "status": "done" if (approved_n > 0 and human_wait == 0) else ("waiting" if human_wait else "standby"),
+                "summary": f"{approved_n} approved · {human_wait} awaiting sign-off" if (approved_n or human_wait) else "Activates before money settlement",
+                "detail": "No settlement or money-committing message can ever dispatch without explicit human officer approval.",
+            },
+        ]
+
     def get_case_payload(self, case_id: str) -> dict[str, Any]:
         state, records = self._load_case(case_id)
         meta = CASE_META.get(case_id) or self._custom_meta.get(case_id) or {"code": "CUSTOM", "title": case_id}
@@ -326,10 +399,13 @@ class CaseStore:
             "evidence": evidence_by_id,
             "evidence_list": [evidence_by_id[r["id"]] for r in records],
             "answer_key": answer_key,
+            "pipeline_trace": self._build_pipeline_trace(state, records, models_used),
             "telemetry": {
                 "models_used": sorted(models_used),
                 "vm_models": ["fastino/gliner2-large-v1", RERANK_MODEL, PII_MODEL],
                 "serverless_models": ["zai-org/GLM-OCR", "openai/whisper-large-v3-turbo", DRAFT_MODEL, GUARD_MODEL],
+                "demo_mode": self.demo_mode,
+                "use_sie": self.use_sie,
             },
         }
 
@@ -768,10 +844,16 @@ class CaseStore:
         def _call_ocr(model: str) -> tuple[Any, float, bool]:
             ckey = sie_cache._key(model, {"image": img_path}, {"tag": "upload_ocr"})
             cpath = sie_cache.CACHE / f"upload_ocr_{ckey}.json"
+            std_path = sie_cache.CACHE / f"{sie_cache._key(model, {'images': [img_path]}, {})}.json"
             if cpath.exists():
                 saved = json.loads(cpath.read_text(encoding="utf-8"))
                 resp, ms, cached = saved["response"], int(saved.get("latency_ms", 0)), True
+            elif std_path.exists():
+                saved = json.loads(std_path.read_text(encoding="utf-8"))
+                resp, ms, cached = saved, int(saved.get("latency_ms", 0)), True
             else:
+                if sie_cache._is_cache_only():
+                    raise RuntimeError("Cache-only demo mode: start server without --demo to OCR new uncached photos via SIE.")
                 t0 = time.perf_counter()
                 resp = sie_client(model).extract(model, {"images": [img_path]})
                 ms = round((time.perf_counter() - t0) * 1000)
@@ -824,10 +906,476 @@ class CaseStore:
         return {
             "mode": mode,
             "filename": filename,
+            "upload_file": img_path.name,
+            "media_url": f"/api/media/uploads/{img_path.name}",
             **out,
             "total_latency_ms": total_ms,
             "total_credits": round(total_cr, 2),
             "escalated": escalated,
+            "ticker": self.get_cost_ticker(),
+        }
+
+    def _ingest_uploaded_files(
+        self,
+        files: list[dict[str, Any]],
+        *,
+        ocr_mode: str = "smart",
+        seller_name: str = "Seller",
+        buyer_name: str = "Buyer",
+        start_idx: int = 1,
+    ) -> tuple[list[dict[str, Any]], dict[str, str], list[dict[str, Any]]]:
+        """Ingest multimodal attachments (bill photos, voice notes, WhatsApp .txt, bank .csv) via SIE + deterministic parsers."""
+        records: list[dict[str, Any]] = []
+        media_map: dict[str, str] = {}
+        reports: list[dict[str, Any]] = []
+        now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+        idx = start_idx
+
+        for fobj in files:
+            fname = str(fobj.get("name") or f"file_{idx}").strip()
+            party = str(fobj.get("party") or "seller").lower()
+            if party not in ("seller", "buyer"):
+                party = "seller"
+            ext = Path(fname).suffix.lower()
+            raw_b64 = str(fobj.get("content_b64") or "")
+            sample_rel = str(fobj.get("sample_case_file") or "").strip()
+
+            if sample_rel and not raw_b64:
+                target = (CASES_DIR / sample_rel).resolve()
+                if str(target).startswith(str(CASES_DIR.resolve())) and target.is_file():
+                    raw_bytes = target.read_bytes()
+                    raw_b64 = base64.b64encode(raw_bytes).decode("ascii")
+                    if not ext:
+                        ext = target.suffix.lower()
+                else:
+                    reports.append({"filename": fname, "kind": "error", "status": "error", "detail": "Sample file not found"})
+                    continue
+            else:
+                if "," in raw_b64 and raw_b64.startswith("data:"):
+                    raw_b64 = raw_b64.split(",", 1)[1]
+                raw_bytes = base64.b64decode(raw_b64) if raw_b64 else b""
+
+            if not raw_bytes:
+                reports.append({"filename": fname, "kind": "empty", "status": "skipped", "detail": "Empty file"})
+                continue
+
+            if ext in (".jpg", ".jpeg", ".png", ".webp"):
+                rec_id = f"up{idx:03d}/doc"
+                idx += 1
+                try:
+                    ocr_res = self.run_live_ocr_upload(image_b64=raw_b64, filename=fname, mode=ocr_mode)
+                except Exception as exc:
+                    reports.append({
+                        "filename": fname,
+                        "kind": "document",
+                        "status": "error",
+                        "detail": str(exc),
+                    })
+                    continue
+
+                reads = ocr_res.get("reads") or []
+                chosen_model = ocr_res.get("chosen_model")
+                chosen_read = next((r for r in reads if r.get("model") == chosen_model), reads[0] if reads else None)
+                ocr_text = str((chosen_read or {}).get("text") or (chosen_read or {}).get("raw_text") or "")
+                ev = Evidence(
+                    id=rec_id,
+                    party=party,
+                    kind="document",
+                    timestamp=now_iso,
+                    sender=seller_name if party == "seller" else buyer_name,
+                    text=ocr_text,
+                    model=[m for m in [chosen_model or PRIMARY_OCR] if m],
+                )
+                if ocr_text.strip():
+                    ev.doc_type = next((t for t, rx in DOC_MARKERS if re.search(rx, ocr_text, re.IGNORECASE)), "invoice")
+                    if ev.doc_type == "invoice":
+                        _parse_invoice(ev, ocr_text)
+                        if "invoice_number" not in ev.fields:
+                            ev.fields["invoice_number"] = f"UP/{idx:03d}"
+                        if ocr_res.get("total") is not None and "total_amount" not in ev.values:
+                            ev.values["total_amount"] = int(ocr_res["total"])
+                    elif ev.doc_type == "bilty":
+                        signed = bool(re.search(r"received in good condition", ocr_text, re.I)) and "not signed" not in ocr_text.lower()
+                        ev.values["consignee_signed"] = signed
+                    elif ev.doc_type == "eway_bill":
+                        m = re.search(r"rejected by recipient:?\s*(yes|no)", ocr_text, re.I)
+                        ev.values["rejected_by_recipient"] = None if not m else m.group(1).lower() == "yes"
+                        if dm := re.search(r"document:\s*(?:tax\s+)?invoice\s+([A-Z0-9][A-Z0-9/_-]{2,})", ocr_text, re.I):
+                            ev.fields["document_number"] = dm.group(1)
+                    elif ev.doc_type == "credit_note":
+                        if (tot := labelled_amount(ocr_text, r"(?:credit\s+note\s+)?total|credit\s+amount")) is not None:
+                            ev.values["total_amount"] = tot
+                else:
+                    ev.doc_type = "other"
+                    ev.flags.append("ocr_unreadable")
+                ev.fields.setdefault("filename", fname)
+                if ocr_res.get("media_url"):
+                    media_map[rec_id] = ocr_res["media_url"]
+                records.append(asdict(ev))
+                reports.append({
+                    "filename": fname,
+                    "source_id": rec_id,
+                    "kind": "document",
+                    "doc_type": ev.doc_type,
+                    "status": "verified" if not ocr_res.get("needs_human_check") else "check_this",
+                    "verdict": ocr_res.get("verdict"),
+                    "chosen_model": chosen_model,
+                    "total": ev.values.get("total_amount") or ocr_res.get("total"),
+                    "items_count": len(ocr_res.get("items") or []),
+                    "escalated": bool(ocr_res.get("escalated")),
+                    "credits": ocr_res.get("total_credits", 0.0),
+                    "latency_ms": ocr_res.get("total_latency_ms", 0),
+                    "media_url": ocr_res.get("media_url"),
+                    "reasons": ocr_res.get("reasons") or [],
+                })
+
+            elif ext in (".opus", ".ogg", ".mp3", ".wav", ".m4a"):
+                rec_id = f"up{idx:03d}"
+                idx += 1
+                digest = hashlib.sha256(raw_bytes).hexdigest()[:16]
+                upload_dir = sie_cache.CACHE / "uploads"
+                upload_dir.mkdir(parents=True, exist_ok=True)
+                audio_path = upload_dir / f"{digest}{ext}"
+                if not audio_path.exists():
+                    audio_path.write_bytes(raw_bytes)
+                media_url = f"/api/media/uploads/{audio_path.name}"
+                media_map[rec_id] = media_url
+                transcript = ""
+                status = "check_this"
+                detail = "Transcribed via Whisper (Rule 5: voice numbers require document proof)"
+                if self.use_sie:
+                    try:
+                        t0 = time.perf_counter()
+                        res = sie_cache.extract(ASR, {"audio": audio_path})
+                        ms = round((time.perf_counter() - t0) * 1000)
+                        transcript = ((res.get("data") or {}).get("text") or "").strip()
+                        usage = res.get("usage") or {}
+                        cr = float(usage.get("credits_charged") or (res.get("request") or {}).get("credits_debited") or 0.0)
+                        self._record_cost(endpoint="compose_asr", model=ASR, latency_ms=ms, credits=cr, cached=ms < 40)
+                    except Exception as exc:
+                        detail = f"Whisper unavailable: {exc}"
+                else:
+                    detail = "Offline mode — audio saved, Whisper skipped"
+                records.append({
+                    "id": rec_id,
+                    "party": party,
+                    "kind": "voice",
+                    "timestamp": now_iso,
+                    "sender": seller_name if party == "seller" else buyer_name,
+                    "text": transcript or f"[Voice note: {fname}]",
+                    "doc_type": None,
+                    "fields": {"filename": fname},
+                    "values": {},
+                    "flags": ["from_voice"],
+                    "model": [ASR] if transcript else [],
+                })
+                reports.append({
+                    "filename": fname,
+                    "source_id": rec_id,
+                    "kind": "voice",
+                    "status": status,
+                    "transcript": transcript,
+                    "media_url": media_url,
+                    "detail": detail,
+                })
+
+            elif ext == ".csv":
+                text = raw_bytes.decode("utf-8", errors="replace")
+                added = 0
+                stem = re.sub(r"[^a-zA-Z0-9_-]+", "_", Path(fname).stem)[:24] or "bank"
+                for n, row in enumerate(csv.DictReader(io.StringIO(text.strip())), start=1):
+                    cr = parse_amount(row.get("Deposit Amt.") or row.get("Credit") or row.get("Amount") or "") or 0
+                    dr = parse_amount(row.get("Withdrawal Amt.") or row.get("Debit") or "") or 0
+                    records.append({
+                        "id": f"bank:{stem}:{n}",
+                        "party": party,
+                        "kind": "bank_row",
+                        "timestamp": row.get("Date") or row.get("Value Dt"),
+                        "sender": None,
+                        "text": row.get("Narration") or row.get("Description") or row.get("Particulars") or "",
+                        "doc_type": None,
+                        "fields": {"ref": row.get("Chq./Ref.No.") or row.get("Ref") or row.get("UTR") or ""},
+                        "values": {"credit": cr, "debit": dr},
+                        "flags": [],
+                        "model": ["deterministic/csv"],
+                    })
+                    added += 1
+                reports.append({
+                    "filename": fname,
+                    "kind": "bank_csv",
+                    "status": "verified",
+                    "rows": added,
+                    "detail": f"Parsed {added} deterministic bank rows",
+                })
+
+            else:
+                text = raw_bytes.decode("utf-8", errors="replace")
+                parsed_msgs = [m for m in parse_text(text) if m.kind not in ("system", "deleted", "omitted")]
+                if parsed_msgs:
+                    for m in parsed_msgs:
+                        records.append({
+                            "id": f"up{idx:03d}_{m.id}",
+                            "party": party,
+                            "kind": "message",
+                            "timestamp": m.timestamp.isoformat(),
+                            "sender": m.sender,
+                            "text": m.text,
+                            "doc_type": None,
+                            "fields": {},
+                            "values": {},
+                            "flags": [],
+                            "model": ["deterministic/whatsapp"],
+                        })
+                    idx += 1
+                    reports.append({
+                        "filename": fname,
+                        "kind": "whatsapp_chat",
+                        "status": "verified",
+                        "messages": len(parsed_msgs),
+                        "detail": f"Parsed {len(parsed_msgs)} WhatsApp messages",
+                    })
+                else:
+                    rec_id = f"file:{party}/{fname}"
+                    records.append({
+                        "id": rec_id,
+                        "party": party,
+                        "kind": "statement",
+                        "timestamp": now_iso,
+                        "sender": seller_name if party == "seller" else buyer_name,
+                        "text": text.strip(),
+                        "doc_type": None,
+                        "fields": {"filename": fname},
+                        "values": {},
+                        "flags": [],
+                        "model": ["deterministic/text"],
+                    })
+                    reports.append({
+                        "filename": fname,
+                        "source_id": rec_id,
+                        "kind": "statement",
+                        "status": "verified",
+                        "detail": f"Attached statement ({len(text.strip())} chars)",
+                    })
+
+        return records, media_map, reports
+
+    def compose_case(
+        self,
+        *,
+        title: str = "",
+        seller_name: str = "Seller",
+        buyer_name: str = "Buyer",
+        notes: str = "",
+        files: list[dict[str, Any]] | None = None,
+        invoices: list[dict[str, Any]] | None = None,
+        ocr_mode: str = "smart",
+        draft_model: str = DRAFT_MODEL,
+        use_guard: bool = True,
+    ) -> dict[str, Any]:
+        """Unified multimodal case composer: ingest photos/audio/chat/CSV + optional bills → deterministic ledger + guarded agent."""
+        records: list[dict[str, Any]] = []
+        media_map: dict[str, str] = {}
+        reports: list[dict[str, Any]] = []
+        formats: set[str] = set()
+
+        # 1. Structured invoices if provided
+        for idx, inv in enumerate(invoices or [], start=1):
+            qty = int(inv.get("qty") or 100)
+            rate = int(inv.get("rate") or 500)
+            taxable = qty * rate
+            tax = taxable * 5 // 100
+            total = int(inv.get("total") or (taxable + tax))
+            inv_id = str(inv.get("id") or f"INV/{idx:03d}")
+            formats.add("Invoices")
+            records.append({
+                "id": f"u{idx:03d}/doc",
+                "party": "seller",
+                "kind": "document",
+                "timestamp": inv.get("date") or "2026-05-01T10:00:00",
+                "sender": seller_name,
+                "text": f"TAX INVOICE {inv_id} {inv.get('goods', 'Textile Goods')} Qty {qty} Rate {rate} Total {total}",
+                "doc_type": "invoice",
+                "fields": {
+                    "invoice_number": inv_id,
+                    "invoice_date": inv.get("date") or "01-05-2026",
+                    "seller": seller_name,
+                    "buyer": buyer_name,
+                    "goods": inv.get("goods", "Textile Goods"),
+                },
+                "values": {"quantity": qty, "rate": rate, "taxable_value": taxable, "tax": tax, "total_amount": total},
+                "flags": [],
+                "model": ["deterministic/custom"],
+            })
+            if inv.get("proof") == "bilty_signed":
+                records.append({
+                    "id": f"u{idx:03d}b/doc",
+                    "party": "seller",
+                    "kind": "document",
+                    "timestamp": inv.get("date") or "2026-05-01T10:02:00",
+                    "sender": seller_name,
+                    "text": f"LORRY RECEIPT {inv_id} RECEIVED IN GOOD CONDITION",
+                    "doc_type": "bilty",
+                    "fields": {"lr_number": f"LR-{idx}", "consignor": seller_name, "consignee": buyer_name, "invoice_reference": inv_id},
+                    "values": {"consignee_signed": True},
+                    "flags": [],
+                    "model": ["deterministic/custom"],
+                })
+            elif inv.get("proof") == "bilty_unsigned":
+                records.append({
+                    "id": f"u{idx:03d}b/doc",
+                    "party": "seller",
+                    "kind": "document",
+                    "timestamp": inv.get("date") or "2026-05-01T10:02:00",
+                    "sender": seller_name,
+                    "text": f"LORRY RECEIPT {inv_id} (not signed)",
+                    "doc_type": "bilty",
+                    "fields": {"lr_number": f"LR-{idx}", "consignor": seller_name, "consignee": buyer_name, "invoice_reference": inv_id},
+                    "values": {"consignee_signed": False},
+                    "flags": [],
+                    "model": ["deterministic/custom"],
+                })
+
+        # 2. Uploaded multimodal files (bill photos, voice notes, WhatsApp .txt, bank .csv)
+        if files:
+            f_recs, f_media, f_rep = self._ingest_uploaded_files(
+                files,
+                ocr_mode=ocr_mode,
+                seller_name=seller_name,
+                buyer_name=buyer_name,
+                start_idx=len(records) + 1,
+            )
+            records.extend(f_recs)
+            media_map.update(f_media)
+            reports.extend(f_rep)
+            for rep in f_rep:
+                if rep.get("kind") == "document":
+                    formats.add("Bill/Bilty Photo")
+                elif rep.get("kind") == "voice":
+                    formats.add("Voice Note")
+                elif rep.get("kind") == "bank_csv":
+                    formats.add("Bank CSV")
+                elif rep.get("kind") in ("whatsapp_chat", "statement"):
+                    formats.add("WhatsApp / Text")
+
+        # 3. Free-form notes or pasted WhatsApp chat in the composer
+        if notes.strip():
+            parsed_msgs = [m for m in parse_text(notes) if m.kind not in ("system", "deleted", "omitted")]
+            if parsed_msgs:
+                formats.add("WhatsApp")
+                for m in parsed_msgs:
+                    records.append({
+                        "id": m.id,
+                        "party": "seller",
+                        "kind": "message",
+                        "timestamp": m.timestamp.isoformat(),
+                        "sender": m.sender,
+                        "text": m.text,
+                        "doc_type": None,
+                        "fields": {},
+                        "values": {},
+                        "flags": [],
+                        "model": ["deterministic/whatsapp"],
+                    })
+            else:
+                formats.add("Case Notes")
+                records.append({
+                    "id": "file:composer/notes.txt",
+                    "party": "seller",
+                    "kind": "statement",
+                    "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
+                    "sender": seller_name,
+                    "text": notes.strip(),
+                    "doc_type": None,
+                    "fields": {},
+                    "values": {},
+                    "flags": [],
+                    "model": ["deterministic/text"],
+                })
+
+        if not records:
+            raise ValueError("Attach at least one bill photo, WhatsApp chat, bank CSV, voice note, or invoice entry.")
+
+        case_id = f"custom_{len(self._custom_meta) + 1}"
+        compiled = compile_evidence(records)
+        can_draft_sie = self.use_sie and draft_model != "offline_template"
+        try:
+            state = run_agent(
+                case_id,
+                records,
+                compiled=compiled,
+                use_sie_draft=can_draft_sie,
+                use_sie_guard=self.use_sie and use_guard,
+            )
+        except Exception:
+            state = run_agent(case_id, records, compiled=compiled, use_sie_draft=False, use_sie_guard=False)
+
+        with self._lock:
+            self._records[case_id] = records
+            self._states[case_id] = state
+            self._media_map[case_id] = media_map
+            self._custom_meta[case_id] = {
+                "code": f"U{len(self._custom_meta) + 1}",
+                "title": title.strip() or f"{seller_name} vs {buyer_name}",
+                "parties": f"{seller_name} vs {buyer_name}",
+                "tag": f"Composed · OCR:{ocr_mode}",
+                "languages": ["Hinglish"],
+                "formats": sorted(formats) or ["Custom"],
+                "custom": True,
+            }
+
+        # If user selected an alternate drafting model, redraft the primary open action on that model
+        if state.actions and draft_model and draft_model not in (DRAFT_MODEL, "offline_template") and self.use_sie:
+            try:
+                self.redraft_action(case_id, action_id=state.actions[0].id, model=draft_model)
+            except Exception:
+                pass
+
+        payload = self.get_case_payload(case_id)
+        payload["attachments_report"] = reports
+        payload["ticker"] = self.get_cost_ticker()
+        return payload
+
+    def attach_to_case(
+        self,
+        case_id: str,
+        *,
+        files: list[dict[str, Any]],
+        ocr_mode: str = "smart",
+    ) -> dict[str, Any]:
+        """Attach new files (bill photo, voice note, CSV, chat) to an existing open case and recompute live."""
+        state, existing_records = self._load_case(case_id)
+        meta = CASE_META.get(case_id) or self._custom_meta.get(case_id) or {}
+        parties_str = str(meta.get("parties") or "Seller vs Buyer")
+        parts = re.split(r"\s+vs\s+", parties_str, maxsplit=1, flags=re.I)
+        seller_name = parts[0].strip() if parts else "Seller"
+        buyer_name = parts[1].strip() if len(parts) > 1 else "Buyer"
+
+        new_recs, new_media, reports = self._ingest_uploaded_files(
+            files,
+            ocr_mode=ocr_mode,
+            seller_name=seller_name,
+            buyer_name=buyer_name,
+            start_idx=len(existing_records) + 1,
+        )
+        if not new_recs:
+            return {"case": self.get_case_payload(case_id), "attachments_report": reports, "ticker": self.get_cost_ticker()}
+
+        merged_records = list(existing_records) + new_recs
+        compiled = compile_evidence(merged_records)
+        try:
+            updated = run_agent(case_id, merged_records, compiled=compiled, use_sie_draft=self.use_sie, use_sie_guard=self.use_sie)
+        except Exception:
+            updated = run_agent(case_id, merged_records, compiled=compiled, use_sie_draft=False, use_sie_guard=False)
+        updated.reply_log = list(state.reply_log)
+
+        with self._lock:
+            self._records[case_id] = merged_records
+            self._states[case_id] = updated
+            self._media_map.setdefault(case_id, {}).update(new_media)
+
+        return {
+            "case": self.get_case_payload(case_id),
+            "attachments_report": reports,
             "ticker": self.get_cost_ticker(),
         }
 
@@ -858,6 +1406,7 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                 "/v5", "/v5/", "/v5_anthropic_dark.html",
                 "/v6", "/v6/", "/v6_apple_stage.html",
                 "/v7", "/v7/", "/v7_editorial_split.html",
+                "/v8", "/v8/", "/v8_workbench.html",
                 "/api/health",
             ):
                 self.send_response(200)
@@ -886,6 +1435,9 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     "/v7": "v7_editorial_split.html",
                     "/v7/": "v7_editorial_split.html",
                     "/v7_editorial_split.html": "v7_editorial_split.html",
+                    "/v8": "v8_workbench.html",
+                    "/v8/": "v8_workbench.html",
+                    "/v8_workbench.html": "v8_workbench.html",
                 }
                 if path in static_pages:
                     html_bytes = (STATIC_DIR / static_pages[path]).read_bytes()
@@ -962,6 +1514,24 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                 if path.startswith("/api/real-cases/"):
                     stem = path.split("/", 3)[3].strip("/")
                     self._send_json(store.get_real_case(stem))
+                    return
+
+                if path.startswith("/api/media/uploads/"):
+                    fname = Path(path.split("/", 4)[4]).name
+                    base = (sie_cache.CACHE / "uploads").resolve()
+                    target = (base / fname).resolve()
+                    if not str(target).startswith(str(base)) or not target.is_file():
+                        self._send_json({"error": "uploaded media not found"}, 404)
+                        return
+                    mime, _ = mimetypes.guess_type(target.name)
+                    if target.suffix == ".opus":
+                        mime = "audio/ogg"
+                    data = target.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", mime or "application/octet-stream")
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
                     return
 
                 if path.startswith("/api/media/"):
@@ -1047,6 +1617,21 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     self._send_json(payload, HTTPStatus.CREATED)
                     return
 
+                if path == "/api/cases/compose":
+                    payload = store.compose_case(
+                        title=str(body.get("title") or ""),
+                        seller_name=str(body.get("seller_name") or "Seller"),
+                        buyer_name=str(body.get("buyer_name") or "Buyer"),
+                        notes=str(body.get("notes") or ""),
+                        files=list(body.get("files") or []),
+                        invoices=list(body.get("invoices") or []),
+                        ocr_mode=str(body.get("ocr_mode") or "smart"),
+                        draft_model=str(body.get("draft_model") or DRAFT_MODEL),
+                        use_guard=bool(body.get("use_guard", True)),
+                    )
+                    self._send_json(payload, HTTPStatus.CREATED)
+                    return
+
                 if path == "/api/chaos/run":
                     self._send_json(
                         store.run_chaos_fuzz(
@@ -1090,9 +1675,18 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                         )
                         return
 
-                m = re.fullmatch(r"/api/cases/([^/]+)/(reply|approve|reset|rerank|anonymize|redraft)", path)
+                m = re.fullmatch(r"/api/cases/([^/]+)/(reply|approve|reset|rerank|anonymize|redraft|attach)", path)
                 if m:
                     case_id, verb = m.group(1), m.group(2)
+                    if verb == "attach":
+                        self._send_json(
+                            store.attach_to_case(
+                                case_id,
+                                files=list(body.get("files") or []),
+                                ocr_mode=str(body.get("ocr_mode") or "smart"),
+                            )
+                        )
+                        return
                     if verb == "redraft":
                         self._send_json(
                             store.redraft_action(

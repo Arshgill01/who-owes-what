@@ -255,3 +255,50 @@ def test_demo_mode_rate_limit_and_cache_only_guards():
         srv.server_close()
         sie_cache.CACHE_ONLY = prev_cache_only
 
+
+def test_v8_workbench_compose_and_attach_api(server_url):
+    import base64
+
+    st, body, ct = _get(f"{server_url}/v8")
+    assert st == 200 and "text/html" in ct
+    assert b"Trade Dispute Desk" in body and b"Build Ledger" in body
+
+    # Pipeline trace is returned on every case payload
+    st, raw, _ = _get(f"{server_url}/api/cases/c1_seasonal_return")
+    assert st == 200
+    c1 = json.loads(raw)
+    assert len(c1.get("pipeline_trace") or []) == 6
+    assert any(step["id"] == "ledger" and "0 LLM math" in step["engine"] for step in c1["pipeline_trace"])
+
+    # Unified multimodal compose endpoint with invoice rows + uploaded bank CSV file
+    csv_b64 = base64.b64encode(
+        b"Date,Narration,Chq./Ref.No.,Withdrawal Amt.,Deposit Amt.\n"
+        b"05/05/2026,RTGS-MAHAJAN-TRADING,UTR123456789012,,25000\n"
+    ).decode("ascii")
+    st, composed = _post(
+        f"{server_url}/api/cases/compose",
+        {
+            "title": "Surat Saree Composed Audit",
+            "seller_name": "Kesar Fabrics",
+            "buyer_name": "Mahajan Trading",
+            "notes": "05/05/26, 10:15 - Mahajan Trading: Bill INV/901 ka maal mil gaya.",
+            "invoices": [{"id": "INV/901", "goods": "Silk Sarees", "qty": 100, "rate": 500, "proof": "bilty_unsigned"}],
+            "files": [{"name": "hdfc.csv", "party": "seller", "content_b64": csv_b64}],
+            "ocr_mode": "smart",
+            "draft_model": "offline_template",
+        },
+    )
+    assert st == 201
+    cid = composed["id"]
+    assert composed["state"]["hisaab"]["claimed"] == 52500
+    assert len(composed["attachments_report"]) == 1 and composed["attachments_report"][0]["kind"] == "bank_csv"
+
+    # Attach an extra statement file to the composed case
+    stmt_b64 = base64.b64encode(b"Buyer confirms partial receipt on INV/901.").decode("ascii")
+    st, attached = _post(
+        f"{server_url}/api/cases/{cid}/attach",
+        {"files": [{"name": "buyer_note.txt", "party": "buyer", "content_b64": stmt_b64}]},
+    )
+    assert st == 200
+    assert attached["attachments_report"][0]["kind"] == "statement"
+    assert len(attached["case"]["evidence_list"]) > len(composed["evidence_list"])
