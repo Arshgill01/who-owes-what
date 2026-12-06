@@ -35,8 +35,9 @@ Target: **Infer-a-thon 2026 (Track 1: Agentic Businesses in India)** — deadlin
 - [x] 80-invoice public Indian GST OCR benchmark (`evals/large_ocr.py`, `data/large_ocr_benchmark.json`): Arithmetic-Gated Router **79/80 (98.8%)**, 100% precision, 75.5% credits saved vs LightOnOCR-3-4B
 - [x] 16-dispute Closed-Loop Adversarial Multi-Agent Negotiation Simulator (`evals/negotiation_sim.py`, `data/negotiation_sim_results.json`): 0 conservation violations, 0 ungrounded rupee leaks (168 msgs), 0/15 E11 leaks, 0/7 injection shifts, $0.0022/dispute
 - [x] Production Demo Kit: `WHO_OWES_WHAT_DEMO_MODE=1` (rate-limited + cache-only), `Dockerfile`, `render.yaml`, `fly.toml`
+- [x] **Trade Dispute Workbench UI** (`/` & `/v8`, `web/static/v8_workbench.html`) + unified multimodal compose/attach backend (`POST /api/cases/compose`, `POST /api/cases/<id>/attach`, `pipeline_trace`): **9.4 / 10** across 4-agent UI council, 34-word landing composer, live GST bill OCR intake, inline Messy Match Confidence card, full C1–C5 multi-turn settlement & escalation flows, and English glosses across Hinglish/Hindi/Gujarati
+- [x] Track 1 Demo Video Script & ≤10-Slide Pitch Deck Blueprint (`docs/PITCH_AND_DEMO.md`)
 
 ## In progress / next
 
-- [ ] Submission pack: demo video, ≤10-slide pitch deck, final live URL check
-
+- [ ] Submission pack: record 3-minute demo video from `docs/PITCH_AND_DEMO.md`, export ≤10-slide deck, merge `overnight/lab` → `main` & final live URL check

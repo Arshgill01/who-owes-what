@@ -1407,6 +1407,7 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                 "/v6", "/v6/", "/v6_apple_stage.html",
                 "/v7", "/v7/", "/v7_editorial_split.html",
                 "/v8", "/v8/", "/v8_workbench.html",
+                "/legacy", "/legacy/",
                 "/api/health",
             ):
                 self.send_response(200)
@@ -1421,8 +1422,10 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
             path = unquote(parsed.path)
             try:
                 static_pages = {
-                    "/": "index.html",
-                    "/index.html": "index.html",
+                    "/": "v8_workbench.html",
+                    "/index.html": "v8_workbench.html",
+                    "/legacy": "index.html",
+                    "/legacy/": "index.html",
                     "/v4": "v4_minimal.html",
                     "/v4/": "v4_minimal.html",
                     "/v4_minimal.html": "v4_minimal.html",

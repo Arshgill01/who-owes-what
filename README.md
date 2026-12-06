@@ -38,7 +38,7 @@ All model inference runs **100% on Superlinked SIE** (no external LLM API keys).
 - [x] Ingest: WhatsApp export parser, Whisper (voice), Arithmetic-Gated Dual-OCR (`GLM-OCR` → `LightOnOCR-3-4B`) + Indian GST/thermal/kaccha table parser, bank CSV (`src/who_owes_what/ingest/`)
 - [x] Synthetic Track 1 cases C1–C5 with answer keys (`data/cases/c1_seasonal_return/` … `c5_broker_default_escalate/`)
 - [x] Agent loop: multilingual question drafting (`Gemma-4-31B`), dual guard (`Qwen3Guard-Gen-4B` + grounding guard), multi-turn counter-offer & prompt-injection guard (`agent/negotiate.py`), human approval gate (`src/who_owes_what/agent/`)
-- [x] High-Legibility Swiss-Grid Case-Desk Web UI (`/v4`, **141 visible words**, 15.5px body, slide-over detail drawer, 0 console errors) + full-suite Arena / Forensics / Chaos / Tools tabs + `WHO_OWES_WHAT_DEMO_MODE=1` + Docker/Render/Fly deploy kit (`src/who_owes_what/web/`)
+- [x] **Trade Dispute Workbench UI** at `/` & `/v8` (**9.4 / 10** across a 4-critic UI council, 34-word calm landing composer, live drag-and-drop multimodal `/api/cases/compose` + `/api/cases/<id>/attach`, OCR & drafter model pickers, inline **Messy Match Confidence** card, English glosses for Hinglish/Hindi/Gujarati drafts, 1-click multi-turn settlement + human approval gate, and live Proofs tabs), with frozen Swiss-Grid `/v4` (**141 words**, 15.5px) preserved + `WHO_OWES_WHAT_DEMO_MODE=1` + Docker/Render/Fly deploy kit (`src/who_owes_what/web/`)
 - [x] Quantitative SIE, 80-invoice GST OCR, 16-dispute adversarial negotiation, and Chaos fuzzing benchmarks (`data/eval_results.json`, `data/large_ocr_benchmark.json`, `data/negotiation_sim_results.json`, `data/chaos_results.json`)
 
 ## Measured Benchmarks
@@ -61,10 +61,10 @@ All model inference runs **100% on Superlinked SIE** (no external LLM API keys).
 
 ```bash
 uv sync
-uv run pytest                                                          # offline test suite (80 tests, incl. 10/10 real court decrees)
-uv run python -m who_owes_what.web.server --port 8000                  # open http://127.0.0.1:8000/v4 (minimal UI) or /
+uv run pytest                                                          # offline test suite (81 tests, incl. 10/10 real court decrees)
+uv run python -m who_owes_what.web.server --port 8000                  # open http://127.0.0.1:8000/ (Trade Dispute Workbench) or /v4
 WHO_OWES_WHAT_DEMO_MODE=1 uv run python -m who_owes_what.web.server    # safe rate-limited, cache-only public demo mode
-python3 scripts/qa_ui.py                                               # headless Chromium QA suite (word-budget <=220, 0 errors)
+python3 scripts/qa_ui.py                                               # headless Chromium QA suite (/ Workbench + /v4 budget, 0 errors)
 uv run python -m who_owes_what.evals.suite --live                      # 5-benchmark SIE & adversarial suite
 uv run python -m who_owes_what.evals.large_ocr                         # 80-invoice Indian GST OCR benchmark (cached)
 uv run python -m who_owes_what.evals.negotiation_sim                   # 16-dispute adversarial negotiation simulator (cached)

@@ -41,10 +41,14 @@ def _post(url: str, body: dict) -> tuple[int, dict]:
 def test_index_and_case_catalog(server_url):
     status, body, ct = _get(f"{server_url}/")
     assert status == 200 and "text/html" in ct and b"Who Owes What" in body
+    assert b"Settle a trade dispute." in body and b"Build Ledger" in body
+
+    status_leg, body_leg, ct_leg = _get(f"{server_url}/legacy")
+    assert status_leg == 200 and "text/html" in ct_leg and b"Who Owes What" in body_leg
 
     status_v4, body_v4, ct_v4 = _get(f"{server_url}/v4")
     assert status_v4 == 200 and "text/html" in ct_v4 and b"Who Owes What" in body_v4 and b"invoice-tbody" in body_v4
-    for route in ("/v5", "/v6", "/v7"):
+    for route in ("/v5", "/v6", "/v7", "/v8"):
         st_v, b_v, ct_v = _get(f"{server_url}{route}")
         assert st_v == 200 and "text/html" in ct_v and b"Who Owes What" in b_v
     st_ocr, raw_ocr, _ = _get(f"{server_url}/api/large-ocr")

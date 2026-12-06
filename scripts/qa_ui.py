@@ -172,11 +172,12 @@ def run_qa(out_dir: Path) -> dict[str, Any]:
                 click_selector="#invoice-tbody tr",
             )
 
-            # 3. Secondary `/v4` tabs (Arena, Forensics, Chaos) + legacy `/` route
+            # 3. Secondary `/v4` tabs (Arena, Forensics, Chaos) + promoted `/` workbench + `/legacy`
             check_route("v4_arena", "/v4?view=arena", (1440, 900), screenshot_name="v4_arena_1440x900.png")
             check_route("v4_forensics", "/v4?view=forensics", (1440, 900), screenshot_name="v4_forensics_1440x900.png")
             check_route("v4_chaos", "/v4?view=chaos", (1440, 900), screenshot_name="v4_chaos_1440x900.png")
-            check_route("legacy_root", "/", (1440, 900))
+            check_route("workbench_landing", "/", (1440, 900), screenshot_name="workbench_landing_1440x900.png")
+            check_route("legacy_ui", "/legacy", (1440, 900))
 
             # 4. Interactive reply recompute check on `/v4`
             ctx = browser.new_context(viewport={"width": 1440, "height": 900})
@@ -202,6 +203,62 @@ def run_qa(out_dir: Path) -> dict[str, Any]:
                 "failures": [] if recomputed_ok else [f"expected ₹6,300 after reply; errs={errs}"],
             })
             if not recomputed_ok:
+                results["passed"] = False
+            ctx.close()
+            # Reset C1 so subsequent workbench checks see fresh initial state
+            req = urllib.request.Request(f"{base}/api/cases/c1_seasonal_return/reset", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(req, timeout=5):
+                pass
+
+            # 5. Interactive promoted `/` Trade Dispute Workbench smoke check (C1, C4 messy match, Proofs)
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+            page = ctx.new_page()
+            wb_errs: list[str] = []
+            page.on("console", lambda m: wb_errs.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e: wb_errs.append(str(e)))
+            page.goto(f"{base}/", wait_until="networkidle", timeout=20000)
+            page.wait_for_timeout(400)
+            landing_words = _measure_page(page)["words"]
+
+            # Open C1
+            page.locator("button.nav-item", has_text="Seasonal Return").click()
+            page.wait_for_timeout(450)
+            c1_txt = page.evaluate("document.body.innerText")
+            page.screenshot(path=str(out_dir / "workbench_c1_1440x900.png"), full_page=False)
+
+            # Open C4 Messy Payment + verify Messy Match Confidence card
+            page.locator("button.nav-item", has_text="Messy Payment").click()
+            page.wait_for_timeout(450)
+            c4_txt = page.evaluate("document.body.innerText")
+            page.screenshot(path=str(out_dir / "workbench_c4_messy_match.png"), full_page=False)
+
+            # Open Proofs -> Adversarial · 16
+            page.locator("#btn-proofs").click()
+            page.wait_for_timeout(350)
+            page.locator("button.seg-tab", has_text="Adversarial").click()
+            page.wait_for_timeout(350)
+            sim_txt = page.evaluate("document.body.innerText")
+
+            wb_failures: list[str] = []
+            if landing_words > 100:
+                wb_failures.append(f"landing words {landing_words} > 100")
+            if "3,74,112" not in c1_txt or "42,588" not in c1_txt:
+                wb_failures.append("C1 ledger missing ₹3,74,112 or ₹42,588")
+            if "messy match confidence" not in c4_txt.lower() or "78%" not in c4_txt:
+                wb_failures.append("C4 missing Messy Match Confidence card (78%)")
+            if "12/16" not in sim_txt and "12 / 16" not in sim_txt:
+                wb_failures.append("Proofs Adversarial 16 tab missing 12/16 scenarios")
+            if wb_errs:
+                wb_failures.append(f"console/page errors: {wb_errs}")
+
+            results["checks"].append({
+                "name": "workbench_interactive_flow",
+                "path": "/",
+                "viewport": "1440x900",
+                "passed": not wb_failures,
+                "failures": wb_failures,
+            })
+            if wb_failures:
                 results["passed"] = False
             ctx.close()
             browser.close()

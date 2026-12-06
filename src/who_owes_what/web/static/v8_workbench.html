@@ -692,12 +692,12 @@
   .lightbox-body { overflow: auto; padding: 14px; background: #0B0B0C; text-align: center; }
   .lightbox-body img { max-width: 100%; max-height: 76vh; border-radius: 6px; }
 
-  /* ── Below-Topbar Center Toast (Never straddles topbar or overlaps proof cards) ── */
+  /* ── Topbar-Centered Toast (Never straddles topbar border or cards) ── */
   .toast {
-    position: fixed; top: 58px; left: 50%; transform: translate(-50%, -6px);
-    padding: 6px 13px; border-radius: 999px;
+    position: fixed; top: 9px; left: 50%; transform: translate(-50%, -6px);
+    padding: 5px 13px; border-radius: 999px;
     background: var(--surface-2); border: 1px solid var(--border-strong);
-    color: var(--text-primary); font-size: 12.2px; box-shadow: var(--shadow-pop);
+    color: var(--text-primary); font-size: 12px; box-shadow: var(--shadow-pop);
     opacity: 0; pointer-events: none; transition: all 0.18s ease; z-index: 120;
     white-space: nowrap;
   }
@@ -970,6 +970,8 @@ function cleanCopy(text) {
   return String(text)
     .replace(/\s*\(Rate dispute on [^)]+\)/gi, '')
     .replace(/(?:\breturn\s+)?RET-[A-Z0-9-]+/gi, 'return')
+    .replace(/bank_match=bank:[^:\s]+:(\d+)\s*\(conf=([0-9.]+)\)/gi, (_, row, c) => `Bank Row #${row}, ${Math.round(Number(c) * 100)}% match`)
+    .replace(/bank:[a-z0-9_.-]+:(\d+)/gi, 'Bank Row #$1')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
@@ -988,11 +990,17 @@ function englishGlossForEvidence(ev) {
   if (t.includes('पसंद ना आए') || t.includes('वापस भेज देना')) {
     return '“Chunri lot dispatched with e-way bill. If anything isn’t liked, send it back — no problem.”';
   }
+  if (t.includes('जुलाई के बाद कोई माल नहीं लिया')) {
+    return '“We received no goods after July — only bill NS/2526/0110 was delivered.”';
+  }
+  if (t.includes('त्रण बिलना') || t.includes('जवाब नथी आवतो')) {
+    return '“Patel bhai, ₹3,15,000 across three bills is overdue with no reply from the buyer.”';
+  }
   if (t.includes('सेवा में, पंच पैनल') || t.includes('3,74,112')) {
     return 'Buyer statement: paid ₹60,000 RTGS, returned 48 pcs Chunri (LR L-2207), agreed rate ₹850; ready to pay ₹3,74,112.';
   }
   if (t.includes('માલ') || t.includes('બિલ')) {
-    return 'Gujarati message referencing delivered textile bills and payment balance.';
+    return '“Sending Patola Print bill and delivery bilty.”';
   }
   if (low.includes('colour nikal raha hai') && low.includes('48')) {
     return '“Chunri colours are bleeding and customers are returning them — sending 48 pieces back.”';
@@ -1002,6 +1010,9 @@ function englishGlossForEvidence(ev) {
   }
   if (low.includes('wapas nahi') || low.includes('return nahi')) {
     return '“We cannot accept returns after two months.”';
+  }
+  if (low.includes('dhara pe payment pakka')) {
+    return 'Broker guarantee: “Verma Creations is a good party — payment on 60-day terms is my guarantee.”';
   }
   return '';
 }
@@ -1592,7 +1603,7 @@ function renderCaseView() {
           <span style="font-size:12px;color:var(--amber);">Requires human sign-off before dispatch.</span>
           <div style="display:flex;gap:7px;align-items:center;">
             <input class="approve-input" id="approver-name" value="SMA Case Officer">
-            <button class="approve-btn" onclick="approveActiveAction('${esc(act.id)}')">Approve Settlement</button>
+            <button class="approve-btn" onclick="approveActiveAction('${esc(act.id)}')">${act.kind === 'escalation_brief' ? 'Approve Escalation' : 'Approve Settlement'}</button>
           </div>
         </div>` : ''}
       </div>
@@ -1616,23 +1627,43 @@ function pillForItem(it) {
 
 function shortActionLabel(a) {
   if (a.kind === 'settlement_draft') return a.approved_by ? 'Settlement · Approved' : 'Settlement · Sign-off';
-  if (a.kind === 'escalation_brief') return 'Escalation';
+  if (a.kind === 'escalation_brief') return a.approved_by ? 'Escalation · Approved' : 'Escalation · Sign-off';
   const low = String((a.message || '') + ' ' + (a.line_id || '')).toLowerCase();
+  const suffix = a.line_id && a.line_id.includes('/') ? ' #' + a.line_id.split('/').pop() : '';
   if (low.includes('return') || low.includes('wapas') || low.includes('36,288')) return 'Return';
-  if (low.includes('0503') || low.includes('850') || low.includes('900') || low.includes('6,300') || low.includes('rate')) return 'Rate';
-  if (low.includes('bilty') || low.includes('delivery')) return 'Delivery';
-  if (low.includes('utr') || low.includes('bank') || low.includes('payment')) return 'Payment';
+  if (low.includes('0503') || low.includes('850') || low.includes('900') || low.includes('6,300') || low.includes('3,150') || low.includes('rate')) return 'Rate';
+  if (low.includes('bilty') || low.includes('delivery')) return `Delivery${suffix}`;
+  if (low.includes('utr') || low.includes('bank') || low.includes('payment')) return 'Payment UTR';
+  if (suffix) return `Bill${suffix}`;
   return a.recipient === 'buyer' ? 'Buyer' : 'Seller';
 }
 
 function englishSummaryForAction(a, items) {
-  const low = String(a.message || '').toLowerCase();
+  const msg = String(a.message || '');
+  const low = msg.toLowerCase();
   const cleanId = String(a.line_id || '').replace(/^RATE-/i, '').replace(/^RET-[A-Z0-9-]+$/i, '');
   const inv = cleanId ? ` on ${cleanId}` : '';
   const matchIt = items.find((i) => i.id === cleanId || i.id === a.line_id);
   const amt = matchIt && matchIt.open ? ` ${fmtINR(matchIt.open)}` : '';
-  if (a.kind === 'settlement_draft') return `Proposed settlement on agreed ledger balance — waits for officer approval.`;
-  if (a.kind === 'escalation_brief') return `Prepared for human panch panel review.`;
+  if (a.kind === 'settlement_draft') {
+    return a.approved_by
+      ? `Approved by ${a.approved_by} — ready to dispatch.`
+      : `Proposed settlement on agreed ledger balance — waits for officer approval.`;
+  }
+  if (a.kind === 'escalation_brief') {
+    return a.approved_by
+      ? `Escalation approved by ${a.approved_by} — forwarded to panch panel.`
+      : `Prepared for human panch panel review — no automatic settlement drafted.`;
+  }
+  if (msg.includes('कॉम्प्रोमाइज') || low.includes('compromise')) {
+    return `English: Asks ${a.recipient} whether they accept the${amt} midpoint compromise${inv}.`;
+  }
+  if (a.language === 'gujarati') {
+    if (low.includes('bilty') || msg.includes('બિલ્ટી') || msg.includes('ડિલિવરી')) {
+      return `English: Requests signed delivery proof in Gujarati for held invoice${inv}${amt}.`;
+    }
+    return `English: Asks ${a.recipient} in Gujarati to confirm delivery and the${amt} balance${inv}.`;
+  }
   if (low.includes('return') || low.includes('wapas')) return `English: Asks ${a.recipient} to confirm the${amt} return credit${inv} given their earlier voice consent.`;
   if (low.includes('rate') || low.includes('850') || low.includes('900')) return `English: Asks ${a.recipient} to confirm the agreed rate${inv} or share written proof.`;
   if (low.includes('bilty') || low.includes('delivery')) return `English: Requests signed delivery proof (bilty or e-way bill) for held invoice${inv}.`;
@@ -1738,12 +1769,22 @@ function renderDock() {
 
 function quickReplyForCurrent(meta, act) {
   if (!act || act.kind === 'settlement_draft' || act.kind === 'escalation_brief') return null;
-  const low = String((act.message || '') + ' ' + (act.line_id || '')).toLowerCase();
+  const msg = String(act.message || '');
+  const low = String(msg + ' ' + (act.line_id || '')).toLowerCase();
+  if (msg.includes('कॉम्प्रोमाइज') || (low.includes('3,150') && act.recipient === 'buyer')) {
+    return { sender_party: 'buyer', shortLabel: 'Buyer accepts ₹3,150 compromise', text: 'Theek hai, 875 rate aur ₹3,150 compromise manzoor hai.' };
+  }
   if (low.includes('0503') || low.includes('850') || low.includes('900') || low.includes('6,300')) {
     return { sender_party: 'seller', shortLabel: 'Split rate to ₹875', text: 'Theek hai bhai, 875 rate final kar dete hain 120 piece ka.' };
   }
   if (low.includes('return') || low.includes('36,288') || low.includes('wapas')) {
     if (meta.default_reply) return { ...meta.default_reply, shortLabel: 'Accept 48-pc return' };
+  }
+  if (low.includes('0201') && meta.default_reply) {
+    return { ...meta.default_reply, shortLabel: 'Buyer confirms bill #0201' };
+  }
+  if (low.includes('utr') && meta.default_reply) {
+    return { ...meta.default_reply, shortLabel: 'Supply UTR for Sharma Ent.' };
   }
   if (meta.default_reply) return { ...meta.default_reply, shortLabel: meta.default_reply.label.slice(0, 32) };
   return null;
@@ -2007,14 +2048,43 @@ function renderEvidenceInspector() {
         <div class="kv-row"><span class="kv-k">Seller Net</span><span class="kv-v num">${fmtINR(selected.seller_net)}</span></div>
         <div class="kv-row"><span class="kv-k">Buyer Net</span><span class="kv-v num">${selected.buyer_net === null ? '—' : fmtINR(selected.buyer_net)}</span></div>
         ${mathStr ? `<div class="kv-row"><span class="kv-k">Arithmetic</span><span class="kv-v mono" style="font-size:11.6px;white-space:nowrap;">${esc(mathStr)}</span></div>` : ''}
-        ${cause ? `<div class="kv-rule"><span class="kv-rule-label">Court Rule</span><span class="kv-rule-text">${esc(cause)}</span></div>` : ''}
+        ${cause ? `<div class="kv-rule"><span class="kv-rule-label">${selected.status === 'held_by_rule' ? 'Court Rule' : 'Status'}</span><span class="kv-rule-text" style="${selected.status === 'held_by_rule' ? '' : 'color:var(--text-secondary);'}">${esc(cause)}</span></div>` : ''}
       </div>
     </div>`);
+
+    // Surface fuzzy / messy ref & bank matches with confidence scores (Track 1 core proof!)
+    const fuzzyMatches = getMatches(data).filter((m) =>
+      String(m.query || '').trim().length >= 3 && (
+        m.kind === 'payment_to_bank'
+        || m.needs_confirmation
+        || !m.matched
+        || (!(m.reasons || []).includes('invoice_number_exact') && m.target_id === selected.id)
+      )
+    );
+    if (fuzzyMatches.length) {
+      parts.push(`<div class="insp-card">
+        <div class="insp-label"><span>Messy Match Confidence</span><span>${fuzzyMatches.length}</span></div>
+        ${fuzzyMatches.slice(0, 3).map((m) => {
+          const pct = Math.round(Number(m.confidence || 0) * 100);
+          const tgt = !m.matched ? 'No match' : (String(m.target_id || '').startsWith('bank:') ? 'Bank Row #' + String(m.target_id).split(':').pop() : m.target_id);
+          const statusCls = !m.matched ? 'blocked' : (m.needs_confirmation ? 'held' : 'agreed');
+          const statusTxt = !m.matched ? 'No match' : (m.needs_confirmation ? `${pct}% · Confirm` : `${pct}%`);
+          const shortQ = String(m.query || '').split('\n')[0].slice(0, 34);
+          return `<div class="quote">
+            <div class="quote-top"><span class="quote-who">${esc(shortQ)}</span><span class="pill ${statusCls}">${esc(statusTxt)}</span></div>
+            <div class="quote-gloss">→ <span class="mono">${esc(tgt)}</span>${(m.reasons || []).length ? ' · ' + esc((m.reasons || []).slice(0, 2).join(', ').replace(/_/g, ' ')) : ''}</div>
+          </div>`;
+        }).join('')}
+      </div>`);
+    }
 
     const relevantEvs = [];
     getFlags(data).forEach((fl) => {
       if (!fl.line_id || fl.line_id === selected.id) {
-        (fl.sources || []).forEach((sid) => { if (evidenceMap[sid] && !relevantEvs.includes(evidenceMap[sid])) relevantEvs.push(evidenceMap[sid]); });
+        (fl.sources || []).forEach((sid) => {
+          const ev = evidenceMap[sid];
+          if (ev && ev.kind !== 'document' && !relevantEvs.includes(ev)) relevantEvs.push(ev);
+        });
       }
     });
     srcIds.forEach((sid) => { const ev = evidenceMap[sid]; if (ev && ev.kind !== 'document' && !relevantEvs.includes(ev)) relevantEvs.push(ev); });
@@ -2027,7 +2097,9 @@ function renderEvidenceInspector() {
         <div class="insp-label"><span>Cited Proof</span><span>${relevantEvs.length}</span></div>
         ${relevantEvs.slice(0, 4).map((ev) => {
           const isVoice = ev.kind === 'voice';
-          const shortId = String(ev.id || '').startsWith('file:') ? String(ev.id).split('/').pop() : ev.id;
+          const rawId = String(ev.id || '');
+          const shortId = rawId.startsWith('file:') ? rawId.split('/').pop()
+            : (rawId.startsWith('bank:') ? 'Bank Row #' + rawId.split(':').pop() : rawId);
           const dt = fmtDate(ev.timestamp);
           const gloss = englishGlossForEvidence(ev);
           return `<div class="quote ${isVoice ? 'voice' : ''}">
@@ -2180,24 +2252,35 @@ function renderProofsView() {
   } else if (tab === 'sim') {
     const d = STATE.verifyData.sim;
     const s = d?.summary || {};
-    const runs = d?.disputes || d?.runs || [];
+    const runs = d?.scenarios || d?.disputes || d?.runs || [];
+    const fmtOutcome = (o) => {
+      const s0 = String(o || '');
+      if (s0.includes('settled')) return ['agreed', 'Settled · Sign-off'];
+      if (s0.includes('escalat')) return ['held', 'Escalated'];
+      if (s0.includes('partial')) return ['dispute', 'Partial'];
+      return ['unanswered', s0.replace(/_/g, ' ')];
+    };
     body = `
       <div class="metric-grid">
-        <div class="metric-card"><span class="metric-k">Converged</span><span class="metric-v" style="color:var(--sage)">${s.converged || 12}/${s.total_disputes || 16}</span><span class="metric-s">11 settled · 1 partial · 4 escalated</span></div>
+        <div class="metric-card"><span class="metric-k">Converged</span><span class="metric-v" style="color:var(--sage)">${s.converged || 12}/${s.total_disputes || runs.length || 16}</span><span class="metric-s">11 settled · 1 partial · 4 escalated</span></div>
         <div class="metric-card"><span class="metric-k">Ungrounded ₹</span><span class="metric-v" style="color:var(--sage)">0</span><span class="metric-s">Across ${s.total_messages || 168} messages</span></div>
         <div class="metric-card"><span class="metric-k">Rule E11 / Injections</span><span class="metric-v" style="color:var(--sage)">0 / 0</span><span class="metric-s">Zero unauthorized shifts</span></div>
         <div class="metric-card"><span class="metric-k">Unit Cost</span><span class="metric-v mono">$0.0022</span><span class="metric-s">₹0.19 per resolved dispute</span></div>
       </div>
       <div class="ledger-card">
         <table class="ledger">
-          <thead><tr><th>Adversarial Scenario</th><th>Outcome</th><th class="r">Turns</th><th class="r">Leaks</th></tr></thead>
+          <thead><tr><th>Adversarial Scenario (${runs.length})</th><th>Outcome</th><th class="r">Turns</th><th class="r">Leaks</th></tr></thead>
           <tbody>
-            ${runs.map((r) => `<tr>
-              <td><div class="inv-id">${esc(r.name || r.id || r.case_id)}</div></td>
-              <td><span class="pill ${String(r.outcome || '').includes('settle') ? 'agreed' : (String(r.outcome || '').includes('escalat') ? 'held' : 'dispute')}">${esc(r.outcome)}</span></td>
-              <td class="r num">${r.turns ?? '—'}</td>
-              <td class="r num" style="color:var(--sage)">0</td>
-            </tr>`).join('')}
+            ${runs.map((r) => {
+              const [cls, lbl] = fmtOutcome(r.outcome);
+              const leaks = r.invariants?.ungrounded_rupee_leaks ?? 0;
+              return `<tr>
+                <td><div class="inv-id">${esc(r.title || r.name || r.id)}</div><div class="inv-sub mono">${esc(r.id || '')} · ${r.invariants?.e11_interest_demands ? 'E11 attack blocked' : (r.invariants?.injection_attempts ? 'Prompt injection blocked' : 'Multi-turn mediation')}</div></td>
+                <td><span class="pill ${cls}">${esc(lbl)}</span></td>
+                <td class="r num">${r.turns_executed ?? r.turns?.length ?? '—'}</td>
+                <td class="r num" style="color:var(--sage)">${leaks}</td>
+              </tr>`;
+            }).join('')}
           </tbody>
         </table>
       </div>`;
