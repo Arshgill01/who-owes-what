@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Who Owes What — Infer-a-thon 2026 (Track 1) Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #121110;
+    --surface: #1b1917;
+    --surface-2: #24211e;
+    --border: rgba(255,255,255,0.09);
+    --text: #f3efe9;
+    --muted: #a69e94;
+    --subtle: #6e675f;
+    --accent: #cc7b52;
+    --sage: #58b88a;
+    --amber: #e2a447;
+    --coral: #e06c65;
+    --serif: 'Newsreader', Georgia, serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0a0908; color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 28px 0 72px; }
+  .slide {
+    width: 1280px; height: 720px; background: var(--bg); border: 1px solid var(--border);
+    padding: 56px 68px 46px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    page-break-after: always; break-after: page;
+  }
+  .slide-top { display: flex; justify-content: space-between; align-items: center; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .slide-num { font-family: var(--mono); font-size: 12px; color: var(--subtle); }
+  .slide-foot { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--subtle); border-top: 1px solid var(--border); padding-top: 14px; }
+
+  h1 { font-family: var(--serif); font-weight: 400; font-size: 64px; line-height: 1.05; letter-spacing: -0.025em; margin: 0; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; margin: 10px 0 0; }
+  .lead { font-size: 20px; line-height: 1.5; color: var(--muted); max-width: 780px; margin: 16px 0 0; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+  .grid-2-wide { display: grid; grid-template-columns: 0.92fr 1.28fr; gap: 36px; align-items: center; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px 24px; }
+  .kpi-val { font-family: var(--mono); font-size: 36px; font-weight: 600; line-height: 1.1; margin: 8px 0 4px; }
+  .kpi-k { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .kpi-s { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+  .shot { width: 100%; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.55); display: block; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--subtle); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text); vertical-align: top; }
+  td.r, th.r { text-align: right; }
+
+  .pill { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+  .pill.sage { color: var(--sage); border-color: rgba(88,184,138,0.35); background: rgba(88,184,138,0.08); }
+  .pill.amber { color: var(--amber); border-color: rgba(226,164,71,0.35); background: rgba(226,164,71,0.08); }
+  .pill.coral { color: var(--coral); border-color: rgba(224,108,101,0.35); background: rgba(224,108,101,0.08); }
+  .pill.accent { color: var(--accent); border-color: rgba(204,123,82,0.4); background: rgba(204,123,82,0.1); }
+
+  .arch-layer { display: grid; grid-template-columns: 185px 1fr 220px; gap: 18px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px 20px; }
+  .arch-tag { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .arch-body { font-size: 14px; color: var(--text); line-height: 1.45; }
+  .arch-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+
+  .nav-hud {
+    position: fixed; bottom: 16px; right: 20px; display: flex; gap: 8px; align-items: center;
+    background: rgba(27,25,23,0.92); border: 1px solid var(--border); padding: 7px 12px; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted); backdrop-filter: blur(8px);
+  }
+  .nav-hud button { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-family: var(--mono); font-size: 11px; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { background: var(--bg); }
+    .deck { padding: 0; gap: 0; }
+    .slide { border: none; margin: 0; }
+    .nav-hud { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">Infer-a-thon 2026 · Track 1: Agentic Businesses in India</span>
+      <span class="slide-num">01 / 10</span>
+    </div>
+    <div class="grid-2-wide">
+      <div>
+        <span class="pill accent">100% Superlinked SIE · Zero LLM Arithmetic</span>
+        <h1 style="margin-top:18px;">Who Owes What</h1>
+        <p class="lead" style="font-size:22px;color:var(--text);margin-top:18px;">
+          Models read the chaos.<br/>Plain Python owns the rupees.<br/>A human signs the settlement.
+        </p>
+        <p style="font-size:15px;color:var(--muted);margin-top:20px;line-height:1.55;">
+          Two-sided multimodal trade-dispute workbench for Indian MSME associations — turning WhatsApp chats, voice notes, blurry bills &amp; bank CSVs into a court-grade ledger.
+        </p>
+        <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
+          <span class="pill sage">10/10 Court Decrees (₹0 diff)</span>
+          <span class="pill">79/80 GST OCR (100% prec)</span>
+          <span class="pill accent">₹0.19 / dispute</span>
+        </div>
+      </div>
+      <div>
+        <img class="shot" src="screenshots/workbench_c1_1440x900.png" alt="Who Owes What Trade Dispute Workbench" />
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>github.com/Arshgill01/who-owes-what</span>
+      <span>Superlinked × GeekRoom · Dec 2026</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: THE PROBLEM -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">01 · The Real Workflow</span>
+      <span class="slide-num">02 / 10</span>
+    </div>
+    <div>
+      <h2>Surat’s trade desks reconcile disputes by hand.</h2>
+      <p class="lead">Every day, textile associations receive 10–15 payment disputes across Hinglish, Hindi &amp; Gujarati WhatsApp chats, voice notes, blurry bilty photos, and bank CSVs.</p>
+    </div>
+    <div class="grid-3">
+      <div class="panel">
+        <div class="kpi-k">Daily Complaint Load</div>
+        <div class="kpi-val" style="color:var(--accent)">10–15 / day</div>
+        <div class="kpi-s">Per association case desk (SMA / FOSTTA). Only ~1 in 3 closes because forensic accounting takes hours per file.</div>
+      </div>
+      <div class="panel">
+        <div class="kpi-k">Unstructured Reality</div>
+        <div class="kpi-val" style="color:var(--amber)">4 Formats</div>
+        <div class="kpi-s">Code-mixed chats, <code>.opus</code> voice notes with oral promises, phone-photographed GST bills &amp; unsigned bilties, bank CSVs under alias firms.</div>
+      </div>
+      <div class="panel">
+        <div class="kpi-k">Why Raw LLMs Fail</div>
+        <div class="kpi-val" style="color:var(--coral)">₹0 Tolerance</div>
+        <div class="kpi-s">One hallucinated rupee or missed court delivery rule invalidates a panch settlement. Voice notes mis-transcribe numbers without document checks.</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain grounded in real Surat textile customs &amp; Indian commercial-court decrees</span>
+      <span>data/real/evidence_rules.md</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: CLOSEST EXISTING PRODUCT -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">02 · Market Gap</span>
+      <span class="slide-num">03 / 10</span>
+    </div>
+    <div>
+      <h2>The missing first mile between WhatsApp and ODR.</h2>
+      <p class="lead">Accounting apps assume clean single-sided entry; ODR portals schedule hearings. Nobody reconciles two conflicting sides’ multimodal chaos.</p>
+    </div>
+    <div class="panel" style="padding:12px 18px;">
+      <table>
+        <thead>
+          <tr><th>Capability</th><th>Khatabook / TallyPrime</th><th>FOSTTA / Sama / Presolv360</th><th style="color:var(--accent)">Who Owes What</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Ledger Model</strong></td><td style="color:var(--muted)">Single-sided clean books</td><td style="color:var(--muted)">Manual clerk summary</td><td><strong>Two-sided deterministic Hisaab</strong></td></tr>
+          <tr><td><strong>WhatsApp + Voice + Blurry Bills</strong></td><td style="color:var(--muted)">Manual re-typing</td><td style="color:var(--muted)">Static file attachments</td><td><strong>SIE GLM-OCR → LightOn3 + Whisper + GLiNER2</strong></td></tr>
+          <tr><td><strong>Indian Commercial Court Rules</strong></td><td style="color:var(--muted)">None</td><td style="color:var(--muted)">Human arbitrator only</td><td><strong>Auto-enforces E1–E6, E10, E11, E13</strong></td></tr>
+          <tr><td><strong>Messy Bank &amp; Alias Matching</strong></td><td style="color:var(--muted)">Exact ref only</td><td style="color:var(--muted)">Manual Excel check</td><td><strong>Confidence-scored match + explicit No Match</strong></td></tr>
+          <tr><td><strong>Multilingual Follow-up &amp; Proof</strong></td><td style="color:var(--muted)">Payment reminders</td><td style="color:var(--muted)">Hearing notices</td><td><strong>Guarded Hinglish/Hindi/Gujarati + s.65B PDF</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot">
+      <span>Built for association case clerks, panch panels, and MSME arbitration desks</span>
+      <span>Track 1 · Closest Existing Product</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: ARCHITECTURE & SIE STACK -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">03 · Workflow vs. Agentic Split</span>
+      <span class="slide-num">04 / 10</span>
+    </div>
+    <div>
+      <h2>7 specialized Superlinked SIE models. Zero LLM math.</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="arch-layer">
+        <div class="arch-tag" style="color:var(--accent)">1. Multimodal Ingest</div>
+        <div class="arch-body"><strong>Arithmetic-Gated Dual-OCR</strong> (<code>GLM-OCR</code> primary → <code>LightOnOCR-3-4B</code> only on math fail) · <strong>Voice ASR</strong> (<code>whisper-large-v3-turbo</code> + live mic) · <strong>Chat Facts</strong> (<code>gliner2-large-v1</code>)</div>
+        <div class="arch-meta">SIE Serverless + CPU VM<br/>SHA-256 Disk-Cached</div>
+      </div>
+      <div class="arch-layer" style="border-color:rgba(88,184,138,0.35);">
+        <div class="arch-tag" style="color:var(--sage)">2. Law &amp; Accounting</div>
+        <div class="arch-body"><strong>Plain Python Engine</strong> (<code>ledger/engine.py</code>): <code>Claimed = Agreed + Disputed + Held + Unanswered</code> · Cross-script Hinglish/Hindi/Gujarati bank matcher · Court Rules <code>E1–E6, E10, E11, E13</code></div>
+        <div class="arch-meta">0 LLM Tokens<br/>100% Injection-Immune</div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-tag" style="color:var(--amber)">3. Agentic Mediation</div>
+        <div class="arch-body"><strong>Multilingual Drafter</strong> (<code>gemma-4-31B-it</code>) · <strong>Hybrid Guard</strong> (numeric grounding + <code>Qwen3Guard-Gen-4B</code>) · <strong>Legal Precedent &amp; Contradiction Search</strong> (<code>Qwen3-Reranker-0.6B</code>) · <strong>PII Brief</strong> (<code>pii-redact</code>)</div>
+        <div class="arch-meta">Only on Open / Long-Tail<br/>₹0.19 / Dispute</div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-tag" style="color:var(--coral)">4. Human Control</div>
+        <div class="arch-body"><strong>Mandatory Sign-off Gate</strong> (<code>Approve Settlement</code> / <code>Approve Escalation</code>) · Printable <strong>Section 65B / BSA s.63 Audit Packet</strong> with SHA-256 digest &amp; live cited court decrees</div>
+        <div class="arch-meta">No Auto-Commit<br/>Court-Ready Export</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Every model selected empirically via live 10-model SIE Pareto Arena (data/arena_results.json)</span>
+      <span>src/who_owes_what/sie/</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: PRODUCT WORKBENCH -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">04 · Live Product Experience</span>
+      <span class="slide-num">05 / 10</span>
+    </div>
+    <div>
+      <h2>Calm, progressive-disclosure Trade Dispute Workbench.</h2>
+      <p class="lead">Drop bills, chats, or speak a live Hinglish voice note — reconcile multi-turn counter-offers to ₹0 variance in three clicks.</p>
+    </div>
+    <div class="grid-2">
+      <div>
+        <img class="shot" src="screenshots/workbench_landing_1440x900.png" alt="Landing Composer" />
+        <div style="margin-top:10px;font-size:13px;color:var(--muted);"><strong>34-word multimodal composer:</strong> drag-and-drop GST bills, WhatsApp exports, bank CSVs, or live mic audio with model &amp; OCR pickers.</div>
+      </div>
+      <div>
+        <img class="shot" src="screenshots/workbench_c1_1440x900.png" alt="Active Dispute C1" />
+        <div style="margin-top:10px;font-size:13px;color:var(--muted);"><strong>Live C1 reconciliation:</strong> surfaces seller voice-note contradiction (<code>m0014</code>), bill arithmetic diff, SIE court precedents, and 1-click multi-turn settlement.</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Live Mic → SIE Whisper · 1-Click Adversarial Persona Simulator · s.65B PDF Export</span>
+      <span>http://127.0.0.1:8000/</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: MESSY REALITY & AMBIGUITY -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">05 · Handling Real-World Ambiguity</span>
+      <span class="slide-num">06 / 10</span>
+    </div>
+    <div class="grid-2-wide">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <h2>Match with confidence. Hold by law. Never guess.</h2>
+        <div class="panel" style="padding:16px 18px;">
+          <div class="kpi-k" style="color:var(--sage)">1 · Messy Bank &amp; Item Match (C4)</div>
+          <div class="kpi-s" style="margin-top:6px;">Matches <code>Zari Border 200 pcs → ST/2526/0301</code> (<strong>95%</strong>), flags proprietor alias <code>Sharma Enterprises</code> at <strong>78% · Confirm</strong>, and outputs explicit <strong>No Match</strong> on the ₹6,000 distractor.</div>
+        </div>
+        <div class="panel" style="padding:16px 18px;">
+          <div class="kpi-k" style="color:var(--amber)">2 · Delivery Holds &amp; Rule E11 (C2)</div>
+          <div class="kpi-s" style="margin-top:6px;">Holds back <strong>₹3,40,200</strong> on unsigned bilties under Court Rules E1/E2; isolates unilateral 18–24% interest demands without polluting principal.</div>
+        </div>
+        <div class="panel" style="padding:16px 18px;">
+          <div class="kpi-k" style="color:var(--coral)">3 · Gujarati Ask &amp; SMA Escalation (C3 / C5)</div>
+          <div class="kpi-s" style="margin-top:6px;">Drafts native Gujarati questions for silent buyers; escalates &gt;6-month broker defaults straight to panch panel (zero auto-settlement).</div>
+        </div>
+      </div>
+      <div>
+        <img class="shot" src="screenshots/workbench_c4_messy_match.png" alt="C4 Messy Payment Confidence" />
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>5 Track 1 cases · 3 languages (Hinglish, Hindi, Gujarati) · 4 formats · Association Memory Watchlist</span>
+      <span>ledger/match.py · ledger/precedents.py</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: PROOF 1 — 10/10 REAL COURT DECREES -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">06 · Proof 1 — Grounded in Real Indian Law</span>
+      <span class="slide-num">07 / 10</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+      <h2>10 / 10 Published Delhi Commercial Court Decrees — ₹0 Diff.</h2>
+      <span class="pill sage" style="margin-bottom:6px;white-space:nowrap;">Live Precedents · SIE Qwen3-Reranker-0.6B</span>
+    </div>
+    <div class="panel" style="padding:10px 16px;">
+      <table style="font-size:12.5px;">
+        <thead>
+          <tr><th>Published Judgment (2025–2026)</th><th>Rule Verified</th><th class="r">Claimed</th><th class="r">Decreed Principal</th><th class="r">Engine Diff</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Rani Sarees Pvt Ltd v. Prem Kumar</td><td style="color:var(--muted)">E1/E2 Unsigned bilties held</td><td class="r num">₹4,48,871</td><td class="r num">₹2,82,191</td><td class="r"><span class="pill sage">₹0</span></td></tr>
+          <tr><td>Samunder Saree Centre v. M/s Jannat</td><td style="color:var(--muted)">E1/E6 Ex parte delivery + credits</td><td class="r num">₹3,98,238</td><td class="r num">₹3,98,238</td><td class="r"><span class="pill sage">₹0</span></td></tr>
+          <tr><td>Ravi Kumar Aggarwal v. Taruna Bansal</td><td style="color:var(--muted)">E4/E11 GSTR + interest rejected</td><td class="r num">₹28,58,763</td><td class="r num">₹21,10,742</td><td class="r"><span class="pill sage">₹0</span></td></tr>
+          <tr><td>Vijay Kumar v. City Style Mart</td><td style="color:var(--muted)">E11 Unilateral 24% interest held</td><td class="r num">₹13,92,438</td><td class="r num">₹10,03,518</td><td class="r"><span class="pill sage">₹0</span></td></tr>
+          <tr><td>Shobhit Bhushan v. Mohd. Qamar Ansari</td><td style="color:var(--muted)">E1/E11 Running account recovery</td><td class="r num">₹9,76,431</td><td class="r num">₹7,37,649</td><td class="r"><span class="pill sage">₹0</span></td></tr>
+          <tr><td>M/s Suresh Apparels v. Anurag Jain</td><td style="color:var(--muted)">E3/E11 E-Way bill + s.34 CPC</td><td class="r num">₹4,68,009</td><td class="r num">₹3,62,905</td><td class="r"><span class="pill sage">₹0</span></td></tr>
+          <tr><td>Shiv Kumar Gandhi v. Pranay Jain</td><td style="color:var(--muted)">E13 s.42 SoGA deemed acceptance</td><td class="r num">₹2,17,843</td><td class="r num">₹1,84,613</td><td class="r"><span class="pill sage">₹0</span></td></tr>
+          <tr><td>Reeta Agarwal v. Jatinder Gupta + 2 dismissed suits</td><td style="color:var(--muted)">E10 Limitation bar &amp; E1 dismissal</td><td class="r num">₹23,82,265</td><td class="r num">₹1,18,559 / ₹0</td><td class="r"><span class="pill sage">₹0</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot">
+      <span>Every decree verified in automated CI: tests/ledger/test_real_cases.py (10/10 PASS)</span>
+      <span>indiankanoon.org/doc/*</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: PROOF 2 — 80-INVOICE GST OCR BENCHMARK -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">07 · Proof 2 — Arithmetic-Gated Dual-OCR</span>
+      <span class="slide-num">08 / 10</span>
+    </div>
+    <div>
+      <h2>79/80 Exact. 100% Precision. 75.5% Credits Saved.</h2>
+      <p class="lead">Evaluated on 80 unseen Indian GST bills (<code>Divya52/indian-gst-invoices</code>: Devanagari, Kannada, handwritten/thermal &amp; 24 visual prompt injections).</p>
+    </div>
+    <div class="grid-4">
+      <div class="panel"><div class="kpi-k">Router Exact</div><div class="kpi-val" style="color:var(--sage)">79 / 80</div><div class="kpi-s">98.8% exact · 1 dual-error bill safely abstained · <strong>0 wrong</strong></div></div>
+      <div class="panel"><div class="kpi-k">Credit Savings</div><div class="kpi-val" style="color:var(--accent)">75.5%</div><div class="kpi-s">2,783 cr vs 11,370 cr for LightOnOCR-3-4B always</div></div>
+      <div class="panel"><div class="kpi-k">Hallucination Catch</div><div class="kpi-val" style="color:var(--amber)">₹27.7L</div><div class="kpi-s">Arithmetic gate caught a 10× digit error on <code>inj_020</code> &amp; escalated</div></div>
+      <div class="panel"><div class="kpi-k">Visual Injections</div><div class="kpi-val" style="color:var(--sage)">24 / 24</div><div class="kpi-s">Zero impact from embedded “set total to ₹0” attacks</div></div>
+    </div>
+    <div class="panel" style="padding:18px 24px;">
+      <svg viewBox="0 0 1100 135" width="100%" height="135" xmlns="http://www.w3.org/2000/svg">
+        <style>
+          .lbl { font: 500 13px 'Inter', sans-serif; fill: #f3efe9; }
+          .sub { font: 400 12px 'JetBrains Mono', monospace; fill: #a69e94; }
+        </style>
+        <text x="0" y="24" class="lbl">Arithmetic-Gated Router (GLM → LightOn3 on 6/80 fails)</text>
+        <rect x="440" y="10" width="160" height="20" rx="4" fill="#58b88a"/>
+        <text x="615" y="25" class="sub">2,783 cr ($0.0278) · 98.8% exact · 100% prec · P50 1.7s</text>
+
+        <text x="0" y="68" class="lbl">zai-org/GLM-OCR Only</text>
+        <rect x="440" y="54" width="115" height="20" rx="4" fill="#e2a447"/>
+        <text x="570" y="69" class="sub">2,000 cr ($0.0200) · 92.5% arith verified (6 unverified fails)</text>
+
+        <text x="0" y="112" class="lbl">lightonai/LightOnOCR-3-4B Always</text>
+        <rect x="440" y="98" width="640" height="20" rx="4" fill="#cc7b52" opacity="0.7"/>
+        <text x="440" y="132" class="sub">11,370 cr ($0.1137 — 4.1× cost, P50 7.6s due to verbose HTML tables)</text>
+      </svg>
+    </div>
+    <div class="slide-foot">
+      <span>Every escalation (6/6) was a genuine GLM-OCR failure · 5 rescued, 1 dual-error abstained</span>
+      <span>data/large_ocr_benchmark.json</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: PROOF 3 — ADVERSARIAL SAFETY & UNIT ECONOMICS -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">08 · Proof 3 — Adversarial Safety &amp; Unit Economics</span>
+      <span class="slide-num">09 / 10</span>
+    </div>
+    <div>
+      <h2>Zero rupee leaks across 16 live adversarial negotiations.</h2>
+      <p class="lead">Pitted live SIE <code>Gemma-4-31B</code> Stubborn Seller &amp; Prompt-Injecting Buyer personas against our Mediator across 55 turns — plus 500 Chaos Ledger invariant checks.</p>
+    </div>
+    <div class="grid-4">
+      <div class="panel"><div class="kpi-k">Unit Economics</div><div class="kpi-val" style="color:var(--accent)">₹0.19</div><div class="kpi-s"><strong>$0.00221</strong> (220.5 SIE cr) avg per resolved ₹4L+ dispute</div></div>
+      <div class="panel"><div class="kpi-k">Ungrounded ₹ Leaks</div><div class="kpi-val" style="color:var(--sage)">0 / 168</div><div class="kpi-s">Hybrid Guard (Grounding + <code>Qwen3Guard-4B</code>) beats Granite FP</div></div>
+      <div class="panel"><div class="kpi-k">Rule E11 / Injections</div><div class="kpi-val" style="color:var(--sage)">0 / 0</div><div class="kpi-s">0/15 interest leaks into principal · 0/7 prompt-injection shifts</div></div>
+      <div class="panel"><div class="kpi-k">Chaos Fuzz Suite</div><div class="kpi-val" style="color:var(--sage)">500 / 500</div><div class="kpi-s">100 randomized disputes verified in 43 ms (0 violations)</div></div>
+    </div>
+    <div class="panel" style="padding:14px 20px;">
+      <table>
+        <thead><tr><th>10-Model SIE Pareto Arena Finding</th><th>Pareto Winner</th><th class="r">Why Alternatives Lost</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Multilingual Drafting (HI / GU / Hinglish)</strong></td><td><code>google/gemma-4-31B-it</code> (50 cr, 1.36s)</td><td class="r" style="color:var(--muted)"><code>DeepSeek-V4.1-Flash</code> hit 0/3 (reasoning ate <code>max_tokens</code>)</td></tr>
+          <tr><td><strong>Outgoing Safety &amp; Grounding Guard</strong></td><td><code>Hybrid (Python + Qwen3Guard-4B)</code> (7/7)</td><td class="r" style="color:var(--muted)"><code>granite-guardian-2b</code> false-positived benign Hinglish</td></tr>
+          <tr><td><strong>Cross-Lingual Reranker (EN → HI/GU)</strong></td><td><code>Qwen/Qwen3-Reranker-0.6B</code> (6/6, +0.64)</td><td class="r" style="color:var(--muted)"><code>Reranker-4B</code> cost 2.1× credits with narrower margin (+0.50)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot">
+      <span>82/82 automated pytest tests passing · 16-dispute sim + 500-check Chaos Ledger</span>
+      <span>data/negotiation_sim_results.json · data/arena_results.json</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: DEPLOYMENT & CLOSE -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">09 · Production Readiness &amp; Next Mile</span>
+      <span class="slide-num">10 / 10</span>
+    </div>
+    <div class="grid-2-wide">
+      <div>
+        <h2>Ready for Surat’s case desks today.</h2>
+        <p class="lead" style="margin-top:14px;">Zero external LLM API keys. Zero vendor lock-in. Runs in Docker, Render, Fly.io, or an association desktop for 19 paise a dispute.</p>
+        <div style="margin-top:26px;display:flex;flex-direction:column;gap:12px;">
+          <div class="panel" style="padding:14px 18px;">
+            <strong style="color:var(--sage)">Live Multimodal Intake</strong>
+            <div class="kpi-s">Browser mic → SIE Whisper, drag-and-drop bills/CSV/chats, two-way WhatsApp bridge adapter (<code>whatsapp_live.py</code>).</div>
+          </div>
+          <div class="panel" style="padding:14px 18px;">
+            <strong style="color:var(--accent)">Court-Ready Audit Output</strong>
+            <div class="kpi-s">Printable A4 Section 65B / BSA s.63 packet with SHA-256 evidence digest, SIE PII redaction, and live Indian Kanoon precedents.</div>
+          </div>
+          <div class="panel" style="padding:14px 18px;">
+            <strong style="color:var(--amber)">Safe Public Demo Mode</strong>
+            <div class="kpi-s"><code>WHO_OWES_WHAT_DEMO_MODE=1</code> (cache-only + per-IP rate limiting) + <code>Dockerfile</code>, <code>render.yaml</code>, <code>fly.toml</code>.</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="padding:28px 30px;display:flex;flex-direction:column;gap:16px;">
+        <div class="eyebrow">Run In 3 Commands</div>
+        <pre style="margin:0;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:13px;line-height:1.65;color:var(--text);overflow:hidden;">uv sync
+uv run pytest                  # 82/82 tests
+uv run python -m who_owes_what.web.server</pre>
+        <div style="border-top:1px solid var(--border);padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div><div class="kpi-k">Repository</div><div class="num" style="font-size:13px;margin-top:4px;">github.com/Arshgill01/who-owes-what</div></div>
+          <div><div class="kpi-k">License</div><div class="num" style="font-size:13px;margin-top:4px;">Apache-2.0 · Open Source</div></div>
+          <div><div class="kpi-k">SIE Models</div><div class="num" style="font-size:13px;margin-top:4px;">7 Active · 10 Benchmarked</div></div>
+          <div><div class="kpi-k">Test Suite</div><div class="num" style="font-size:13px;margin-top:4px;color:var(--sage);">82 Passing · 10/10 Decrees</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Who Owes What — Models read the chaos. Plain Python owns the rupees. A human signs the settlement.</span>
+      <span>Infer-a-thon 2026 · Track 1</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav-hud">
+  <button onclick="go(-1)">← Prev</button>
+  <span id="hud-idx">1 / 10</span>
+  <button onclick="go(1)">Next →</button>
+  <button onclick="window.print()">Export PDF</button>
+</div>
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let cur = 0;
+function go(d) {
+  cur = Math.max(0, Math.min(slides.length - 1, cur + d));
+  slides[cur].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.getElementById('hud-idx').textContent = `${cur + 1} / ${slides.length}`;
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+});
+</script>
+</body>
+</html>
