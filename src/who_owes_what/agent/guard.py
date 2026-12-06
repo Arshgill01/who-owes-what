@@ -35,14 +35,28 @@ class GuardResult:
     ungrounded_numbers: list[int] = field(default_factory=list)
 
 
+_MULT_AMOUNT_RX = re.compile(
+    r"(?<![\w/.])(\d[\d,]*(?:\.\d+)?)\s*(k|hazaa?r|hajar|हज़ार|हजार|હજાર|lakhs?|lac|l|cr|crores?|लाख|લાખ|करोड़)(?![A-Za-z])",
+    re.I,
+)
+
+
 def _extract_numbers(text: str) -> set[int]:
     """Extract rupee/count numbers >= 100 outside invoice/LR/UTR/date tokens."""
+    nums: set[int] = set()
+    # Word-multiplied amounts ("36 hazaar", "3.6 lakh", "60k") are money even though each digit run is < 100
+    for m in _MULT_AMOUNT_RX.finditer(text):
+        n = parse_amount(m.group(0))
+        if n is not None and n >= 100:
+            nums.add(n)
+    text = _MULT_AMOUNT_RX.sub(" ", text)
+    # Currency prefixes glued to digits ("INR36288", "Rs.36288") must not be masked as alphanumeric codes
+    text = re.sub(r"\b(?:INR|Rs\.?|RS\.?)\s*(?=\d)", " ₹ ", text)
     # Mask alphanumeric codes like KF/2526/0447, L-2207, SBINR520260404..., dates 18-03-2026, years 2025/2026
     cleaned = re.sub(r"\b(?:[A-Z]+[-/][A-Z0-9/_-]*\d[A-Z0-9/_-]*|[A-Z]{2,}[A-Z0-9/_-]*\d[A-Z0-9/_-]*)\b", " ", text)
     cleaned = re.sub(r"\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b", " ", cleaned)
     cleaned = re.sub(r"\b20\d{2}\b", " ", cleaned)
     cleaned = re.sub(r"\bm\d{4}\b", " ", cleaned)
-    nums: set[int] = set()
     for raw in re.findall(r"(?<![A-Za-z0-9/])\d[\d,]*(?:\.\d{2})?(?![A-Za-z0-9/])", cleaned):
         n = parse_amount(raw)
         if n is not None and n >= 100:

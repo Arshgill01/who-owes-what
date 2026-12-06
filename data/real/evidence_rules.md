@@ -1,8 +1,8 @@
 # How Indian courts decide "who owes what" in trade recovery suits
 
-Source: five Delhi District Court (Commercial) judgments on saree/garment wholesale disputes, 2025–26,
-read in full on Indian Kanoon. These are the rules the ledger's verifier encodes. Each is tagged
-with where it is applied in code.
+Source: ten published Delhi District Court (Commercial) judgments on saree, fabric, and garment wholesale
+disputes (2025–2026), read in full on Indian Kanoon (plus *Neeraj Nagpal*, 2025 for Order VIII r.5 CPC).
+These are the statutory and evidentiary rules the deterministic ledger encodes, with exact code locations.
 
 | # | Rule | Seen in | In code |
 |---|---|---|---|
@@ -13,7 +13,7 @@ with where it is applied in code.
 | E5 | **Buyer collecting goods in own vehicle** → no bilty expected; stamp "Received" on invoice suffices. | Ravi Kumar Aggarwal | `Proof.BUYER_SIGNED_RECEIPT` |
 | E6 | **Credits applied against a disputed invoice fall with it.** Court nets them off: disputed 4,05,106 − credits 2,38,426 = 1,66,680 not recoverable. | Rani Sarees | grouping by `against` |
 | E7 | **A seller's own ledger only corroborates**; it is not proof by itself (s.28 Bharatiya Sakshya Adhiniyam / s.34 Evidence Act). | Ravi Kumar; Rani Sarees | ledger lines need sources |
-| E8 | **Computer printouts need a s.65B certificate with the required details.** | Rani Sarees; Sanjeela | out of scope (flag only) |
+| E8 | **Electronic records (WhatsApp exports, voice transcripts, OCR bills, bank CSVs) require a Section 65B(4) IEA / Section 63(4) BSA 2023 certificate (Schedule Part A & Part B) with SHA-256 integrity hash.** | Rani Sarees; Sanjeela | `agent/packet.py` (`render_settlement_packet`, 64-char SHA-256 + BSA s.63(4) certificate) |
 | E9 | **A vague denial is an admission** (Order VIII r.5 CPC); only specifically denied items are disputed. | Neeraj Nagpal (10 invoices admitted) | buyer silence ≠ denial; we **ask** instead |
 | E10 | **Limitation: 3 years**, restarting from a timely written acknowledgment (s.18) or part payment (s.19); pre-limitation invoices older than 3 years before the acknowledgment remain time-barred (Art. 14). | Rani Sarees (last payment 04.05.2019 restarted clock); Reeta Agarwal v. Jatinder Gupta (pre-31.03.2015 invoices of ₹1,58,628 barred under Art. 14/s.18) | `Line.time_barred`, `HELD_BY_RULE` |
 | E11 | **Unilateral 18–24% pre-suit interest printed on unsigned invoices is disallowed** (s.34 CPC); courts isolate principal and award ~7–9% (RBI deposit-rate advisory 30.08.2022). | Samunder (9%), Ravi Kumar (24%→9%), Suresh Apparels (24%→7%), Shobhit Bhushan (18%→9%), Shiv Kumar Gandhi (18%→9%), Reeta Agarwal (12%→8%) | `Kind.UNILATERAL_INTEREST` (`HELD_BY_RULE`), `agent/negotiate.py` E11 guard |

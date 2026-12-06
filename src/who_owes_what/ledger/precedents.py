@@ -250,7 +250,7 @@ def build_association_memory(
 
         # Capture firm-name alias matches from fuzzy bank matching (e.g. C4 Sharma Enterprises)
         for m in state.compiled.matches:
-            if m.kind == "bank_payment" and m.match.needs_confirmation and m.match.target_id:
+            if m.kind == "payment_to_bank" and m.match.needs_confirmation and m.match.target_id:
                 aliases.append({
                     "case_code": code,
                     "case_id": cid,

@@ -34,6 +34,11 @@ def _key(model: str, item: dict, kwargs: dict) -> str:
     return h.hexdigest()
 
 
+def is_cached(model: str, item: dict, **kwargs: Any) -> bool:
+    """True if `extract(model, item, **kwargs)` would be served from disk (no live SIE call, no credits)."""
+    return (CACHE / f"{_key(model, item, kwargs)}.json").exists()
+
+
 def extract(model: str, item: dict, **kwargs: Any) -> dict:
     path = CACHE / f"{_key(model, item, kwargs)}.json"
     if path.exists():
@@ -145,6 +150,8 @@ def rerank(
     path = CACHE / f"rerank_{_key(model, {'query': query, 'texts': texts}, kwargs)}.json"
     if path.exists():
         return json.loads(path.read_text())["scores"]
+    if _is_cache_only():
+        raise RuntimeError(f"SIE rerank cache miss blocked in demo mode (WHO_OWES_WHAT_DEMO_MODE=1) for {model}")
     result = client(model).score(
         model,
         {"text": query},

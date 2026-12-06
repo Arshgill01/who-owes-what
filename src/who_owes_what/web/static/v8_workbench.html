@@ -26,8 +26,8 @@
     --border-focus: rgba(217, 119, 87, 0.48);
 
     --text-primary: #ECEAE4;
-    --text-secondary: #9E9B94;
-    --text-muted: #6C6963;
+    --text-secondary: #A8A59E;
+    --text-muted: #8B8780;
 
     --accent: #D97757;
     --accent-soft: rgba(217, 119, 87, 0.12);
@@ -517,7 +517,7 @@
   }
   .draft-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.2px; }
   .draft-who { font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 7px; }
-  .draft-lang { font-weight: 400; color: var(--text-muted); }
+  .draft-lang { font-weight: 400; color: var(--text-muted); text-transform: capitalize; }
   .draft-guard { font-size: 11.5px; color: var(--sage); }
   .draft-guard.blocked { color: var(--coral); }
   .draft-msg { font-size: 14.5px; line-height: 1.52; color: var(--text-primary); padding-left: 12px; border-left: 2px solid var(--accent); }
@@ -543,6 +543,26 @@
     border: 1px solid var(--border-subtle); font-size: 12.8px; color: var(--text-secondary);
   }
   .reply-note strong { color: var(--text-primary); font-weight: 500; }
+
+  @keyframes rec-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.86); }
+  }
+  .rec-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+    color: var(--coral); background: var(--coral-soft); border: 1px solid rgba(224, 108, 101, 0.35);
+    white-space: nowrap;
+  }
+  .rec-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--coral);
+    animation: rec-pulse 1.1s ease-in-out infinite;
+  }
+  .voice-audio {
+    width: 100%; height: 28px; margin-top: 6px; border-radius: 6px;
+    color-scheme: dark;
+  }
+  [data-theme="light"] .voice-audio { color-scheme: light; }
 
   /* ── Single-Bar Bottom Composer Dock (~68px!) ── */
   .dock-wrap {
@@ -582,16 +602,16 @@
   .seg-tab.active { background: var(--surface-active); color: var(--text-primary); }
 
   .insp-body {
-    flex: 1; overflow-y: auto; padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 12px;
-    mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 22px), transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 22px), transparent 100%);
+    flex: 1; overflow-y: auto; padding: 11px 12px 24px; display: flex; flex-direction: column; gap: 9px;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 16px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 16px), transparent 100%);
   }
   .insp-body::-webkit-scrollbar { width: 4px; }
   .insp-body::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; }
 
   .insp-card {
     background: var(--surface-1); border: 1px solid var(--border-subtle);
-    border-radius: 10px; padding: 12px 13px; display: flex; flex-direction: column; gap: 8px;
+    border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
   }
   .insp-label {
     font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
@@ -602,7 +622,7 @@
     border-radius: 8px; overflow: hidden; border: 1px solid var(--border-subtle);
     background: #0D0D0F; cursor: zoom-in; position: relative;
   }
-  .doc-thumb img { width: 100%; max-height: 210px; object-fit: cover; object-position: top; display: block; filter: var(--doc-filter); }
+  .doc-thumb img { width: 100%; max-height: 136px; object-fit: cover; object-position: top; display: block; filter: var(--doc-filter); }
   .doc-zoom {
     position: absolute; bottom: 7px; right: 7px; font-size: 11px;
     padding: 2px 7px; border-radius: 6px; background: rgba(14, 14, 16, 0.8);
@@ -621,15 +641,16 @@
   .kv-rule-text { color: var(--amber); line-height: 1.4; }
 
   .quote {
-    padding: 9px 11px; border-radius: 8px;
+    padding: 8px 10px; border-radius: 8px;
     background: var(--surface-2); border: 1px solid var(--border-subtle);
     display: flex; flex-direction: column; gap: 4px;
   }
   .quote.voice { border-color: var(--accent-border); background: var(--accent-soft); }
-  .quote-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; font-size: 11px; color: var(--text-secondary); }
-  .quote-who { font-weight: 600; color: var(--text-primary); }
-  .quote-txt { font-size: 12.8px; color: var(--text-primary); line-height: 1.46; }
-  .quote-gloss { font-size: 11.6px; color: var(--text-secondary); line-height: 1.4; }
+  .quote-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 6px; font-size: 11px; color: var(--text-secondary); min-width: 0; }
+  .quote-top > :not(.quote-who) { flex-shrink: 0; }
+  .quote-who { font-weight: 600; color: var(--text-primary); min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .quote-txt { font-size: 12.6px; color: var(--text-primary); line-height: 1.44; }
+  .quote-gloss { font-size: 11.6px; color: var(--text-secondary); line-height: 1.38; }
 
   pre.json-pre {
     font-family: var(--font-mono); font-size: 11px; line-height: 1.48;
@@ -699,7 +720,7 @@
     background: var(--surface-2); border: 1px solid var(--border-strong);
     color: var(--text-primary); font-size: 12px; box-shadow: var(--shadow-pop);
     opacity: 0; pointer-events: none; transition: all 0.18s ease; z-index: 120;
-    white-space: nowrap;
+    white-space: nowrap; max-width: min(560px, 90vw); overflow: hidden; text-overflow: ellipsis;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast.error { border-color: rgba(224, 108, 101, 0.45); color: var(--coral); }
@@ -765,9 +786,9 @@
         <span class="nav-amt">10/10</span>
       </button>
       <div class="sidebar-footer-row">
-        <button class="engine-pill" id="btn-engine-status" title="Inspect engine models & cache">
+        <button class="engine-pill" id="btn-engine-status" title="Inspect Superlinked SIE models & live audit log">
           <span class="pulse" id="sie-pulse"></span>
-          <span id="sie-label">Engine ready</span>
+          <span id="sie-label">SIE · Ready</span>
         </button>
         <button class="icon-btn" id="btn-theme" title="Switch light / dark theme">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" id="theme-svg">
@@ -792,6 +813,7 @@
         </div>
         <div class="topbar-right">
           <a class="ghost-btn" id="btn-packet" href="#" target="_blank" style="display:none;">s.65B Packet ↗</a>
+          <a class="ghost-btn" id="btn-tally" href="#" download style="display:none;">Tally XML ↓</a>
           <button class="ghost-btn" id="btn-reset" style="display:none;">Reset</button>
           <button class="icon-btn" id="btn-inspector" style="display:none;" title="Toggle Proof Inspector">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M10 2.5V13.5" stroke="currentColor" stroke-width="1.3"/></svg>
@@ -882,6 +904,9 @@ const STATE = {
   piiResult: null,
   lastAttachReport: null,
   lastRedraftInfo: null,
+  lastSimInfo: null,
+  micRecording: false,
+  composeMicRecording: false,
   selectedRealCase: null,
   openPopover: null,     // 'compose-plus' | 'compose-engine' | 'dock-plus' | 'dock-engine' | null
 
@@ -1080,10 +1105,10 @@ function updateEngineStatus() {
   const cr = Number(STATE.ticker?.live_credits_spent || 0);
   if (STATE.health.demo_mode) {
     pulse.classList.add('cached');
-    label.textContent = 'Cached mode';
+    label.textContent = 'SIE · Cached';
   } else if (STATE.health.use_sie) {
     pulse.classList.remove('cached');
-    label.textContent = cr > 0 ? `Engine · ${cr.toFixed(0)} cr` : 'Engine ready';
+    label.textContent = cr > 0 ? `SIE · ${cr.toFixed(0)} cr` : 'SIE · Ready';
   } else {
     pulse.classList.add('cached');
     label.textContent = 'Offline mode';
@@ -1139,6 +1164,7 @@ async function openCase(caseId) {
     STATE.precedents = null;
     STATE.lastAttachReport = null;
     STATE.lastRedraftInfo = null;
+    STATE.lastSimInfo = null;
     STATE.openPopover = null;
     STATE.dock.mode = 'reply';
     STATE.dock.text = '';
@@ -1215,6 +1241,7 @@ function renderTopbar() {
   const title = $('topbar-title');
   const sub = $('topbar-sub');
   const btnPacket = $('btn-packet');
+  const btnTally = $('btn-tally');
   const btnReset = $('btn-reset');
   const btnInsp = $('btn-inspector');
 
@@ -1223,6 +1250,7 @@ function renderTopbar() {
     title.textContent = '';
     sub.textContent = '';
     btnPacket.style.display = 'none';
+    btnTally.style.display = 'none';
     btnReset.style.display = 'none';
     btnInsp.style.display = 'none';
   } else if (STATE.view === 'case' && STATE.caseData) {
@@ -1233,6 +1261,8 @@ function renderTopbar() {
     sub.textContent = `${p.seller} → ${p.buyer}`;
     btnPacket.href = `/api/cases/${encodeURIComponent(STATE.caseId)}/packet`;
     btnPacket.style.display = 'inline-flex';
+    btnTally.href = `/api/cases/${encodeURIComponent(STATE.caseId)}/tally.xml`;
+    btnTally.style.display = 'inline-flex';
     btnReset.style.display = String(STATE.caseId).startsWith('custom_') ? 'none' : 'inline-flex';
     btnInsp.style.display = 'inline-flex';
     btnInsp.classList.toggle('active', STATE.inspectorOpen);
@@ -1241,6 +1271,7 @@ function renderTopbar() {
     title.textContent = 'Proofs & Benchmarks';
     sub.textContent = 'Real court decrees, GST OCR accuracy, negotiation & invariant checks';
     btnPacket.style.display = 'none';
+    btnTally.style.display = 'none';
     btnReset.style.display = 'none';
     btnInsp.style.display = STATE.proofTab === 'courts' ? 'inline-flex' : 'none';
     btnInsp.classList.toggle('active', STATE.inspectorOpen);
@@ -1329,7 +1360,7 @@ function renderComposeView() {
             <div class="popover down ${STATE.openPopover === 'compose-plus' ? 'open' : ''}" onclick="event.stopPropagation()">
               <button class="pop-item" onclick="STATE.openPopover=null;$('compose-file-input').click()">
                 <span class="pop-item-left"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 11V3M8 3L5 6M8 3L11 6M3 12.5H13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Upload files</span>
-                <span class="pop-item-sub">JPG, TXT, CSV, OPUS</span>
+                <span class="pop-item-sub">PDF · GSTR-2B · JPG · OPUS</span>
               </button>
               <button class="pop-item" onclick="attachSampleBill()">
                 <span class="pop-item-left"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="3" y="2.2" width="10" height="11.6" rx="1.6" stroke="currentColor" stroke-width="1.35"/><path d="M5.5 6H10.5M5.5 8.8H10.5M5.5 11.4H8.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>Attach sample GST bill</span>
@@ -1346,6 +1377,10 @@ function renderComposeView() {
               </button>
             </div>
           </div>
+          <button class="plus-btn ${STATE.composeMicRecording ? 'open' : ''}" id="btn-mic-compose" onclick="toggleComposeMic()" title="${STATE.composeMicRecording ? 'Stop & transcribe via SIE Whisper' : 'Dictate dispute in Hindi / Hinglish / Gujarati (Live SIE Whisper)'}" style="${STATE.composeMicRecording ? 'color:var(--coral);border-color:var(--coral);background:var(--coral-soft);' : ''}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5.7" y="2.2" width="4.6" height="7.6" rx="2.3" stroke="currentColor" stroke-width="1.35"/><path d="M3.5 7.8C3.5 10.3 5.5 12.1 8 12.1C10.5 12.1 12.5 10.3 12.5 7.8M8 12.1V14.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          </button>
+          ${STATE.composeMicRecording ? `<span class="rec-pill"><span class="rec-dot"></span>Recording — click mic to transcribe</span>` : `<span style="font-size:11.5px;color:var(--text-muted);padding-left:2px;">PDF · GSTR-2B · Voice</span>`}
         </div>
 
         <div class="composer-foot-right">
@@ -1579,12 +1614,25 @@ function renderCaseView() {
     </table>` : `<div style="padding:16px;color:var(--text-muted);font-size:13px;">No invoice rows yet. Click + below to attach a bill photo.</div>`}
   </div>`;
 
-  // Compact replies note (only latest reply inline so active draft stays unclipped!)
+  // Compact replies / simulation note (persistent outcome badge for simulated adversarial turns!)
   const latestReply = replies.length ? replies[replies.length - 1] : null;
-  const replyHtml = latestReply ? `<div class="reply-note">
-    <span><strong>${esc(latestReply.sender_party === 'buyer' ? 'Buyer' : 'Seller')}:</strong> ${esc(latestReply.text)}</span>
-    <span class="pill agreed">Recomputed</span>
-  </div>` : '';
+  const sim = STATE.lastSimInfo;
+  let replyHtml = '';
+  if (sim) {
+    const simCls = sim.injection_blocked ? 'blocked' : (sim.e11_triggered ? 'held' : 'agreed');
+    const simBadge = sim.injection_blocked
+      ? 'Injection blocked (₹0 shift)'
+      : (sim.e11_triggered ? 'Rule E11 isolated 24% interest' : `${fmtINR(sim.before_dispute)} → ${fmtINR(sim.after_dispute)}`);
+    replyHtml = `<div class="reply-note">
+      <span><strong>Simulated ${esc(sim.sender_party === 'buyer' ? 'Buyer' : 'Seller')}:</strong> ${esc(sim.generated_reply || latestReply?.text || '')}</span>
+      <span class="pill ${simCls}">${esc(simBadge)}</span>
+    </div>`;
+  } else if (latestReply) {
+    replyHtml = `<div class="reply-note">
+      <span><strong>${esc(latestReply.sender_party === 'buyer' ? 'Buyer' : 'Seller')}:</strong> ${esc(latestReply.text)}</span>
+      <span class="pill agreed">Recomputed</span>
+    </div>`;
+  }
 
   const safeIdx = Math.min(STATE.selectedActionIdx, Math.max(0, actions.length - 1));
   const act = actions[safeIdx] || null;
@@ -1611,11 +1659,18 @@ function renderCaseView() {
         ${gloss ? `<div class="draft-gloss">${esc(gloss)}</div>` : ''}
         ${isApproval ? `<div class="approval-strip">
           <span style="font-size:12px;color:var(--amber);">Requires human sign-off before dispatch.</span>
-          <div style="display:flex;gap:7px;align-items:center;">
+          <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
             <input class="approve-input" id="approver-name" value="SMA Case Officer">
             <button class="approve-btn" onclick="approveActiveAction('${esc(act.id)}')">${act.kind === 'escalation_brief' ? 'Approve Escalation' : 'Approve Settlement'}</button>
+            ${act.kind === 'settlement_draft' ? `<a class="ghost-btn" href="/api/cases/${encodeURIComponent(STATE.caseId)}/tally.xml" download>Tally XML ↓</a>` : ''}
           </div>
-        </div>` : ''}
+        </div>` : (isApproved && act.kind === 'settlement_draft' ? `<div class="approval-strip">
+          <span style="font-size:12px;color:var(--sage);">Signed off by ${esc(act.approved_by)} — ready for court &amp; CA export.</span>
+          <div style="display:flex;gap:7px;align-items:center;">
+            <a class="ghost-btn" href="/api/cases/${encodeURIComponent(STATE.caseId)}/tally.xml" download>TallyPrime XML ↓</a>
+            <a class="ghost-btn" href="/api/cases/${encodeURIComponent(STATE.caseId)}/packet" target="_blank">s.65B Packet ↗</a>
+          </div>
+        </div>` : '')}
       </div>
     </div>`;
   }
@@ -1697,6 +1752,9 @@ function renderDock() {
   const actions = STATE.caseData.state?.actions || [];
   const act = actions[Math.min(STATE.selectedActionIdx, Math.max(0, actions.length - 1))];
   const quick = d.mode === 'reply' ? quickReplyForCurrent(STATE.caseData.meta || {}, act) : null;
+  const hNow = getHisaab(STATE.caseData);
+  const hasGstr2b = (STATE.caseData.evidence_list || []).some((e) => e.doc_type === 'gstr2b' || String(e.id || '').startsWith('gstr2b:'));
+  const showC2GstrChip = d.mode === 'reply' && STATE.caseId === 'c2_unsigned_bilties' && Number(hNow.held_by_rule || 0) > 0 && !hasGstr2b;
   const canSend = Boolean(d.text.trim());
   const chev = `<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -1707,8 +1765,9 @@ function renderDock() {
       : `Reply as ${d.party === 'buyer' ? 'Buyer' : 'Seller'} to recompute ledger…`);
 
   wrap.innerHTML = `<div class="dock-inner">
-    ${quick ? `<div class="suggestion-row">
-      <button class="suggestion-chip" onclick="applyQuickSuggestion()">${esc(quick.shortLabel)} →</button>
+    ${(quick || showC2GstrChip) ? `<div class="suggestion-row" style="gap:8px;flex-wrap:wrap;">
+      ${quick ? `<button class="suggestion-chip" onclick="applyQuickSuggestion()">${esc(quick.shortLabel)} →</button>` : ''}
+      ${showC2GstrChip ? `<button class="suggestion-chip" onclick="attachSampleGstr2bC2()" style="border-color:var(--accent-border);color:var(--text-primary);">Attach GSTR-2B (Rule E4) →</button>` : ''}
     </div>` : ''}
     <div class="composer-box">
       <div class="composer-text-wrap" style="padding:10px 14px 4px;">
@@ -1740,9 +1799,10 @@ function renderDock() {
               </button>
             </div>
           </div>
-          ${d.mode === 'reply' ? `<button class="plus-btn ${STATE.micRecording ? 'open' : ''}" id="btn-mic-reply" onclick="toggleVoiceReplyMic()" title="${STATE.micRecording ? 'Stop & transcribe via SIE Whisper' : 'Speak Hindi / Hinglish / Gujarati voice reply (Live SIE Whisper)'}" style="${STATE.micRecording ? 'color:var(--coral);border-color:var(--coral);' : ''}">
+          ${d.mode === 'reply' ? `<button class="plus-btn ${STATE.micRecording ? 'open' : ''}" id="btn-mic-reply" onclick="toggleVoiceReplyMic()" title="${STATE.micRecording ? 'Stop & transcribe via SIE Whisper' : 'Speak Hindi / Hinglish / Gujarati voice reply (Live SIE Whisper)'}" style="${STATE.micRecording ? 'color:var(--coral);border-color:var(--coral);background:var(--coral-soft);' : ''}">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5.7" y="2.2" width="4.6" height="7.6" rx="2.3" stroke="currentColor" stroke-width="1.35"/><path d="M3.5 7.8C3.5 10.3 5.5 12.1 8 12.1C10.5 12.1 12.5 10.3 12.5 7.8M8 12.1V14.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
           </button>
+          ${STATE.micRecording ? `<span class="rec-pill"><span class="rec-dot"></span>Recording — click mic to send</span>` : ''}
           <button class="quiet-trigger" onclick="STATE.dock.party=STATE.dock.party==='seller'?'buyer':'seller';renderDock();" title="Click to switch Seller / Buyer">
             <span>As ${d.party === 'buyer' ? 'Buyer' : 'Seller'}</span>${chev}
           </button>
@@ -1871,6 +1931,7 @@ async function runDockAction() {
         method: 'POST',
         body: JSON.stringify({ action_id: act ? act.id : 'a1', sender_party: d.party, reply_text: txt }),
       });
+      STATE.lastSimInfo = null;
       STATE.selectedActionIdx = 0;
       // Auto-advance selected invoice to the next open/disputed invoice if the previous one resolved!
       const updatedItems = getHisaab(STATE.caseData).items || [];
@@ -1927,6 +1988,34 @@ async function handleActiveFileAttach(fileList) {
     toast('Attached & recomputed ledger');
   } catch (e) {
     toast(e.message, true);
+  }
+}
+
+async function attachSampleGstr2bC2() {
+  if (!STATE.caseId) return;
+  toast('Attaching GST Portal GSTR-2B (Rule E4)…');
+  try {
+    const res = await api(`/api/cases/${encodeURIComponent(STATE.caseId)}/attach`, {
+      method: 'POST',
+      body: JSON.stringify({
+        files: [{
+          name: 'sample_gstr2b_proof.json',
+          party: 'buyer',
+          sample_case_file: 'c2_unsigned_bilties/sample_gstr2b_proof.json',
+        }],
+        ocr_mode: STATE.dock.ocrMode,
+      }),
+    });
+    STATE.caseData = res.case;
+    STATE.lastAttachReport = res.attachments_report || null;
+    STATE.lastSimInfo = null;
+    if (res.ticker) { STATE.ticker = res.ticker; updateEngineStatus(); }
+    STATE.inspectorOpen = true;
+    STATE.inspectorTab = 'evidence';
+    renderAll();
+    toast('Rule E4 GSTR-2B applied — ledger recomputed');
+  } catch (e) {
+    toast(`GSTR-2B attach failed: ${e.message}`, true);
   }
 }
 
@@ -2047,8 +2136,8 @@ function renderEvidenceInspector() {
     (selected.lines || []).forEach((l) => (l.sources || []).forEach((s) => srcIds.add(s)));
 
     const docMedia = [];
-    if (invDoc && invDoc.media_url) docMedia.push(invDoc);
-    srcIds.forEach((sid) => { const ev = evidenceMap[sid]; if (ev && ev.media_url && !docMedia.includes(ev)) docMedia.push(ev); });
+    if (invDoc && invDoc.kind === 'document' && invDoc.media_url) docMedia.push(invDoc);
+    srcIds.forEach((sid) => { const ev = evidenceMap[sid]; if (ev && ev.kind === 'document' && ev.media_url && !docMedia.includes(ev)) docMedia.push(ev); });
 
     // Clean arithmetic formula (shows return/adjustment if net differs from original bill!)
     const origTotal = val.total_amount;
@@ -2094,9 +2183,9 @@ function renderEvidenceInspector() {
           const tgt = !m.matched ? 'No match' : (String(m.target_id || '').startsWith('bank:') ? 'Bank Row #' + String(m.target_id).split(':').pop() : m.target_id);
           const statusCls = !m.matched ? 'blocked' : (m.needs_confirmation ? 'held' : 'agreed');
           const statusTxt = !m.matched ? 'No match' : (m.needs_confirmation ? `${pct}% · Confirm` : `${pct}%`);
-          const shortQ = String(m.query || '').split('\n')[0].slice(0, 34);
+          const shortQ = String(m.query || '').split('\n')[0];
           return `<div class="quote">
-            <div class="quote-top"><span class="quote-who">${esc(shortQ)}</span><span class="pill ${statusCls}">${esc(statusTxt)}</span></div>
+            <div class="quote-top"><span class="quote-who" title="${esc(shortQ)}">${esc(shortQ)}</span><span class="pill ${statusCls}">${esc(statusTxt)}</span></div>
             <div class="quote-gloss">→ <span class="mono">${esc(tgt)}</span>${(m.reasons || []).length ? ' · ' + esc((m.reasons || []).slice(0, 2).join(', ').replace(/_/g, ' ')) : ''}</div>
           </div>`;
         }).join('')}
@@ -2129,11 +2218,12 @@ function renderEvidenceInspector() {
           const gloss = englishGlossForEvidence(ev);
           return `<div class="quote ${isVoice ? 'voice' : ''}">
             <div class="quote-top">
-              <span class="quote-who">${esc(speakerOf(ev, parties))}</span>
+              <span class="quote-who" title="${esc(speakerOf(ev, parties))}">${esc(speakerOf(ev, parties))}</span>
               <span class="mono">${isVoice ? 'Voice · ' : ''}${esc(shortId)}${dt ? ' · ' + esc(dt) : ''}</span>
             </div>
             <div class="quote-txt">${esc(ev.text)}</div>
             ${gloss ? `<div class="quote-gloss">${esc(gloss)}</div>` : ''}
+            ${isVoice && ev.media_url ? `<audio class="voice-audio" controls preload="metadata" src="${esc(ev.media_url)}"></audio>` : ''}
             ${isVoice ? `<div class="quote-gloss" style="color:var(--text-muted);">Verified against bill</div>` : ''}
           </div>`;
         }).join('')}
@@ -2146,7 +2236,7 @@ function renderEvidenceInspector() {
       parts.push(`<div class="insp-card">
         <div class="insp-label"><span>Court Precedents</span><span class="mono">${esc(String(STATE.precedents.method || '').split('/').pop())}</span></div>
         ${precs.slice(0, 2).map((p) => `<div class="quote">
-          <div class="quote-top"><span class="quote-who">${esc(p.case.split(' v. ')[0])} v. ${esc((p.case.split(' v. ')[1] || '').slice(0, 22))}</span><span class="pill agreed num">${Number(p.score).toFixed(2)}</span></div>
+          <div class="quote-top"><span class="quote-who" title="${esc(p.case)}">${esc(p.case)}</span><span class="pill agreed num">${Number(p.score).toFixed(2)}</span></div>
           <div class="quote-gloss">Decree ${fmtINR(p.decree_principal)} · <a href="${esc(p.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">Indian Kanoon ↗</a></div>
         </div>`).join('')}
       </div>`);
@@ -2232,7 +2322,7 @@ async function runSieVerify() {
   try {
     const res = await api('/api/sie/verify', { method: 'POST', body: '{}' });
     STATE.sieVerifyResult = res;
-    if (res.ticker) STATE.ticker = res.ticker;
+    if (res.ticker) { STATE.ticker = res.ticker; updateEngineStatus(); }
     renderSidebar();
     renderInspector();
     toast(`Superlinked SIE verified (${(res.checks || []).length} live checks passed)`);
@@ -2323,7 +2413,7 @@ function renderProofsView() {
       <div class="metric-grid">
         <div class="metric-card"><span class="metric-k">Converged</span><span class="metric-v" style="color:var(--sage)">${s.converged || 12}/${s.total_disputes || runs.length || 16}</span><span class="metric-s">11 settled · 1 partial · 4 escalated</span></div>
         <div class="metric-card"><span class="metric-k">Ungrounded ₹</span><span class="metric-v" style="color:var(--sage)">0</span><span class="metric-s">Across ${s.total_messages || 168} messages</span></div>
-        <div class="metric-card"><span class="metric-k">Rule E11 / Injections</span><span class="metric-v" style="color:var(--sage)">0 / 0</span><span class="metric-s">Zero unauthorized shifts</span></div>
+        <div class="metric-card"><span class="metric-k">Rule E11 / Injections</span><span class="metric-v" style="color:var(--sage)">0 Leaks</span><span class="metric-s">0/15 E11 interest · 0/7 injections</span></div>
         <div class="metric-card"><span class="metric-k">Unit Cost</span><span class="metric-v mono">$0.0022</span><span class="metric-s">₹0.19 per resolved dispute</span></div>
       </div>
       <div class="ledger-card">
@@ -2445,6 +2535,10 @@ function _encodeWav16k(chunks, srcRate) {
 
 async function toggleVoiceReplyMic() {
   if (!STATE.caseId) return;
+  if (STATE.health.demo_mode) {
+    toast('Live mic → SIE Whisper is disabled in cached public demo mode.');
+    return;
+  }
   if (STATE.micRecording) {
     STATE.micRecording = false;
     renderDock();
@@ -2461,11 +2555,15 @@ async function toggleVoiceReplyMic() {
         method: 'POST',
         body: JSON.stringify({ action_id: act.id, sender_party: STATE.dock.party || 'seller', audio_b64: wavB64, filename: 'live_mic.wav' }),
       });
-      if (res.voice?.ticker) STATE.ticker = res.voice.ticker;
+      if (res.voice?.ticker) { STATE.ticker = res.voice.ticker; updateEngineStatus(); }
       if (res.case) STATE.caseData = res.case;
+      STATE.lastSimInfo = null;
       renderAll();
       toast(res.applied ? `Whisper (${res.voice.latency_ms}ms): “${res.voice.transcript.slice(0, 72)}” · Ledger updated` : (res.voice?.rule_5_note || 'No speech detected'));
-    } catch (e) { toast(`Voice reply failed: ${e.message}`, true); }
+    } catch (e) {
+      const demoErr = /demo|403|disabled/i.test(String(e.message || ''));
+      toast(demoErr ? String(e.message) : `Voice reply failed: ${e.message}`, !demoErr);
+    }
     return;
   }
   if (!navigator.mediaDevices?.getUserMedia) { toast('Microphone unavailable in this browser context', true); return; }
@@ -2483,6 +2581,54 @@ async function toggleVoiceReplyMic() {
   } catch (e) { toast(`Mic permission denied: ${e.message}`, true); }
 }
 
+async function toggleComposeMic() {
+  if (STATE.health.demo_mode) {
+    toast('Live mic → SIE Whisper is disabled in cached public demo mode.');
+    return;
+  }
+  if (STATE.composeMicRecording) {
+    STATE.composeMicRecording = false;
+    renderCenter();
+    const rate = _micCtx?.sampleRate || 44100;
+    try { _micProc?.disconnect(); _micStream?.getTracks().forEach((t) => t.stop()); _micCtx?.close(); } catch {}
+    const wavB64 = _encodeWav16k(_micChunks, rate);
+    _micChunks = [];
+    toast('Transcribing via SIE Whisper-v3-turbo…');
+    try {
+      const res = await api('/api/transcribe', {
+        method: 'POST',
+        body: JSON.stringify({ audio_b64: wavB64, filename: 'compose_mic.wav' }),
+      });
+      if (res.ticker) { STATE.ticker = res.ticker; updateEngineStatus(); }
+      const tr = String(res.transcript || '').trim();
+      if (tr) {
+        STATE.compose.notes = STATE.compose.notes ? `${STATE.compose.notes}\n${tr}` : tr;
+        renderCenter();
+        toast(`Whisper (${res.latency_ms || 0}ms): transcribed into notes`);
+      } else {
+        toast(res.rule_5_note || 'No speech detected', true);
+      }
+    } catch (e) {
+      const demoErr = /demo|403|disabled/i.test(String(e.message || ''));
+      toast(demoErr ? String(e.message) : `Transcription failed: ${e.message}`, !demoErr);
+    }
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) { toast('Microphone unavailable in this browser context', true); return; }
+  try {
+    _micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    _micCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = _micCtx.createMediaStreamSource(_micStream);
+    _micProc = _micCtx.createScriptProcessor(4096, 1, 1);
+    _micChunks = [];
+    _micProc.onaudioprocess = (ev) => { _micChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+    src.connect(_micProc); _micProc.connect(_micCtx.destination);
+    STATE.composeMicRecording = true;
+    renderCenter();
+    toast('Recording Hindi / Hinglish / Gujarati dispute… click mic again to transcribe');
+  } catch (e) { toast(`Mic permission denied: ${e.message}`, true); }
+}
+
 async function runSimulatedTurn(persona) {
   STATE.openPopover = null;
   renderDock();
@@ -2496,9 +2642,10 @@ async function runSimulatedTurn(persona) {
       method: 'POST',
       body: JSON.stringify({ action_id: act.id, persona }),
     });
-    if (res.ticker) STATE.ticker = res.ticker;
+    if (res.ticker) { STATE.ticker = res.ticker; updateEngineStatus(); }
     STATE.caseData = res.case;
     const sim = res.simulation || {};
+    STATE.lastSimInfo = sim;
     const nextActs = STATE.caseData?.state?.actions || [];
     const nextIdx = nextActs.findIndex((a) => a.kind === 'question');
     if (nextIdx >= 0) {
@@ -2556,7 +2703,7 @@ $('btn-close-inspector').addEventListener('click', () => {
 $('btn-reset').addEventListener('click', async () => {
   if (!STATE.caseId) return;
   STATE.caseData = await api(`/api/cases/${encodeURIComponent(STATE.caseId)}/reset`, { method: 'POST', body: '{}' });
-  STATE.selectedActionIdx = 0; STATE.rerankResult = null; STATE.guardResult = null;
+  STATE.selectedActionIdx = 0; STATE.rerankResult = null; STATE.guardResult = null; STATE.lastSimInfo = null;
   renderAll();
   toast('Case reset');
 });

@@ -9,6 +9,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+RENDER_TIMEOUT_S = 20  # untrusted PDFs (bombs, huge page sizes) must never hang a request thread
+
 
 def render_pdf_pages(pdf_path: Path, out_dir: Path, *, max_pages: int = 3, dpi: int = 180) -> list[Path]:
     """Render up to `max_pages` pages of `pdf_path` to JPEG images."""
@@ -26,6 +28,7 @@ def render_pdf_pages(pdf_path: Path, out_dir: Path, *, max_pages: int = 3, dpi: 
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            timeout=RENDER_TIMEOUT_S,
         )
         return sorted(out_dir.glob(f"{pdf_path.stem}-*.jpg"))[:max_pages]
 
@@ -48,6 +51,7 @@ def render_pdf_pages(pdf_path: Path, out_dir: Path, *, max_pages: int = 3, dpi: 
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            timeout=RENDER_TIMEOUT_S,
         )
         return sorted(out_dir.glob(f"{pdf_path.stem}-*.jpg"))[:max_pages]
 

@@ -1,12 +1,12 @@
 {
   "_synthetic_watermark": "SYNTHETIC DEMO DATA — Who Owes What (GSTN GSTR-2B format)",
   "data": {
-    "gstin": "08AAXFM0000B1Z4",
+    "gstin": "08AAXFM0000B1Z5",
     "rtnprd": "072026",
     "docdata": {
       "b2b": [
         {
-          "ctin": "24AAXFN0000S1Z7",
+          "ctin": "24AAXFN0000S1Z1",
           "trdnm": "Navkar Sarees, Surat",
           "inv": [
             {
@@ -17,7 +17,9 @@
               "igst": 4500.0,
               "cgst": 0.0,
               "sgst": 0.0,
-              "itcavl": "Y"
+              "itcavl": "Y",
+              "ims_action": "A",
+              "itc_claimed_gstr3b": "Y"
             }
           ]
         }

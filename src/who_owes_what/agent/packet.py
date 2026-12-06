@@ -4,9 +4,10 @@ Turns an approved (or draft) `AgentState` into a self-contained, print-ready A4 
 with:
 - SHA-256 digest of the ingested evidence snapshot
 - Two-sided Hisaab reconciliation (`Claimed == Agreed + In Dispute + Held + Unanswered`)
-- Court-rule evidentiary matrix (E1–E9, grounded in data/real/evidence_rules.md)
+- Court-rule evidentiary matrix (E1–E13, grounded in data/real/evidence_rules.md)
 - Bank UTR match audit table with confidence scores
 - Section 65B / BSA s.63 electronic evidence checklist per exhibit type
+- BSA 2023 s.63(4) Schedule (Part A & Part B) electronic evidence certificate
 - Optional PII redaction via SIE `superlinked/pii-redact`
 """
 from __future__ import annotations
@@ -17,6 +18,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any
 
+from ..ledger.engine import Kind
 from ..ledger.precedents import rank_court_precedents
 from .intel import anonymize_brief
 from .loop import AgentState, inr
@@ -33,6 +35,24 @@ _RULE_DESC = {
 
 def _e(val: Any) -> str:
     return html.escape(str(val if val is not None else ""))
+
+
+def _rule_notes(it: Any) -> list[str]:
+    """Accurate court-rule label(s) for one Hisaab item (E1 only applies to invoices lacking delivery proof)."""
+    head = it.lines[0]
+    notes = [_RULE_DESC.get(p.value, p.value) for p in sorted(head.proof, key=lambda x: x.value)]
+    if head.kind is Kind.UNILATERAL_INTEREST:
+        notes.append("E11 · Unilateral pre-suit interest held outside principal (s.34 CPC)")
+    if head.time_barred:
+        notes.append("E10 · Barred by limitation (Limitation Act Art. 14 / s.18)")
+    if any(l.unsubstantiated_defect for l in it.lines):
+        notes.append("E13 · Unsubstantiated defect claim disallowed (s.42 Sale of Goods Act deemed acceptance)")
+    if not notes:
+        if head.kind is Kind.INVOICE:
+            notes.append("E1 · No delivery proof evidenced (invoice alone insufficient)")
+        else:
+            notes.append(f"{head.kind.value.replace('_', ' ').title()} line (delivery-proof rule E1 applies to invoices only)")
+    return notes
 
 
 def evidence_sha256(records: list[dict[str, Any]]) -> str:
@@ -80,9 +100,7 @@ def render_settlement_packet(
     item_rows = []
     for it in h.items:
         head = it.lines[0]
-        proof_notes = [
-            _RULE_DESC.get(p.value, p.value) for p in sorted(head.proof, key=lambda x: x.value)
-        ] or ["E1 · No delivery proof evidenced (invoice alone insufficient)"]
+        proof_notes = _rule_notes(it)
         sub_html = "".join(
             f"<div class='sub'>↳ <code>{_e(sl.id)}</code> ({_e(sl.kind.value)}): "
             f"Seller ₹{inr(sl.seller_amount or 0)} / Buyer ₹{inr(sl.buyer_amount) if sl.buyer_amount is not None else '—'}"
@@ -181,6 +199,8 @@ def render_settlement_packet(
   .badge {{ font-family: "IBM Plex Mono", monospace; font-size: 10.5px; padding: 2px 6px; border: 1px solid #a8a29e; border-radius: 3px; }}
   .sig-grid {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 28px; }}
   .sig-box {{ border-top: 1px solid #44403c; padding-top: 6px; font-size: 11.5px; color: #57534e; }}
+  .cert {{ border: 1px solid #d6d3d1; background: #faf8f5; padding: 10px 14px; font-size: 12px; }}
+  .cert p {{ margin: 6px 0; }}
   @media print {{ body {{ background: #fff; padding: 0; }} .toolbar {{ display: none; }} .sheet {{ border: none; padding: 0; }} }}
 </style>
 </head>
@@ -198,7 +218,7 @@ def render_settlement_packet(
     <div>
       <h1>Panch Panel Settlement & Evidentiary Audit Packet</h1>
       <div style="margin-top:4px"><strong>{_e(title)}</strong> · {_e(parties)}</div>
-      <div class="muted" style="margin-top:4px">Generated: {_e(now)} · Evidence SHA-256: <code>{_e(digest[:24])}…</code> · Engine: Plain Python (0 LLM arithmetic)</div>
+      <div class="muted" style="margin-top:4px">Generated: {_e(now)} · Evidence SHA-256: <code style="word-break:break-all">{_e(digest)}</code> · Engine: Plain Python (0 LLM arithmetic)</div>
     </div>
     <div class="stamp {stamp_cls}">{_e(stamp_txt)}</div>
   </div>
@@ -214,7 +234,7 @@ def render_settlement_packet(
   </div>
   <div class="muted">Reconciliation check: ₹{inr(h.claimed)} == ₹{inr(h.agreed)} + ₹{inr(h.in_dispute)} + ₹{inr(h.held_by_rule)} + ₹{inr(h.unanswered)} (₹0 difference)</div>
 
-  <h2>1. Two-Sided Ledger & Commercial Court Evidentiary Rules (E1–E9)</h2>
+  <h2>1. Two-Sided Ledger & Commercial Court Evidentiary Rules (E1–E13)</h2>
   <table>
     <thead><tr><th>Invoice / Proof / Cited Sources</th><th class="num">Seller</th><th class="num">Buyer</th><th class="num">Agreed</th><th class="num">Open</th><th>Status</th></tr></thead>
     <tbody>{''.join(item_rows)}</tbody>
@@ -243,6 +263,27 @@ def render_settlement_packet(
     <thead><tr><th>Published Judgment</th><th>Principle &amp; Holding</th><th class="num">Decreed Principal</th><th>Citation</th></tr></thead>
     <tbody>{prec_rows}</tbody>
   </table>
+
+  <h2>6. Certificate under Section 63(4), Bharatiya Sakshya Adhiniyam 2023 (Schedule — Part A &amp; Part B)</h2>
+  <div class="cert">
+    <p><strong>Part A — to be filled by the party producing the electronic record.</strong>
+    I, ______________________ (name), son/daughter/spouse of ______________________, residing at ______________________,
+    state that the electronic records listed in Section 4 ({len(records)} exhibits: WhatsApp chat exports, voice notes, photographed
+    trade documents, bank statement extracts and party statements) were produced from the following computer/communication device(s)
+    in my lawful control: Make/Model ______________ · Serial/IMEI ______________ · WhatsApp account/number ______________.
+    The device was regularly used to create, store and process such information in the ordinary course of business; it operated
+    properly throughout the material period (or any malfunction did not affect the accuracy of these records); and the records
+    are true reproductions of the originals as exported.</p>
+    <p>Hash of the complete evidence snapshot: <strong>SHA-256</strong> · <code style="word-break:break-all">{_e(digest)}</code></p>
+    <p>Signature: ______________ · Name: ______________ · Date (DD/MM/YYYY): ______ · Place: ______________</p>
+    <p><strong>Part B — to be filled by the expert.</strong>
+    I, ______________________ (name), have examined the electronic records identified above and state that the SHA-256 hash value
+    recomputed by me is ______________________________________________ and that it matches / does not match the hash reported in
+    Part A. The records were obtained from the device(s) described in Part A.</p>
+    <p>Signature: ______________ · Name &amp; Designation: ______________ · Date (DD/MM/YYYY): ______ · Place: ______________</p>
+    <p class="muted">Generated as a pre-filled template; it has no evidentiary value until completed and signed by the producing party and the expert
+    (cf. <em>Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal</em>, (2020) 7 SCC 1 — certificate mandatory for secondary electronic evidence).</p>
+  </div>
 
   <div class="sig-grid">
     <div class="sig-box"><strong>Panel Approving Officer</strong><br/>{_e(approved_by or 'Pending signature')}</div>

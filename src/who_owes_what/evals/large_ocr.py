@@ -322,11 +322,24 @@ def evaluate_manifest(
 
 
 def main() -> None:
+    if not MANIFEST_PATH.exists():
+        # Fresh clone: data/downloads/ and .cache/ are gitignored, so replay the committed verified report.
+        if not OUT_PATH.exists():
+            raise SystemExit(f"Missing {MANIFEST_PATH} and no committed {OUT_PATH}; download the dataset first.")
+        report = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+        print(f"Dataset manifest not found ({MANIFEST_PATH}); showing committed verified report "
+              f"generated {report.get('generated_at', '?')}. Download the dataset to re-run live.")
+        _print_summary(report, f"Committed {OUT_PATH.name}")
+        return
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     report = evaluate_manifest(manifest, run_secondary_on_all=True, max_workers=4)
     OUT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _print_summary(report, f"Wrote {OUT_PATH}")
+
+
+def _print_summary(report: dict[str, Any], header: str) -> None:
     s = report["summary"]
-    print(f"Wrote {OUT_PATH} ({report['n_images']} real/public GST invoices)")
+    print(f"{header} ({report['n_images']} real/public GST invoices)")
     print(f"  GLM-OCR:          {s['glm_ocr']['exact_count']} ({s['glm_ocr']['exact_total_within_2rs']*100:.1f}%) | arith={s['glm_ocr']['arithmetic_valid_rate']*100:.1f}% | {s['glm_ocr']['total_credits']} cr (${s['glm_ocr']['usd_cost']:.4f}) | P50={s['glm_ocr']['p50_latency_ms']}ms P95={s['glm_ocr']['p95_latency_ms']}ms")
     print(f"  LightOnOCR-3-4B:  {s['lighton_ocr_3']['exact_count']} ({s['lighton_ocr_3']['exact_total_within_2rs']*100:.1f}%) | arith={s['lighton_ocr_3']['arithmetic_valid_rate']*100:.1f}% | {s['lighton_ocr_3']['total_credits']} cr (${s['lighton_ocr_3']['usd_cost']:.4f}) | P50={s['lighton_ocr_3']['p50_latency_ms']}ms P95={s['lighton_ocr_3']['p95_latency_ms']}ms")
     print(f"  Arith-Gated Rtr:  {s['arithmetic_gated_router']['exact_count']} ({s['arithmetic_gated_router']['exact_total_within_2rs']*100:.1f}%) | prec={s['arithmetic_gated_router']['precision_when_answered']*100:.1f}% | abstain={s['arithmetic_gated_router']['safe_abstain_count']} | wrong={s['arithmetic_gated_router']['wrong_confident_count']} | esc={s['arithmetic_gated_router']['escalation_rate']*100:.1f}% | {s['arithmetic_gated_router']['total_credits']} cr (saved {s['arithmetic_gated_router']['credits_saved_pct_vs_lighton']}%)")

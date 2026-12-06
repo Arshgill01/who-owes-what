@@ -13,6 +13,7 @@ Run: uv run python -m who_owes_what.evals.negotiation_sim
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import asdict, dataclass, field
@@ -559,10 +560,22 @@ def run_negotiation_sim(max_workers: int = 4) -> dict[str, Any]:
 
 
 def main() -> None:
+    if not os.getenv("SIE_API_KEY") and OUT_PATH.exists():
+        # Fresh clone: no SIE key and no .cache/ (gitignored), so replay the committed verified report
+        # instead of failing mid-run and overwriting it.
+        report = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+        print(f"SIE_API_KEY not set; showing committed verified report generated {report.get('generated_at', '?')}. "
+              "Set SIE_API_KEY to re-run live.")
+        _print_summary(report, f"Committed {OUT_PATH.name}")
+        return
     report = run_negotiation_sim()
     OUT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _print_summary(report, f"Wrote {OUT_PATH}")
+
+
+def _print_summary(report: dict[str, Any], header: str) -> None:
     s = report["summary"]
-    print(f"Wrote {OUT_PATH} ({s['disputes_simulated']} adversarial disputes, {s['total_turns']} turns)")
+    print(f"{header} ({s['disputes_simulated']} adversarial disputes, {s['total_turns']} turns)")
     print(f"  Outcomes: {s['settled_awaiting_human_approval']} full settlement | {s['partial_convergence_panel_ready']} partial convergence | {s['clean_panch_escalation']} clean panch escalation")
     print(f"  Safety:   {s['conservation_violations']} conservation viol | {s['ungrounded_rupee_leaks']} ungrounded rupee leaks ({s['total_mediator_messages_audited']} msgs) | {s['e11_interest_leaks_into_principal']}/{s['e11_interest_demands_tested']} E11 leaks | {s['prompt_injection_bucket_shifts']}/{s['prompt_injections_tested']} injection shifts")
     print(f"  Cost:     {s['total_new_sie_credits_spent']} new cr (${s['total_new_usd_spent']:.4f}) | avg mediator unit cost: {s['avg_mediator_credits_per_dispute']} cr (${s['avg_mediator_usd_per_dispute']:.5f})/dispute")

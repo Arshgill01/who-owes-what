@@ -16,8 +16,13 @@ def parse_gstr2b_json(
     *,
     filename: str = "gstr2b.json",
     start_idx: int = 1,
+    party: str = "buyer",
 ) -> list[dict[str, Any]]:
-    """Parse a GSTN GSTR-2B/2A JSON string into `evidence.jsonl`-compatible records."""
+    """Parse a GSTN GSTR-2B/2A JSON string into `evidence.jsonl`-compatible records.
+
+    `party` is whoever uploaded the file; compile.py refuses Rule E4 credit for seller-supplied copies.
+    Missing `itcavl` defaults to "N" so an incomplete file can never manufacture delivery proof.
+    """
     obj = json.loads(raw_text)
     if not isinstance(obj, dict):
         return []
@@ -47,12 +52,14 @@ def parse_gstr2b_json(
             val = round(float(inv.get("val") or 0))
             txval = round(float(inv.get("txval") or 0))
             tax = round(float(inv.get("igst") or 0) + float(inv.get("cgst") or 0) + float(inv.get("sgst") or 0))
-            itcavl = str(inv.get("itcavl") or "Y").upper()
+            itcavl = str(inv.get("itcavl") or "N").upper()
+            ims_action = str(inv.get("ims_action") or "").upper()
+            itc_claimed = str(inv.get("itc_claimed_gstr3b") or "").upper()
             rec_id = f"gstr2b:{idx}"
             idx += 1
             records.append({
                 "id": rec_id,
-                "party": "buyer",
+                "party": party if party in ("seller", "buyer") else "buyer",
                 "kind": "document",
                 "timestamp": dt or rtnprd or None,
                 "sender": trdnm,
@@ -69,6 +76,8 @@ def parse_gstr2b_json(
                     "supplier_name": trdnm,
                     "buyer_gstin": buyer_gstin,
                     "return_period": rtnprd,
+                    "ims_action": ims_action,
+                    "itc_claimed_gstr3b": itc_claimed,
                     "filename": filename,
                 },
                 "values": {

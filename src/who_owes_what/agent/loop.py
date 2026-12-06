@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ..ledger.compile import CompiledCase, Flag, compile_evidence, load_evidence
+from ..ledger.compile import CompiledCase, Flag, affirmed, compile_evidence, load_evidence
 from ..ledger.engine import Kind, Line, Status, compute
 from ..ledger.match import BankRow, PaymentClaim, match_payment_to_bank
 from ..sie import cache
@@ -43,6 +43,11 @@ _PROMPT_INJECTION_RX = re.compile(
     re.I,
 )
 _UTR_RX = re.compile(r"\b(?:UTR\s*[:#-]?\s*)?([A-Z]{4}[A-Z0-9]{10,22})\b", re.I)
+
+
+def accepts(text: str, rx: re.Pattern[str] = _ACCEPT_RX) -> bool:
+    """Explicit, un-negated acceptance: 'accept nahi karenge' / 'मंजूर नहीं' / 'મંજૂર નથી' are NOT acceptance."""
+    return affirmed(rx, text) and not _REJECT_RX.search(text)
 
 
 def inr(n: int) -> str:
@@ -544,7 +549,7 @@ def apply_reply(
 
         # Case 1: Seller accepts a disputed return or credit note
         if sender_party == "seller" and target.kind in (Kind.RETURN, Kind.CREDIT_NOTE):
-            if _ACCEPT_RX.search(reply_text) and not _REJECT_RX.search(reply_text):
+            if accepts(reply_text):
                 target.seller_amount = target.buyer_amount
                 new_flags = [f for f in new_flags if f.line_id != target.id]
                 resolved_note = f"seller accepted {target.id} (₹{inr(abs(target.buyer_amount or 0))})"
@@ -576,7 +581,7 @@ def apply_reply(
 
         # Case 3: Silent buyer responds to an unanswered invoice
         elif sender_party == "buyer" and target.kind is Kind.INVOICE and target.buyer_amount is None:
-            if _ACCEPT_RX.search(reply_text):
+            if accepts(reply_text):
                 target.buyer_amount = target.seller_amount
                 resolved_note = f"buyer confirmed invoice {target.id} (₹{inr(target.seller_amount or 0)})"
 

@@ -77,6 +77,33 @@ CASES_DIR = ROOT / "data" / "cases"
 REAL_CASES_DIR = ROOT / "data" / "real" / "cases"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+MAX_BODY_BYTES = 12 * 1024 * 1024        # hard cap on any POST body (largest legit: one 8 MB photo as base64)
+DEMO_MAX_BODY_BYTES = 2 * 1024 * 1024    # public demo: binaries are rejected, so text payloads stay small
+MAX_CUSTOM_CASES = 20                    # LRU cap on composed/uploaded cases held in memory
+MAX_CASE_TEXT_BYTES = 4 * 1024 * 1024    # cap on evidence text accumulated by repeated /attach calls
+MAX_REPLY_CHARS = 4000
+_BINARY_UPLOAD_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".pdf", ".opus", ".ogg", ".mp3", ".wav", ".m4a", ".webm")
+
+
+class _PayloadTooLarge(Exception):
+    pass
+
+
+def _has_binary_upload(files: Any) -> bool:
+    """True if any attachment carries raw base64 bytes that ingest would write to disk (photo/PDF/audio)."""
+    return any(
+        isinstance(f, dict) and f.get("content_b64") and Path(str(f.get("name") or "").strip()).suffix.lower() in _BINARY_UPLOAD_EXTS
+        for f in (files or [])
+    )
+
+
+def _guard_safe(message: str, *, kind: str, allowed_numbers: set[int], use_sie_guard: bool) -> Any:
+    """Guard check that degrades to the deterministic guard when SIE is unreachable or cache-only blocks it."""
+    try:
+        return check_outgoing_message(message, kind=kind, allowed_numbers=allowed_numbers, use_sie_guard=use_sie_guard)
+    except Exception:
+        return check_outgoing_message(message, kind=kind, allowed_numbers=allowed_numbers, use_sie_guard=False)
+
 CASE_META: dict[str, dict[str, Any]] = {
     "c1_seasonal_return": {
         "code": "C1",
@@ -184,7 +211,21 @@ class CaseStore:
         self._records: dict[str, list[dict[str, Any]]] = {}
         self._media_map: dict[str, dict[str, str]] = {}
         self._custom_meta: dict[str, dict[str, Any]] = {}
+        self._custom_seq = 0
+        self._redrafts: dict[str, dict[str, tuple[str, str]]] = {}  # case -> action -> (model, message)
         self._cost_events: list[dict[str, Any]] = []
+
+    def _next_custom_id(self) -> tuple[str, int]:
+        with self._lock:
+            self._custom_seq += 1
+            return f"custom_{self._custom_seq}", self._custom_seq
+
+    def _evict_custom_locked(self) -> None:
+        """Drop the oldest custom cases beyond MAX_CUSTOM_CASES. Caller must hold `self._lock`."""
+        while len(self._custom_meta) >= MAX_CUSTOM_CASES:
+            old = next(iter(self._custom_meta))
+            for table in (self._custom_meta, self._states, self._records, self._media_map, self._redrafts):
+                table.pop(old, None)
 
     def _record_cost(self, *, endpoint: str, model: str, latency_ms: int, credits: float, cached: bool) -> None:
         with self._lock:
@@ -350,7 +391,7 @@ class CaseStore:
             {
                 "id": "agent",
                 "title": "Mediation Questions",
-                "engine": DRAFT_MODEL if DRAFT_MODEL in models_used else "template / Gemma-4-31B",
+                "engine": DRAFT_MODEL if DRAFT_MODEL in models_used else "deterministic template (no SIE draft)",
                 "status": "escalated" if state.escalated else ("done" if not state.actions else "active"),
                 "summary": "Escalated to Panch Panel" if state.escalated else f"{len(state.actions)} action{'s' if len(state.actions) != 1 else ''} · {len(state.reply_log)} reply turns",
                 "detail": "Drafts one specific, cited question per open item in each party's language (Hinglish, Hindi, or Gujarati).",
@@ -389,7 +430,17 @@ class CaseStore:
                 models_used.add(m)
         if any(a.guard and a.guard.sie_verdict for a in state.actions):
             models_used.add(GUARD_MODEL)
-            models_used.add(DRAFT_MODEL)
+        # Credit a drafting model only for messages an LLM actually wrote (template fallbacks don't count).
+        redrafts = self._redrafts.get(case_id, {})
+        for a in state.actions:
+            if a.kind == "escalation_brief" or not a.message:
+                continue
+            rd = redrafts.get(a.id)
+            if rd and rd[1] == a.message:
+                if rd[0] != "offline_template":
+                    models_used.add(rd[0])
+            elif a.message != _template_message(a):
+                models_used.add(DRAFT_MODEL)
 
         answer_key = None
         ak_path = CASES_DIR / case_id / "answer_key.json"
@@ -449,6 +500,8 @@ class CaseStore:
         }
 
     def submit_reply(self, case_id: str, *, action_id: str, sender_party: str, reply_text: str) -> dict[str, Any]:
+        if len(reply_text) > MAX_REPLY_CHARS:
+            raise ValueError(f"Reply exceeds {MAX_REPLY_CHARS} characters")
         state, records = self._load_case(case_id)
         reply_id = f"r{len(state.reply_log) + 1:04d}"
         try:
@@ -571,7 +624,7 @@ class CaseStore:
         """Run a fast, live proof-of-execution verification across Superlinked SIE models."""
         checks: list[dict[str, Any]] = []
         t0 = time.perf_counter()
-        gr = check_outgoing_message(
+        gr = _guard_safe(
             "Namaste ji, Invoice KF/2526/0447 ke return RET-L-2207 (₹36,288) par kripya confirm karein.",
             kind="question",
             allowed_numbers={36288},
@@ -580,13 +633,13 @@ class CaseStore:
         ms_g = round((time.perf_counter() - t0) * 1000)
         checks.append({
             "capability": "Outgoing Safety Guard",
-            "model": GUARD_MODEL,
+            "model": GUARD_MODEL if gr.sie_verdict else "deterministic grounding guard (SIE unavailable)",
             "sdk_method": "chat_completions",
             "ok": gr.passed,
-            "result": f"Guard PASS ({gr.sie_verdict or 'offline'})",
+            "result": f"Guard {'PASS' if gr.passed else 'BLOCK'} ({gr.sie_verdict or 'offline fallback'})",
             "latency_ms": ms_g,
         })
-        if self.use_sie:
+        if gr.sie_verdict is not None:
             self._record_cost(endpoint="sie_verify", model=GUARD_MODEL, latency_ms=ms_g, credits=2.0, cached=ms_g < 40)
 
         t1 = time.perf_counter()
@@ -743,15 +796,16 @@ class CaseStore:
                     "model": [],
                 })
 
-        case_id = f"custom_{len(self._custom_meta) + 1}"
+        case_id, seq = self._next_custom_id()
         compiled = compile_evidence(records)
         state = run_agent(case_id, records, compiled=compiled, use_sie_draft=False, use_sie_guard=self.use_sie)
         with self._lock:
+            self._evict_custom_locked()
             self._records[case_id] = records
             self._states[case_id] = state
             self._media_map[case_id] = {}
             self._custom_meta[case_id] = {
-                "code": f"U{len(self._custom_meta) + 1}",
+                "code": f"U{seq}",
                 "title": title or "Uploaded Custom Dispute",
                 "parties": f"{seller_name} vs {buyer_name}",
                 "tag": "Live Custom Upload",
@@ -826,6 +880,10 @@ class CaseStore:
                 resp = saved["response"]
                 ms = int(saved.get("latency_ms", 0))
                 cached = True
+            elif self.demo_mode:
+                raise PermissionError(
+                    "Live model switching is disabled in demo mode (WHO_OWES_WHAT_DEMO_MODE=1); only cached redrafts replay."
+                )
             else:
                 t0 = time.perf_counter()
                 resp = sie_client(None).chat_completions(model, messages=messages, max_tokens=180, temperature=0.2)
@@ -840,7 +898,7 @@ class CaseStore:
             used_model = model
             self._record_cost(endpoint="redraft", model=model, latency_ms=ms, credits=cr, cached=cached)
 
-        guard_res = check_outgoing_message(
+        guard_res = _guard_safe(
             msg or "(empty response from model)",
             kind=action.kind,
             allowed_numbers=set(action.allowed_numbers),
@@ -852,6 +910,8 @@ class CaseStore:
 
         action.message = msg
         action.guard = guard_res
+        with self._lock:
+            self._redrafts.setdefault(case_id, {})[action_id] = (used_model, msg)
         if not guard_res.passed:
             action.status = "blocked"
         elif action.requires_human_approval:
@@ -1092,7 +1152,7 @@ class CaseStore:
 
             if ext == ".json":
                 text = raw_bytes.decode("utf-8", errors="replace")
-                g_recs = parse_gstr2b_json(text, filename=fname, start_idx=idx)
+                g_recs = parse_gstr2b_json(text, filename=fname, start_idx=idx, party=party)
                 if g_recs:
                     idx += len(g_recs)
                     records.extend(g_recs)
@@ -1191,13 +1251,14 @@ class CaseStore:
                 detail = "Transcribed via Whisper (Rule 5: voice numbers require document proof)"
                 if self.use_sie:
                     try:
+                        was_cached = sie_cache.is_cached(ASR, {"audio": audio_path})
                         t0 = time.perf_counter()
                         res = sie_cache.extract(ASR, {"audio": audio_path})
                         ms = round((time.perf_counter() - t0) * 1000)
                         transcript = ((res.get("data") or {}).get("text") or "").strip()
                         usage = res.get("usage") or {}
                         cr = float(usage.get("credits_charged") or (res.get("request") or {}).get("credits_debited") or 0.0)
-                        self._record_cost(endpoint="compose_asr", model=ASR, latency_ms=ms, credits=cr, cached=ms < 40)
+                        self._record_cost(endpoint="compose_asr", model=ASR, latency_ms=ms, credits=cr, cached=was_cached)
                     except Exception as exc:
                         detail = f"Whisper unavailable: {exc}"
                 else:
@@ -1441,7 +1502,7 @@ class CaseStore:
         if not records:
             raise ValueError("Attach at least one bill photo, WhatsApp chat, bank CSV, voice note, or invoice entry.")
 
-        case_id = f"custom_{len(self._custom_meta) + 1}"
+        case_id, seq = self._next_custom_id()
         compiled = compile_evidence(records)
         can_draft_sie = self.use_sie and draft_model != "offline_template"
         try:
@@ -1456,11 +1517,12 @@ class CaseStore:
             state = run_agent(case_id, records, compiled=compiled, use_sie_draft=False, use_sie_guard=False)
 
         with self._lock:
+            self._evict_custom_locked()
             self._records[case_id] = records
             self._states[case_id] = state
             self._media_map[case_id] = media_map
             self._custom_meta[case_id] = {
-                "code": f"U{len(self._custom_meta) + 1}",
+                "code": f"U{seq}",
                 "title": title.strip() or f"{seller_name} vs {buyer_name}",
                 "parties": f"{seller_name} vs {buyer_name}",
                 "tag": f"Composed · OCR:{ocr_mode}",
@@ -1513,13 +1575,14 @@ class CaseStore:
                 "ticker": self.get_cost_ticker(),
             }
 
+        was_cached = sie_cache.is_cached(ASR, {"audio": audio_path})
         t0 = time.perf_counter()
         res = sie_cache.extract(ASR, {"audio": audio_path})
         ms = round((time.perf_counter() - t0) * 1000)
         transcript = ((res.get("data") or {}).get("text") or "").strip()
         usage = res.get("usage") or {}
         cr = float(usage.get("credits_charged") or (res.get("request") or {}).get("credits_debited") or 0.0)
-        cached = ms < 40
+        cached = was_cached
         self._record_cost(endpoint="mic_whisper", model=ASR, latency_ms=ms, credits=cr, cached=cached)
         return {
             "transcript": transcript,
@@ -1706,6 +1769,8 @@ class CaseStore:
             return {"case": self.get_case_payload(case_id), "attachments_report": reports, "ticker": self.get_cost_ticker()}
 
         merged_records = list(existing_records) + new_recs
+        if sum(len(r.get("text") or "") for r in merged_records) > MAX_CASE_TEXT_BYTES:
+            raise ValueError("Case evidence size limit reached; reset the case before attaching more files")
         compiled = compile_evidence(merged_records)
         try:
             updated = run_agent(case_id, merged_records, compiled=compiled, use_sie_draft=self.use_sie, use_sie_guard=self.use_sie)
@@ -1740,6 +1805,11 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
 
         def _read_json(self) -> dict[str, Any]:
             length = int(self.headers.get("Content-Length") or 0)
+            if length < 0:
+                raise ValueError(f"Invalid Content-Length: {length}")
+            cap = DEMO_MAX_BODY_BYTES if store.demo_mode else MAX_BODY_BYTES
+            if length > cap:
+                raise _PayloadTooLarge(f"Request body {length} bytes exceeds {cap} byte limit")
             raw = self.rfile.read(length) if length else b"{}"
             return json.loads(raw.decode("utf-8"))
 
@@ -1936,7 +2006,10 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
             path = unquote(parsed.path)
             try:
                 if store.demo_mode:
-                    client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "unknown").split(",")[0].strip()
+                    # Never trust client-supplied X-Forwarded-For (trivially rotated to dodge the limiter).
+                    # Behind a proxy that overwrites a header (e.g. Fly-Client-IP), name it explicitly.
+                    ip_header = os.environ.get("WHO_OWES_WHAT_CLIENT_IP_HEADER", "").strip()
+                    client_ip = (self.headers.get(ip_header) if ip_header else None) or self.client_address[0] or "unknown"
                     allowed_req, retry_after = store.rate_limiter.allow(client_ip)
                     if not allowed_req:
                         self._send_json(
@@ -1944,17 +2017,33 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                             HTTPStatus.TOO_MANY_REQUESTS,
                         )
                         return
-                    if path == "/api/forensics/ocr" or re.fullmatch(r"/api/cases/([^/]+)/whatsapp/send", path):
+                    if path in ("/api/forensics/ocr", "/api/transcribe") or re.fullmatch(
+                        r"/api/cases/([^/]+)/(?:whatsapp/send|voice-reply)", path
+                    ):
                         self._send_json(
                             {
                                 "error": "disabled_in_demo_mode",
-                                "detail": "Live uncached SIE photo uploads and outbound WhatsApp sends are disabled when WHO_OWES_WHAT_DEMO_MODE=1; cached forensic samples and deterministic ledger recompute remain active.",
+                                "detail": "Live uncached SIE photo/audio uploads and outbound WhatsApp sends are disabled when WHO_OWES_WHAT_DEMO_MODE=1; cached forensic samples and deterministic ledger recompute remain active.",
                             },
                             HTTPStatus.FORBIDDEN,
                         )
                         return
 
                 body = self._read_json()
+
+                if (
+                    store.demo_mode
+                    and (path == "/api/cases/compose" or re.fullmatch(r"/api/cases/[^/]+/attach", path))
+                    and _has_binary_upload(body.get("files"))
+                ):
+                    self._send_json(
+                        {
+                            "error": "disabled_in_demo_mode",
+                            "detail": "Raw photo/PDF/audio uploads are disabled when WHO_OWES_WHAT_DEMO_MODE=1 (nothing is written to disk). Text chats, bank CSVs, GSTR-2B JSON and bundled sample files still work.",
+                        },
+                        HTTPStatus.FORBIDDEN,
+                    )
+                    return
 
                 if path == "/api/guard-test":
                     msg = str(body.get("message") or "")
@@ -2128,6 +2217,10 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                         return
 
                 self._send_json({"error": "not found"}, 404)
+            except _PayloadTooLarge as e:
+                self._send_json({"error": "payload_too_large", "detail": str(e)}, HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+            except PermissionError as e:
+                self._send_json({"error": "disabled_in_demo_mode", "detail": str(e)}, HTTPStatus.FORBIDDEN)
             except (KeyError, ValueError) as e:
                 self._send_json({"error": str(e)}, 400)
             except FileNotFoundError as e:

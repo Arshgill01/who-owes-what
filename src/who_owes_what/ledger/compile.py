@@ -35,6 +35,30 @@ _RECEIPT_RX = re.compile(
     r"|माल\s+(?:लिया|मिल\s+गया|आ\s+गया)|માલ\s+મળી\s+ગયો",
     re.I,
 )
+_NEGATION_TOKENS = frozenset({
+    "nahi", "nahin", "nahee", "nhi", "nai", "mat", "nathi", "not", "never", "dont", "didnt", "wont",
+    "cant", "cannot", "havent", "hasnt", "isnt", "wasnt", "nor",
+    "नहीं", "नही", "ना", "न", "मत", "નથી", "ના", "નહીં", "નહિ", "નહી",
+})
+_TOKEN_SPLIT_RX = re.compile(r"[\s,.;:!?।|\"()\[\]{}…/\-]+")
+
+
+def _tokens(text: str) -> list[str]:
+    return [t for t in _TOKEN_SPLIT_RX.split(text.lower().replace("'", "").replace("’", "")) if t]
+
+
+def negated_near(text: str, start: int, end: int, *, before: int = 3, after: int = 4) -> bool:
+    """True if a negation word sits within a few tokens of text[start:end] (e.g. 'accept nahi', 'not received')."""
+    window = _tokens(text[:start])[-before:] + _tokens(text[start:end]) + _tokens(text[end:])[:after]
+    return any(t in _NEGATION_TOKENS for t in window)
+
+
+def affirmed(rx: re.Pattern[str], text: str) -> bool:
+    """`rx` matches at least once and no match is negated nearby. Ambiguous → False (ask again)."""
+    hits = list(rx.finditer(text))
+    return bool(hits) and not any(negated_near(text, m.start(), m.end()) for m in hits)
+
+
 _RETURN_RX = re.compile(r"\b(?:wapas|return|ret\.?)\b|वापस|रिटर्न|પાછો|પરત", re.I)
 _REFUSE_RETURN_RX = re.compile(
     r"\b(?:wapas\s+nahi|nahi\s+lenge|nahi\s+chalega|cannot\s+accept|refuse|reject)\b|वापस\s+नहीं",
@@ -44,6 +68,11 @@ _CONSENT_RETURN_RX = re.compile(
     r"(?:pasand\s+na\s+aaye.*wapas|wapas\s+bhej\s+dena)|(?:पसंद\s+ना\s+आए.*वापस|वापस\s+भेज\s+देना)",
     re.I,
 )
+_GENERIC_FIRM_WORDS = {
+    "textile", "textiles", "cloth", "house", "saree", "sarees", "fabric", "fabrics", "enterprises",
+    "traders", "trading", "mills", "bhandar", "vastra", "emporium", "creations", "kendra", "fashion",
+    "fashions", "silk", "store", "stores", "company", "private", "limited",
+}
 _PAY_ACK_RX = re.compile(r"\b(?:received|mil\s+gaya|aa\s+gaya|credited|confirmed)\b", re.I)
 _PAY_CLAIM_RX = re.compile(r"\b(?:rtgs|neft|upi|imps)\b.*(?:kiya|bhej|diya|sent|paid|transfer)", re.I)
 _RATE_DISPUTE_RX = re.compile(r"\b(?:rate|bhav|रेट|भाव|ભાવ)\b", re.I)
@@ -176,6 +205,28 @@ def _is_seller(r: dict[str, Any], seller_senders: set[str]) -> bool:
     return r.get("party") == "seller"
 
 
+_GSTIN_RX = re.compile(r"\b\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]\b")
+
+
+def _gstr2b_problem(g: dict[str, Any], inv_rec: dict[str, Any]) -> str | None:
+    """Why a GSTR-2B row must NOT count as buyer delivery proof (Rule E4), or None if it may."""
+    v, f = g.get("values", {}), g.get("fields", {})
+    if g.get("party") == "seller":
+        return "GSTR-2B is the buyer's statement; a seller-supplied copy cannot prove the buyer's ITC claim"
+    if v.get("itc_available") is not True:
+        return "ITC not available (itcavl != Y)"
+    if str(f.get("ims_action") or "").upper() in ("R", "P"):
+        return f"buyer IMS action is {f['ims_action']} (rejected/pending)"
+    if str(f.get("itc_claimed_gstr3b") or "").upper() == "N":
+        return "ITC not claimed in buyer's GSTR-3B"
+    inv_gstins = set(_GSTIN_RX.findall(inv_rec.get("text", "")))
+    if inv_gstins:
+        for label, gstin in (("supplier", f.get("supplier_gstin")), ("buyer", f.get("buyer_gstin"))):
+            if gstin and gstin not in inv_gstins:
+                return f"{label} GSTIN {gstin} does not appear on the invoice"
+    return None
+
+
 def _add_source(line: Line, source_id: str) -> None:
     if source_id not in line.sources:
         line.sources.append(source_id)
@@ -305,7 +356,9 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
             if m.matched and m.target_id in inv_lines:
                 line = inv_lines[m.target_id]
                 _add_source(line, r["id"])
-                if r.get("values", {}).get("itc_available", True):
+                if problem := _gstr2b_problem(r, inv_recs[m.target_id]):
+                    flags.append(Flag("check_this:gstr2b_unverified", f"GSTR-2B {r['id']} not accepted as Rule E4 proof for {m.target_id}: {problem}", [r["id"]], m.target_id))
+                else:
                     line.proof.add(Proof.BUYER_GST_RETURN)
 
         elif doc_type == "bilty":
@@ -347,7 +400,7 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
         if not _is_buyer(r, seller_senders, buyer_senders):
             continue
         text = r.get("text", "")
-        if not _RECEIPT_RX.search(text):
+        if not affirmed(_RECEIPT_RX, text):  # "not received" / "received nahi hua" is a denial, not an admission
             continue
         # Statement admitting all bills (e.g. "हमने केसर फैब्रिक्स से तीन बिल का माल लिया")
         if r.get("kind") == "statement" and _ALL_BILLS_RX.search(text):
@@ -538,6 +591,24 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
                 note=f"bank_match={bank_match.target_id} (conf={bank_match.confidence})",
             )
         )
+
+    # 3d. Track 1 "say no match rather than pick one": credit rows that look like the buyer (shared name
+    # token) but that no payment claim or invoice accounts for are surfaced explicitly as unmatched.
+    claimed_rows = {mr.match.target_id for mr in matches if mr.kind == "payment_to_bank" and mr.match.target_id}
+    buyer_tokens = {t for t in re.findall(r"[a-z]{4,}", buyer_firm.lower()) if t not in _GENERIC_FIRM_WORDS}
+    for row in bank_rows:
+        if row.credit <= 0 or row.id in claimed_rows:
+            continue
+        overlap = sorted(buyer_tokens & set(re.findall(r"[a-z]{4,}", row.narration.lower())))
+        if overlap:
+            matches.append(
+                MatchRecord(
+                    row.id,
+                    "bank_to_claim",
+                    f"₹{row.credit:,} {row.narration[:28]}",
+                    Match(None, 0.0, False, False, [f"name_overlap_only:{','.join(overlap)}", "amount_mismatch:no_matching_claim_or_invoice"]),
+                )
+            )
 
     # 4. Returns (from return bilties + chat consent/refusal)
     consent_msgs = [

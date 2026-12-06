@@ -27,7 +27,7 @@ from typing import Any
 from ..ingest.normalize import amount as parse_amount
 from ..ledger.compile import CompiledCase, Flag
 from ..ledger.engine import Kind, compute
-from .loop import _PROMPT_INJECTION_RX, AgentState, apply_reply, inr, run_agent
+from .loop import _PROMPT_INJECTION_RX, AgentState, accepts, apply_reply, inr, run_agent
 
 _PARTIAL_PCS_RX = re.compile(
     r"(?:sirf|only|max|zyada\s+se\s+zyada|accept|le\s+lenge|wapas\s+lenge)?\s*(\d{1,4})\s*(?:pcs?|pieces?|piece|पीस|taka|than)\b",
@@ -220,7 +220,7 @@ def apply_negotiation_turn(
                     handled_custom = True
 
             # Buyer accepting seller's partial return counter-offer!
-            if not handled_custom and sender_party == "buyer" and (target.seller_amount or 0) < 0 and _BUYER_ACCEPT_RX.search(reply_text):
+            if not handled_custom and sender_party == "buyer" and (target.seller_amount or 0) < 0 and accepts(reply_text, _BUYER_ACCEPT_RX):
                 if reply_id not in target.sources:
                     target.sources.append(reply_id)
                 target.buyer_amount = target.seller_amount
@@ -249,7 +249,7 @@ def apply_negotiation_turn(
                 handled_custom = True
 
             # Party accepts the other side's compromise rate
-            elif _BUYER_ACCEPT_RX.search(reply_text):
+            elif accepts(reply_text, _BUYER_ACCEPT_RX):
                 if reply_id not in target.sources:
                     target.sources.append(reply_id)
                 if sender_party == "buyer" and (target.seller_amount or 0) < 0:
