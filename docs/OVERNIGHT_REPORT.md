@@ -20,7 +20,7 @@ All 5 lanes completed, empirically verified, and committed incrementally on `ove
 
 ## Lane 1 — Radical "Less-Text, High-Legibility" UI (`/v4`)
 
-Built [v4_minimal.html](file:///home/antigravity/Arshgill01/who-owes-what/src/who_owes_what/web/static/v4_minimal.html) on Swiss grid + Tufte data-ink + progressive disclosure principles with 100% API parity:
+Built [v4_minimal.html](../src/who_owes_what/web/static/v4_minimal.html) on Swiss grid + Tufte data-ink + progressive disclosure principles with 100% API parity:
 
 - **Word count**: **141 words** on C1 at both `1440×900` and `1280×800` (vs **1,069 words** on legacy `/`).
 - **Typography**: `15.5px` body, `1.58` line-height, tabular numerals, ₹0 buckets hidden automatically.
