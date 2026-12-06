@@ -852,7 +852,14 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
 
         def do_HEAD(self) -> None:
             path = unquote(urlparse(self.path).path)
-            if path in ("/", "/index.html", "/v4", "/v4/", "/v4_minimal.html", "/api/health"):
+            if path in (
+                "/", "/index.html",
+                "/v4", "/v4/", "/v4_minimal.html",
+                "/v5", "/v5/", "/v5_anthropic_dark.html",
+                "/v6", "/v6/", "/v6_apple_stage.html",
+                "/v7", "/v7/", "/v7_editorial_split.html",
+                "/api/health",
+            ):
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json" if path.startswith("/api/") else "text/html; charset=utf-8")
                 self.end_headers()
@@ -864,17 +871,24 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
             parsed = urlparse(self.path)
             path = unquote(parsed.path)
             try:
-                if path in ("/", "/index.html"):
-                    html_bytes = (STATIC_DIR / "index.html").read_bytes()
-                    self.send_response(200)
-                    self.send_header("Content-Type", "text/html; charset=utf-8")
-                    self.send_header("Content-Length", str(len(html_bytes)))
-                    self.end_headers()
-                    self.wfile.write(html_bytes)
-                    return
-
-                if path in ("/v4", "/v4/", "/v4_minimal.html"):
-                    html_bytes = (STATIC_DIR / "v4_minimal.html").read_bytes()
+                static_pages = {
+                    "/": "index.html",
+                    "/index.html": "index.html",
+                    "/v4": "v4_minimal.html",
+                    "/v4/": "v4_minimal.html",
+                    "/v4_minimal.html": "v4_minimal.html",
+                    "/v5": "v5_anthropic_dark.html",
+                    "/v5/": "v5_anthropic_dark.html",
+                    "/v5_anthropic_dark.html": "v5_anthropic_dark.html",
+                    "/v6": "v6_apple_stage.html",
+                    "/v6/": "v6_apple_stage.html",
+                    "/v6_apple_stage.html": "v6_apple_stage.html",
+                    "/v7": "v7_editorial_split.html",
+                    "/v7/": "v7_editorial_split.html",
+                    "/v7_editorial_split.html": "v7_editorial_split.html",
+                }
+                if path in static_pages:
+                    html_bytes = (STATIC_DIR / static_pages[path]).read_bytes()
                     self.send_response(200)
                     self.send_header("Content-Type", "text/html; charset=utf-8")
                     self.send_header("Content-Length", str(len(html_bytes)))
@@ -901,6 +915,16 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
 
                 if path == "/api/chaos":
                     self._send_json(store.get_chaos_results())
+                    return
+
+                if path == "/api/large-ocr":
+                    p = ROOT / "data" / "large_ocr_benchmark.json"
+                    self._send_json(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"available": False})
+                    return
+
+                if path == "/api/negotiation-sim":
+                    p = ROOT / "data" / "negotiation_sim_results.json"
+                    self._send_json(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"available": False})
                     return
 
                 if path == "/api/cost-ticker":

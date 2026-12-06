@@ -44,6 +44,13 @@ def test_index_and_case_catalog(server_url):
 
     status_v4, body_v4, ct_v4 = _get(f"{server_url}/v4")
     assert status_v4 == 200 and "text/html" in ct_v4 and b"Who Owes What" in body_v4 and b"invoice-tbody" in body_v4
+    for route in ("/v5", "/v6", "/v7"):
+        st_v, b_v, ct_v = _get(f"{server_url}{route}")
+        assert st_v == 200 and "text/html" in ct_v and b"Who Owes What" in b_v
+    st_ocr, raw_ocr, _ = _get(f"{server_url}/api/large-ocr")
+    assert st_ocr == 200 and "summary" in json.loads(raw_ocr)
+    st_sim, raw_sim, _ = _get(f"{server_url}/api/negotiation-sim")
+    assert st_sim == 200 and "summary" in json.loads(raw_sim)
 
     status, raw, _ = _get(f"{server_url}/api/cases")
     assert status == 200
