@@ -38,7 +38,8 @@ All model inference runs **100% on Superlinked SIE** (no external LLM API keys).
 - [x] Ingest: WhatsApp export parser, Whisper (voice), Arithmetic-Gated Dual-OCR (`GLM-OCR` → `LightOnOCR-3-4B`) + Indian GST/thermal/kaccha table parser, bank CSV (`src/who_owes_what/ingest/`)
 - [x] Synthetic Track 1 cases C1–C5 with answer keys (`data/cases/c1_seasonal_return/` … `c5_broker_default_escalate/`)
 - [x] Agent loop: multilingual question drafting (`Gemma-4-31B`), dual guard (`Qwen3Guard-Gen-4B` + grounding guard), multi-turn counter-offer & prompt-injection guard (`agent/negotiate.py`), human approval gate (`src/who_owes_what/agent/`)
-- [x] **Trade Dispute Workbench UI** at `/` & `/v8` (**9.4 / 10** across a 4-critic UI council, 34-word calm landing composer, **live browser Mic → SIE Whisper voice-to-ledger**, live drag-and-drop multimodal `/api/cases/compose` + `/api/cases/<id>/attach`, **1-click Live SIE Adversarial Counterparty Simulator**, **SIE `Qwen3-Reranker-0.6B` Legal Precedents** in Proof Inspector & s.65B packet, **Association Memory & Risk Watchlist**, and live Proofs tabs), with frozen Swiss-Grid `/v4` (**141 words**, 15.5px) preserved + `WHO_OWES_WHAT_DEMO_MODE=1` + Docker/Render/Fly deploy kit + **10-slide keynote deck** ([docs/deck.html](docs/deck.html) · [docs/Who_Owes_What_Deck.pdf](docs/Who_Owes_What_Deck.pdf)) (`src/who_owes_what/web/`)
+- [x] **Real-world MSME & CA integrations**: Native **PDF invoice OCR** (`pdftoppm` → Arithmetic-Gated Dual-OCR), **GST Portal GSTR-2B JSON importer** (Court Rule E4: buyer ITC claim releases held invoices automatically), **TallyPrime XML Voucher export** (`/api/cases/<id>/tally.xml`), live **Browser Mic → SIE Whisper** voice-to-ledger, and **two-way WhatsApp bridge** (`agent/whatsapp_live.py`)
+- [x] **Trade Dispute Workbench UI** at `/` & `/v8` (**9.4 / 10** across a 4-critic UI council, 34-word calm landing composer, **live browser Mic → SIE Whisper voice-to-ledger**, live drag-and-drop multimodal `/api/cases/compose` + `/api/cases/<id>/attach` for bills/PDF/GSTR-2B/CSV/voice, **1-click Live SIE Adversarial Counterparty Simulator**, **1-click Live SIE Stack Verifier & SDK Audit Log**, **SIE `Qwen3-Reranker-0.6B` Legal Precedents** in Proof Inspector & s.65B packet, **Association Memory & Risk Watchlist**, and live Proofs tabs), with frozen Swiss-Grid `/v4` (**141 words**, 15.5px) preserved + `WHO_OWES_WHAT_DEMO_MODE=1` + Docker/Render/Fly deploy kit + **10-slide keynote deck** ([docs/deck.html](docs/deck.html) · [docs/Who_Owes_What_Deck.pdf](docs/Who_Owes_What_Deck.pdf)) (`src/who_owes_what/web/`)
 - [x] Quantitative SIE, 80-invoice GST OCR, 16-dispute adversarial negotiation, and Chaos fuzzing benchmarks (`data/eval_results.json`, `data/large_ocr_benchmark.json`, `data/negotiation_sim_results.json`, `data/chaos_results.json`)
 
 ## Measured Benchmarks
@@ -61,7 +62,7 @@ All model inference runs **100% on Superlinked SIE** (no external LLM API keys).
 
 ```bash
 uv sync
-uv run pytest                                                          # offline test suite (82 tests, incl. 10/10 real court decrees)
+uv run pytest                                                          # offline test suite (83 tests, incl. 10/10 real court decrees)
 uv run python -m who_owes_what.web.server --port 8000                  # open http://127.0.0.1:8000/ (Trade Dispute Workbench) or /v4
 WHO_OWES_WHAT_DEMO_MODE=1 uv run python -m who_owes_what.web.server    # safe rate-limited, cache-only public demo mode
 python3 scripts/qa_ui.py                                               # headless Chromium QA suite (/ Workbench + /v4 budget, 0 errors)

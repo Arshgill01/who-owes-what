@@ -359,3 +359,57 @@ def test_precedents_association_voice_and_simulate_turn_api(server_url):
     tiny_wav = base64.b64encode(b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 28).decode("ascii")
     st, tr = _post(f"{server_url}/api/transcribe", {"audio_b64": tiny_wav, "filename": "test.wav"})
     assert st == 200 and "rule_5_note" in tr and tr["media_url"].startswith("/api/media/uploads/")
+
+
+def test_gstr2b_rule_e4_pdf_tally_xml_and_sie_verify(server_url):
+    import base64
+    import io
+    import xml.etree.ElementTree as ET
+    from pathlib import Path
+    from PIL import Image
+
+    # 1. Attaching a real GSTN GSTR-2B JSON to C2 upgrades NS/2526/0145 with Rule E4 (BUYER_GST_RETURN)!
+    _post(f"{server_url}/api/cases/c2_unsigned_bilties/reset", {})
+    _, raw_c2, _ = _get(f"{server_url}/api/cases/c2_unsigned_bilties")
+    c2_before = json.loads(raw_c2)
+    held_before = c2_before["state"]["hisaab"]["held_by_rule"]
+
+    gstr_path = Path(__file__).parents[2] / "data/cases/c2_unsigned_bilties/sample_gstr2b_proof.json"
+    gstr_b64 = base64.b64encode(gstr_path.read_bytes()).decode("ascii")
+    st, attached = _post(
+        f"{server_url}/api/cases/c2_unsigned_bilties/attach",
+        {"files": [{"name": "gstr2b.json", "party": "buyer", "content_b64": gstr_b64}]},
+    )
+    assert st == 200
+    assert attached["attachments_report"][0]["kind"] == "gstr2b"
+    held_after = attached["case"]["state"]["hisaab"]["held_by_rule"]
+    assert held_after < held_before  # NS/2526/0145 (₹94,500) released from E1/E2 hold by Rule E4!
+    _post(f"{server_url}/api/cases/c2_unsigned_bilties/reset", {})
+
+    # 2. TallyPrime XML export produces valid parseable Tally ENVELOPE XML with bill allocations
+    st, xml_bytes, ct = _get(f"{server_url}/api/cases/c1_seasonal_return/tally.xml")
+    assert st == 200 and "xml" in ct
+    root = ET.fromstring(xml_bytes.decode("utf-8"))
+    assert root.tag == "ENVELOPE"
+    assert b"KF/2526/0412" in xml_bytes and b"374112.00" in xml_bytes
+
+    # 3. Live SIE verify endpoint returns structured checks + ticker
+    st, ver = _post(f"{server_url}/api/sie/verify", {})
+    assert st == 200 and ver["ok"] is True and len(ver["checks"]) == 2
+
+    # 4. Real PDF upload renders via pdftoppm and enters the document pipeline cleanly
+    buf = io.BytesIO()
+    Image.new("RGB", (400, 200), "white").save(buf, format="PDF")
+    pdf_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    st, pdf_res = _post(
+        f"{server_url}/api/cases/compose",
+        {
+            "title": "PDF Upload Test",
+            "seller_name": "Kesar Fabrics",
+            "buyer_name": "Gupta Vastra",
+            "files": [{"name": "invoice_scan.pdf", "party": "seller", "content_b64": pdf_b64}],
+            "ocr_mode": "smart",
+            "draft_model": "offline_template",
+        },
+    )
+    assert st == 201 and pdf_res["attachments_report"][0]["kind"] == "pdf_document"

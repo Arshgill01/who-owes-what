@@ -9,8 +9,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install uv for fast, lockfile-reproducible installs
-RUN pip install --no-cache-dir uv
+# Install poppler-utils (pdftoppm for PDF invoice OCR) and uv
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir uv
 
 COPY pyproject.toml uv.lock README.md ./
 COPY src/ ./src/

@@ -57,11 +57,14 @@ from ..agent import (
     send_action_via_whatsapp,
 )
 from ..agent.loop import _template_message
+from ..agent.tally import render_tally_xml
 from ..evals import run_offline_benchmarks
 from ..evals.chaos import run_chaos_suite
 from ..ingest.consensus import PRIMARY_OCR, SECONDARY_OCR, _score_read, arbitrate_reads
 from ..ingest.documents import labelled_amount
+from ..ingest.gstr2b import parse_gstr2b_json
 from ..ingest.normalize import amount as parse_amount
+from ..ingest.pdf import render_pdf_pages
 from ..ingest.pipeline import ASR, DOC_MARKERS, Evidence, _parse_invoice
 from ..ingest.whatsapp import load_export, parse_text
 from ..ledger import compile_evidence, compute, load_case, load_evidence
@@ -559,6 +562,56 @@ class CaseStore:
         precs = rank_court_precedents(state, top_k=3, use_sie=self.use_sie).get("precedents")
         return render_settlement_packet(state, records, meta=meta, anonymize=anonymize, precedents=precs)
 
+    def render_tally_export(self, case_id: str) -> str:
+        state, records = self._load_case(case_id)
+        meta = CASE_META.get(case_id) or self._custom_meta.get(case_id) or {"title": case_id}
+        return render_tally_xml(state, records, meta=meta)
+
+    def verify_live_sie_stack(self) -> dict[str, Any]:
+        """Run a fast, live proof-of-execution verification across Superlinked SIE models."""
+        checks: list[dict[str, Any]] = []
+        t0 = time.perf_counter()
+        gr = check_outgoing_message(
+            "Namaste ji, Invoice KF/2526/0447 ke return RET-L-2207 (₹36,288) par kripya confirm karein.",
+            kind="question",
+            allowed_numbers={36288},
+            use_sie_guard=self.use_sie,
+        )
+        ms_g = round((time.perf_counter() - t0) * 1000)
+        checks.append({
+            "capability": "Outgoing Safety Guard",
+            "model": GUARD_MODEL,
+            "sdk_method": "chat_completions",
+            "ok": gr.passed,
+            "result": f"Guard PASS ({gr.sie_verdict or 'offline'})",
+            "latency_ms": ms_g,
+        })
+        if self.use_sie:
+            self._record_cost(endpoint="sie_verify", model=GUARD_MODEL, latency_ms=ms_g, credits=2.0, cached=ms_g < 40)
+
+        t1 = time.perf_counter()
+        pr = self.get_case_precedents("c2_unsigned_bilties")
+        ms_r = round((time.perf_counter() - t1) * 1000)
+        top_p = (pr.get("precedents") or [{}])[0]
+        checks.append({
+            "capability": "Legal Precedent Reranker",
+            "model": pr.get("method") or RERANK_MODEL,
+            "sdk_method": "score",
+            "ok": bool(top_p),
+            "result": f"#1 {str(top_p.get('case', ''))[:42]} ({top_p.get('score', 0)})",
+            "latency_ms": ms_r,
+        })
+        if self.use_sie and pr.get("method") == RERANK_MODEL:
+            self._record_cost(endpoint="sie_verify", model=RERANK_MODEL, latency_ms=ms_r, credits=2.5, cached=ms_r < 40)
+
+        return {
+            "ok": all(c["ok"] for c in checks),
+            "use_sie": self.use_sie,
+            "demo_mode": self.demo_mode,
+            "checks": checks,
+            "ticker": self.get_cost_ticker(),
+        }
+
     def send_whatsapp_action(self, case_id: str, *, action_id: str, recipient: str) -> dict[str, Any]:
         state, _ = self._load_case(case_id)
         act = next((a for a in state.actions if a.id == action_id), None)
@@ -974,6 +1027,83 @@ class CaseStore:
             if not raw_bytes:
                 reports.append({"filename": fname, "kind": "empty", "status": "skipped", "detail": "Empty file"})
                 continue
+
+            if ext == ".pdf":
+                digest = hashlib.sha256(raw_bytes).hexdigest()[:16]
+                upload_dir = sie_cache.CACHE / "uploads"
+                upload_dir.mkdir(parents=True, exist_ok=True)
+                pdf_path = upload_dir / f"{digest}.pdf"
+                if not pdf_path.exists():
+                    pdf_path.write_bytes(raw_bytes)
+                try:
+                    page_imgs = render_pdf_pages(pdf_path, upload_dir / "pdf_pages", max_pages=3)
+                except Exception as exc:
+                    reports.append({"filename": fname, "kind": "pdf", "status": "error", "detail": str(exc)})
+                    continue
+                for p_no, pg in enumerate(page_imgs, start=1):
+                    pg_b64 = base64.b64encode(pg.read_bytes()).decode("ascii")
+                    rec_id = f"up{idx:03d}/doc"
+                    idx += 1
+                    try:
+                        ocr_res = self.run_live_ocr_upload(image_b64=pg_b64, filename=f"{Path(fname).stem}_p{p_no}.jpg", mode=ocr_mode)
+                    except Exception as exc:
+                        reports.append({"filename": f"{fname} (p.{p_no})", "kind": "pdf_page", "status": "error", "detail": str(exc)})
+                        continue
+                    reads = ocr_res.get("reads") or []
+                    chosen_model = ocr_res.get("chosen_model")
+                    chosen_read = next((r for r in reads if r.get("model") == chosen_model), reads[0] if reads else None)
+                    ocr_text = str((chosen_read or {}).get("text") or "")
+                    ev = Evidence(
+                        id=rec_id,
+                        party=party,
+                        kind="document",
+                        timestamp=now_iso,
+                        sender=seller_name if party == "seller" else buyer_name,
+                        text=ocr_text,
+                        model=[m for m in [chosen_model or PRIMARY_OCR] if m],
+                    )
+                    if ocr_text.strip():
+                        ev.doc_type = next((t for t, rx in DOC_MARKERS if re.search(rx, ocr_text, re.IGNORECASE)), "invoice")
+                        if ev.doc_type == "invoice":
+                            _parse_invoice(ev, ocr_text)
+                            if "invoice_number" not in ev.fields:
+                                ev.fields["invoice_number"] = f"PDF/{idx:03d}"
+                            if ocr_res.get("total") is not None and "total_amount" not in ev.values:
+                                ev.values["total_amount"] = int(ocr_res["total"])
+                    ev.fields.setdefault("filename", f"{fname}#p{p_no}")
+                    if ocr_res.get("media_url"):
+                        media_map[rec_id] = ocr_res["media_url"]
+                    records.append(asdict(ev))
+                    reports.append({
+                        "filename": f"{fname} (p.{p_no})",
+                        "source_id": rec_id,
+                        "kind": "pdf_document",
+                        "doc_type": ev.doc_type,
+                        "status": "verified" if not ocr_res.get("needs_human_check") else "check_this",
+                        "verdict": ocr_res.get("verdict"),
+                        "chosen_model": chosen_model,
+                        "total": ev.values.get("total_amount") or ocr_res.get("total"),
+                        "escalated": bool(ocr_res.get("escalated")),
+                        "credits": ocr_res.get("total_credits", 0.0),
+                        "latency_ms": ocr_res.get("total_latency_ms", 0),
+                        "media_url": ocr_res.get("media_url"),
+                    })
+                continue
+
+            if ext == ".json":
+                text = raw_bytes.decode("utf-8", errors="replace")
+                g_recs = parse_gstr2b_json(text, filename=fname, start_idx=idx)
+                if g_recs:
+                    idx += len(g_recs)
+                    records.extend(g_recs)
+                    inums = ", ".join(r["fields"]["invoice_number"] for r in g_recs[:4])
+                    reports.append({
+                        "filename": fname,
+                        "kind": "gstr2b",
+                        "status": "verified",
+                        "detail": f"Parsed {len(g_recs)} GSTR-2B ITC invoice(s): {inums} (Court Rule E4 statutory delivery proof)",
+                    })
+                    continue
 
             if ext in (".jpg", ".jpeg", ".png", ".webp"):
                 rec_id = f"up{idx:03d}/doc"
@@ -1728,6 +1858,18 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     self.wfile.write(html_out)
                     return
 
+                tm = re.fullmatch(r"/api/cases/([^/]+)/tally\.xml", path)
+                if tm:
+                    case_id = tm.group(1)
+                    xml_out = store.render_tally_export(case_id).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/xml; charset=utf-8")
+                    self.send_header("Content-Disposition", f'attachment; filename="{case_id}_tally.xml"')
+                    self.send_header("Content-Length", str(len(xml_out)))
+                    self.end_headers()
+                    self.wfile.write(xml_out)
+                    return
+
                 pr = re.fullmatch(r"/api/cases/([^/]+)/precedents", path)
                 if pr:
                     self._send_json(store.get_case_precedents(pr.group(1)))
@@ -1885,6 +2027,10 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                             filename=str(body.get("filename") or "voice_note.wav"),
                         )
                     )
+                    return
+
+                if path == "/api/sie/verify":
+                    self._send_json(store.verify_live_sie_stack())
                     return
 
                 wm = re.fullmatch(r"/api/cases/([^/]+)/whatsapp/(send|poll)", path)

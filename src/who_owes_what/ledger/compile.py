@@ -298,6 +298,16 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
                 if r.get("values", {}).get("rejected_by_recipient") is False:
                     line.proof.add(Proof.EWAY_BILL_UNREJECTED)
 
+        elif doc_type == "gstr2b":
+            q = f"{r.get('fields', {}).get('invoice_number', '')} {r.get('text', '')}".strip()
+            m = match_invoice_ref(q, inv_refs, amount=r.get("values", {}).get("total_amount"))
+            matches.append(MatchRecord(r["id"], "ref_to_invoice", q[:80], m))
+            if m.matched and m.target_id in inv_lines:
+                line = inv_lines[m.target_id]
+                _add_source(line, r["id"])
+                if r.get("values", {}).get("itc_available", True):
+                    line.proof.add(Proof.BUYER_GST_RETURN)
+
         elif doc_type == "bilty":
             consignor = (r.get("fields", {}).get("consignor") or "").lower()
             is_return = (

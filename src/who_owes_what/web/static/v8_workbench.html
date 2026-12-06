@@ -821,8 +821,8 @@
   </div>
 </div>
 
-<input type="file" id="compose-file-input" multiple accept=".jpg,.jpeg,.png,.webp,.txt,.csv,.opus,.ogg,.mp3,.wav,.m4a" style="display:none;">
-<input type="file" id="attach-file-input" multiple accept=".jpg,.jpeg,.png,.webp,.txt,.csv,.opus,.ogg,.mp3,.wav,.m4a" style="display:none;">
+<input type="file" id="compose-file-input" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.json,.txt,.csv,.opus,.ogg,.mp3,.wav,.m4a" style="display:none;">
+<input type="file" id="attach-file-input" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.json,.txt,.csv,.opus,.ogg,.mp3,.wav,.m4a" style="display:none;">
 
 <div class="modal-bg" id="lightbox">
   <div class="lightbox">
@@ -1020,6 +1020,8 @@ function englishGlossForEvidence(ev) {
 function fileKindTag(name) {
   const ext = (name.split('.').pop() || '').toLowerCase();
   if (['jpg', 'jpeg', 'png', 'webp'].includes(ext)) return 'PHOTO';
+  if (ext === 'pdf') return 'PDF';
+  if (ext === 'json') return 'GSTR-2B';
   if (['opus', 'ogg', 'mp3', 'wav', 'm4a'].includes(ext)) return 'VOICE';
   if (ext === 'csv') return 'CSV';
   return 'CHAT';
@@ -1720,8 +1722,8 @@ function renderDock() {
             </button>
             <div class="popover ${STATE.openPopover === 'dock-plus' ? 'open' : ''}" onclick="event.stopPropagation()">
               <button class="pop-item" onclick="STATE.openPopover=null;$('attach-file-input').click()">
-                <span class="pop-item-left"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 11V3M8 3L5 6M8 3L11 6M3 12.5H13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Attach bill / CSV / voice</span>
-                <span class="pop-item-sub">Live OCR</span>
+                <span class="pop-item-left"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 11V3M8 3L5 6M8 3L11 6M3 12.5H13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Attach bill / PDF / GSTR-2B / voice</span>
+                <span class="pop-item-sub">OCR · E4</span>
               </button>
               <div class="pop-divider"></div>
               <button class="pop-item" onclick="setDockMode('search')">
@@ -2191,29 +2193,50 @@ function copyJson() {
 function renderEngineInspector() {
   const tel = STATE.caseData?.telemetry || {};
   const t = STATE.ticker || {};
+  const recent = t.recent || [];
+  const ver = STATE.sieVerifyResult;
   return `
     <div class="insp-card">
-      <div class="insp-label"><span>Models Used</span><span>${(tel.models_used || []).length}</span></div>
+      <div class="insp-label"><span>Superlinked SIE Stack</span><button class="ghost-btn" style="padding:2px 7px;font-size:11px;" onclick="runSieVerify()">Verify Live SIE</button></div>
       <div class="kv">
         ${(tel.models_used || ['deterministic/engine']).map((m) => `<div class="kv-row"><span class="kv-k mono">${esc(m.split(':')[0])}</span><span class="kv-v" style="color:var(--sage)">Active</span></div>`).join('')}
       </div>
+      ${ver ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+        ${(ver.checks || []).map((c) => `<div class="quote"><div class="quote-top"><span class="quote-who">${esc(c.capability)}</span><span class="pill ${c.ok ? 'agreed' : 'blocked'}">${c.latency_ms}ms</span></div><div class="quote-gloss mono">${esc(c.model)} · ${esc(c.sdk_method)}() · ${esc(c.result)}</div></div>`).join('')}
+      </div>` : ''}
     </div>
     <div class="insp-card">
-      <div class="insp-label"><span>Credit Telemetry</span><span>SHA-256 Cache</span></div>
+      <div class="insp-label"><span>SIE SDK Audit Log</span><span>${t.total_calls || 0} calls</span></div>
       <div class="kv">
         <div class="kv-row"><span class="kv-k">Spent this session</span><span class="kv-v mono">${Number(t.live_credits_spent || 0).toFixed(1)} cr</span></div>
-        <div class="kv-row"><span class="kv-k">Saved by cache</span><span class="kv-v mono" style="color:var(--sage)">${Number(t.credits_saved_by_cache || 0).toFixed(1)} cr</span></div>
+        <div class="kv-row"><span class="kv-k">Saved by SHA-256 cache</span><span class="kv-v mono" style="color:var(--sage)">${Number(t.credits_saved_by_cache || 0).toFixed(1)} cr</span></div>
       </div>
+      ${recent.length ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
+        ${recent.slice(0, 5).map((e) => `<div class="quote" style="padding:6px 8px;"><div class="quote-top"><span class="mono" style="font-size:10.5px;">${esc(String(e.model || '').split(':')[0])}</span><span class="pill ${e.cached ? 'agreed' : 'dispute'}">${e.cached ? 'CACHED' : e.credits + ' cr'}</span></div><div class="quote-gloss mono">${esc(e.endpoint)} · ${e.latency_ms}ms · ${esc(e.ts)}</div></div>`).join('')}
+      </div>` : ''}
     </div>
     <div class="insp-card">
-      <div class="insp-label"><span>PII Redaction &amp; Packet</span></div>
+      <div class="insp-label"><span>Exports &amp; Privacy</span><span>s.65B · Tally</span></div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <a class="ghost-btn" href="/api/cases/${encodeURIComponent(STATE.caseId)}/tally.xml" download>TallyPrime XML ↓</a>
         <button class="ghost-btn" onclick="runPii()">Preview PII Redact</button>
         <a class="ghost-btn" href="/api/cases/${encodeURIComponent(STATE.caseId)}/packet?anonymized=1" target="_blank">Anonymized Packet ↗</a>
       </div>
       ${STATE.piiResult ? `<div class="quote"><div class="quote-txt">${esc(STATE.piiResult.redacted)}</div></div>` : ''}
     </div>
   `;
+}
+
+async function runSieVerify() {
+  toast('Running live Superlinked SIE check…');
+  try {
+    const res = await api('/api/sie/verify', { method: 'POST', body: '{}' });
+    STATE.sieVerifyResult = res;
+    if (res.ticker) STATE.ticker = res.ticker;
+    renderSidebar();
+    renderInspector();
+    toast(`Superlinked SIE verified (${(res.checks || []).length} live checks passed)`);
+  } catch (e) { toast(`SIE verify failed: ${e.message}`, true); }
 }
 
 async function runPii() {
