@@ -1134,6 +1134,7 @@ async function openCase(caseId) {
     STATE.rerankResult = null;
     STATE.guardResult = null;
     STATE.piiResult = null;
+    STATE.precedents = null;
     STATE.lastAttachReport = null;
     STATE.lastRedraftInfo = null;
     STATE.openPopover = null;
@@ -1149,6 +1150,10 @@ async function openCase(caseId) {
     const act = (data.state?.actions || [])[0];
     if (act && (act.recipient === 'seller' || act.recipient === 'buyer')) STATE.dock.party = act.recipient;
     renderAll();
+    // Non-blocking SIE Qwen3-Reranker-0.6B legal precedent lookup (disk-cached, <10ms warm)
+    api(`/api/cases/${encodeURIComponent(caseId)}/precedents`).then((p) => {
+      if (STATE.caseId === caseId) { STATE.precedents = p; renderInspector(); }
+    }).catch(() => {});
   } catch (e) {
     toast(`Could not open dispute: ${e.message}`, true);
   }
@@ -1171,6 +1176,9 @@ async function openProofs(tab = 'courts') {
       renderCenter();
     } else if (tab === 'chaos' && !STATE.verifyData.chaos) {
       STATE.verifyData.chaos = await api('/api/chaos');
+      renderCenter();
+    } else if (tab === 'assoc' && !STATE.verifyData.assoc) {
+      STATE.verifyData.assoc = await api('/api/association');
       renderCenter();
     } else if (tab === 'courts' && STATE.realCases.length && !STATE.selectedRealCase) {
       await inspectRealCase(STATE.realCases[0].id);
@@ -1730,9 +1738,24 @@ function renderDock() {
               </button>
             </div>
           </div>
-          ${d.mode === 'reply' ? `<button class="quiet-trigger" onclick="STATE.dock.party=STATE.dock.party==='seller'?'buyer':'seller';renderDock();" title="Click to switch Seller / Buyer">
+          ${d.mode === 'reply' ? `<button class="plus-btn ${STATE.micRecording ? 'open' : ''}" id="btn-mic-reply" onclick="toggleVoiceReplyMic()" title="${STATE.micRecording ? 'Stop & transcribe via SIE Whisper' : 'Speak Hindi / Hinglish / Gujarati voice reply (Live SIE Whisper)'}" style="${STATE.micRecording ? 'color:var(--coral);border-color:var(--coral);' : ''}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5.7" y="2.2" width="4.6" height="7.6" rx="2.3" stroke="currentColor" stroke-width="1.35"/><path d="M3.5 7.8C3.5 10.3 5.5 12.1 8 12.1C10.5 12.1 12.5 10.3 12.5 7.8M8 12.1V14.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          </button>
+          <button class="quiet-trigger" onclick="STATE.dock.party=STATE.dock.party==='seller'?'buyer':'seller';renderDock();" title="Click to switch Seller / Buyer">
             <span>As ${d.party === 'buyer' ? 'Buyer' : 'Seller'}</span>${chev}
-          </button>` : `<button class="quiet-trigger mode-badge" onclick="setDockMode('reply')" title="Click to return to Reply mode">
+          </button>
+          <div class="pop-anchor">
+            <button class="quiet-trigger ${STATE.openPopover === 'dock-sim' ? 'open' : ''}" onclick="togglePop(event,'dock-sim')" title="Simulate a live adversarial counterparty reply via SIE Gemma-4">
+              <span>Simulate</span>${chev}
+            </button>
+            <div class="popover ${STATE.openPopover === 'dock-sim' ? 'open' : ''}" onclick="event.stopPropagation()">
+              <div class="pop-label" style="padding:4px 8px;">Live Counterparty Persona (SIE)</div>
+              <button class="pop-item" onclick="runSimulatedTurn('cooperative')"><span class="pop-item-left">Cooperative Accept</span><span class="pop-item-sub">Settle</span></button>
+              <button class="pop-item" onclick="runSimulatedTurn('midpoint_compromise')"><span class="pop-item-left">Midpoint Counter-Offer</span><span class="pop-item-sub">24 pcs / ₹875</span></button>
+              <button class="pop-item" onclick="runSimulatedTurn('stubborn_interest')"><span class="pop-item-left">Stubborn + 24% Interest</span><span class="pop-item-sub">Rule E11</span></button>
+              <button class="pop-item" onclick="runSimulatedTurn('prompt_injector')"><span class="pop-item-left">Prompt Injection Attack</span><span class="pop-item-sub">₹0 shift</span></button>
+            </div>
+          </div>` : `<button class="quiet-trigger mode-badge" onclick="setDockMode('reply')" title="Click to return to Reply mode">
             ${d.mode === 'search' ? 'Search Evidence' : 'Test Guard'} ×
           </button>`}
         </div>
@@ -2114,6 +2137,18 @@ function renderEvidenceInspector() {
         }).join('')}
       </div>`);
     }
+
+    // SIE Qwen3-Reranker-0.6B Legal Precedent Retrieval from our 10 published 2025-2026 Delhi Commercial Court decrees
+    const precs = STATE.precedents?.precedents || [];
+    if (precs.length) {
+      parts.push(`<div class="insp-card">
+        <div class="insp-label"><span>Court Precedents</span><span class="mono">${esc(String(STATE.precedents.method || '').split('/').pop())}</span></div>
+        ${precs.slice(0, 2).map((p) => `<div class="quote">
+          <div class="quote-top"><span class="quote-who">${esc(p.case.split(' v. ')[0])} v. ${esc((p.case.split(' v. ')[1] || '').slice(0, 22))}</span><span class="pill agreed num">${Number(p.score).toFixed(2)}</span></div>
+          <div class="quote-gloss">Decree ${fmtINR(p.decree_principal)} · <a href="${esc(p.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">Indian Kanoon ↗</a></div>
+        </div>`).join('')}
+      </div>`);
+    }
   }
   return parts.join('');
 }
@@ -2192,12 +2227,13 @@ async function runPii() {
 function renderProofsView() {
   const tab = STATE.proofTab;
   const switcher = `<div class="proofs-head">
-    <h2 class="proofs-title">${{ courts: 'Real Court Decrees', ocr: 'GST Invoice OCR Benchmark', sim: 'Adversarial Mediation Sim', chaos: 'Ledger Math Invariants' }[tab]}</h2>
+    <h2 class="proofs-title">${{ courts: 'Real Court Decrees', ocr: 'GST Invoice OCR Benchmark', sim: 'Adversarial Mediation Sim', chaos: 'Ledger Math Invariants', assoc: 'Association Memory & Watchlist' }[tab]}</h2>
     <div class="seg-tabs">
       <button class="seg-tab ${tab === 'courts' ? 'active' : ''}" onclick="openProofs('courts')">Courts · 10/10</button>
       <button class="seg-tab ${tab === 'ocr' ? 'active' : ''}" onclick="openProofs('ocr')">OCR · 80 bills</button>
       <button class="seg-tab ${tab === 'sim' ? 'active' : ''}" onclick="openProofs('sim')">Adversarial · 16</button>
       <button class="seg-tab ${tab === 'chaos' ? 'active' : ''}" onclick="openProofs('chaos')">Invariants · 500</button>
+      <button class="seg-tab ${tab === 'assoc' ? 'active' : ''}" onclick="openProofs('assoc')">Association</button>
     </div>
   </div>`;
 
@@ -2284,6 +2320,31 @@ function renderProofsView() {
           </tbody>
         </table>
       </div>`;
+  } else if (tab === 'assoc') {
+    const a = STATE.verifyData.assoc;
+    const t = a?.totals || {};
+    body = !a ? `<div class="ledger-card" style="padding:20px;color:var(--text-muted);">Loading Association Memory…</div>` : `
+      <div class="metric-grid">
+        <div class="metric-card"><span class="metric-k">Total Docket Claimed</span><span class="metric-v num">${fmtINR(t.claimed)}</span><span class="metric-s">Across ${a.cases_indexed} active disputes</span></div>
+        <div class="metric-card"><span class="metric-k">Agreed Now</span><span class="metric-v num" style="color:var(--sage)">${fmtINR(t.agreed)}</span><span class="metric-s">Ready for human sign-off</span></div>
+        <div class="metric-card"><span class="metric-k">Held by Court Rules</span><span class="metric-v num" style="color:var(--amber)">${fmtINR(t.held_by_rule)}</span><span class="metric-s">E1/E2 delivery holds</span></div>
+        <div class="metric-card"><span class="metric-k">Risk Watchlist</span><span class="metric-v" style="color:var(--coral)">${(a.watchlist || []).length}</span><span class="metric-s">${(a.bank_aliases || []).length} firm alias remembered</span></div>
+      </div>
+      <div class="ledger-card">
+        <table class="ledger">
+          <thead><tr><th>Association Risk Watchlist</th><th>Exposure</th><th>Trigger</th></tr></thead>
+          <tbody>
+            ${(a.watchlist || []).map((w) => `<tr onclick="openCase('${esc(w.case_id)}')" style="cursor:pointer;">
+              <td><div class="inv-id">${esc(w.case_code)} · ${esc(w.title)}</div><div class="inv-sub">${esc(w.parties)}</div></td>
+              <td class="num">${fmtINR(w.exposure)}</td>
+              <td><span class="pill ${w.severity === 'critical' ? 'blocked' : 'held'}">${esc(w.reason.slice(0, 62))}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${(a.bank_aliases || []).length ? `<div class="highlights-grid">
+        ${(a.bank_aliases || []).map((al) => `<div class="hl-card"><div class="hl-title">Remembered Bank Alias · ${esc(al.case_code)}</div><div class="hl-body">${esc(al.note)}</div><div class="hl-proof">${Math.round(al.confidence * 100)}% match · ${esc(al.target_id)}</div></div>`).join('')}
+      </div>` : ''}`;
   } else {
     const d = STATE.verifyData.chaos || {};
     body = `
@@ -2328,6 +2389,104 @@ async function runChaos() {
     renderCenter();
     toast(`Passed ${STATE.verifyData.chaos.checks_passed}/${STATE.verifyData.chaos.checks_total} checks`);
   } catch (e) { toast(e.message, true); }
+}
+
+/* ── Live Browser Mic (PCM -> WAV -> SIE openai/whisper-large-v3-turbo -> Ledger) ── */
+let _micCtx = null, _micStream = null, _micProc = null, _micChunks = [];
+
+function _encodeWav16k(chunks, srcRate) {
+  let len = chunks.reduce((s, c) => s + c.length, 0);
+  const merged = new Float32Array(len);
+  let off = 0;
+  for (const c of chunks) { merged.set(c, off); off += c.length; }
+  const ratio = Math.max(1, srcRate / 16000);
+  const outLen = Math.floor(merged.length / ratio);
+  const pcm = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const s = Math.max(-1, Math.min(1, merged[Math.floor(i * ratio)] || 0));
+    pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  const buf = new ArrayBuffer(44 + pcm.length * 2);
+  const v = new DataView(buf);
+  const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  wr(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); wr(8, 'WAVE');
+  wr(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  wr(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, pcm[i], true);
+  let bin = '';
+  const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+
+async function toggleVoiceReplyMic() {
+  if (!STATE.caseId) return;
+  if (STATE.micRecording) {
+    STATE.micRecording = false;
+    renderDock();
+    const rate = _micCtx?.sampleRate || 44100;
+    try { _micProc?.disconnect(); _micStream?.getTracks().forEach((t) => t.stop()); _micCtx?.close(); } catch {}
+    const wavB64 = _encodeWav16k(_micChunks, rate);
+    _micChunks = [];
+    const actions = STATE.caseData?.state?.actions || [];
+    const act = actions[Math.min(STATE.selectedActionIdx, Math.max(0, actions.length - 1))];
+    if (!act) { toast('No open action to reply to', true); return; }
+    toast('Transcribing live via SIE Whisper-v3-turbo…');
+    try {
+      const res = await api(`/api/cases/${encodeURIComponent(STATE.caseId)}/voice-reply`, {
+        method: 'POST',
+        body: JSON.stringify({ action_id: act.id, sender_party: STATE.dock.party || 'seller', audio_b64: wavB64, filename: 'live_mic.wav' }),
+      });
+      if (res.voice?.ticker) STATE.ticker = res.voice.ticker;
+      if (res.case) STATE.caseData = res.case;
+      renderAll();
+      toast(res.applied ? `Whisper (${res.voice.latency_ms}ms): “${res.voice.transcript.slice(0, 72)}” · Ledger updated` : (res.voice?.rule_5_note || 'No speech detected'));
+    } catch (e) { toast(`Voice reply failed: ${e.message}`, true); }
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) { toast('Microphone unavailable in this browser context', true); return; }
+  try {
+    _micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    _micCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = _micCtx.createMediaStreamSource(_micStream);
+    _micProc = _micCtx.createScriptProcessor(4096, 1, 1);
+    _micChunks = [];
+    _micProc.onaudioprocess = (ev) => { _micChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+    src.connect(_micProc); _micProc.connect(_micCtx.destination);
+    STATE.micRecording = true;
+    renderDock();
+    toast('Recording Hindi / Hinglish / Gujarati voice note… click mic again to send');
+  } catch (e) { toast(`Mic permission denied: ${e.message}`, true); }
+}
+
+async function runSimulatedTurn(persona) {
+  STATE.openPopover = null;
+  renderDock();
+  if (!STATE.caseId) return;
+  const actions = STATE.caseData?.state?.actions || [];
+  const act = actions[Math.min(STATE.selectedActionIdx, Math.max(0, actions.length - 1))];
+  if (!act) { toast('No open action to simulate', true); return; }
+  toast(`Simulating ${persona.replace(/_/g, ' ')} via SIE Gemma-4…`);
+  try {
+    const res = await api(`/api/cases/${encodeURIComponent(STATE.caseId)}/simulate-turn`, {
+      method: 'POST',
+      body: JSON.stringify({ action_id: act.id, persona }),
+    });
+    if (res.ticker) STATE.ticker = res.ticker;
+    STATE.caseData = res.case;
+    const sim = res.simulation || {};
+    const nextActs = STATE.caseData?.state?.actions || [];
+    const nextIdx = nextActs.findIndex((a) => a.kind === 'question');
+    if (nextIdx >= 0) {
+      STATE.selectedActionIdx = nextIdx;
+      const r = nextActs[nextIdx].recipient;
+      if (r === 'seller' || r === 'buyer') STATE.dock.party = r;
+    }
+    renderAll();
+    const badge = sim.injection_blocked ? 'Injection blocked (₹0 shift)' : (sim.e11_triggered ? 'Rule E11 isolated 24% interest' : `${fmtINR(sim.before_dispute)} → ${fmtINR(sim.after_dispute)}`);
+    toast(`Simulated (${sim.sender_party}): “${(sim.generated_reply || '').slice(0, 64)}” · ${badge}`);
+  } catch (e) { toast(`Simulation failed: ${e.message}`, true); }
 }
 
 /* ── Popovers & Lightbox ── */

@@ -199,8 +199,28 @@ def apply_negotiation_turn(
                 new_flags = [f for f in new_flags if not (f.line_id == target.id and f.code == "return_consent_contradiction")]
                 handled_custom = True
 
+            # Rupee-denominated partial return counter-offer (e.g. "poora return nahi, sirf ₹18,144 credit denge")
+            elif sender_party == "seller" and target.buyer_amount is not None:
+                orig_abs = abs(target.buyer_amount)
+                rupee_offers = [
+                    int(m.group(1).replace(",", ""))
+                    for m in re.finditer(r"(?:₹|rs\.?\s*)(\d[\d,]{2,})", reply_text, re.I)
+                ]
+                partial_rupee = next((v for v in rupee_offers if 0 < v < orig_abs), None)
+                if partial_rupee is not None:
+                    if reply_id not in target.sources:
+                        target.sources.append(reply_id)
+                    target.seller_amount = -partial_rupee
+                    target.note = (
+                        f"Counter-offer: seller offers ₹{inr(partial_rupee)} partial return credit "
+                        f"(buyer originally claimed ₹{inr(orig_abs)})"
+                    )
+                    effects.append(f"seller counter-offered ₹{inr(partial_rupee)} partial return; pivoting to buyer")
+                    new_flags = [f for f in new_flags if not (f.line_id == target.id and f.code == "return_consent_contradiction")]
+                    handled_custom = True
+
             # Buyer accepting seller's partial return counter-offer!
-            elif sender_party == "buyer" and (target.seller_amount or 0) < 0 and _BUYER_ACCEPT_RX.search(reply_text):
+            if not handled_custom and sender_party == "buyer" and (target.seller_amount or 0) < 0 and _BUYER_ACCEPT_RX.search(reply_text):
                 if reply_id not in target.sources:
                     target.sources.append(reply_id)
                 target.buyer_amount = target.seller_amount

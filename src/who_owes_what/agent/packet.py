@@ -17,6 +17,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any
 
+from ..ledger.precedents import rank_court_precedents
 from .intel import anonymize_brief
 from .loop import AgentState, inr
 
@@ -45,6 +46,7 @@ def render_settlement_packet(
     *,
     meta: dict[str, Any] | None = None,
     anonymize: bool = False,
+    precedents: list[dict[str, Any]] | None = None,
 ) -> str:
     """Render a print-ready HTML Panch Panel Settlement & s.65B Audit Packet."""
     meta = meta or {}
@@ -138,6 +140,15 @@ def render_settlement_packet(
         for a in state.actions
     )
 
+    prec_list = precedents if precedents is not None else rank_court_precedents(state, top_k=3, use_sie=False)["precedents"]
+    prec_rows = "".join(
+        f"<tr><td><strong>{_e(p['case'])}</strong><div class='muted'>{_e(p.get('court', ''))}</div></td>"
+        f"<td>{_e(p.get('summary', '')[:200])}{'…' if len(p.get('summary', '')) > 200 else ''}</td>"
+        f"<td class='num'>₹{inr(p.get('decree_principal', 0))}</td>"
+        f"<td><a href='{_e(p.get('source_url', '#'))}' target='_blank' rel='noopener'>Indian Kanoon ↗</a></td></tr>"
+        for p in prec_list
+    )
+
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -225,6 +236,12 @@ def render_settlement_packet(
   <table>
     <thead><tr><th>Exhibit Category</th><th class="num">Count</th><th>Sample Source IDs</th><th>Court Admissibility Requirement (Rule E8)</th></tr></thead>
     <tbody>{sec65b_rows}</tbody>
+  </table>
+
+  <h2>5. Applicable Commercial Court Precedents (2025–2026)</h2>
+  <table>
+    <thead><tr><th>Published Judgment</th><th>Principle &amp; Holding</th><th class="num">Decreed Principal</th><th>Citation</th></tr></thead>
+    <tbody>{prec_rows}</tbody>
   </table>
 
   <div class="sig-grid">

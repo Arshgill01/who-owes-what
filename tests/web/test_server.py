@@ -306,3 +306,56 @@ def test_v8_workbench_compose_and_attach_api(server_url):
     assert st == 200
     assert attached["attachments_report"][0]["kind"] == "statement"
     assert len(attached["case"]["evidence_list"]) > len(composed["evidence_list"])
+
+
+def test_precedents_association_voice_and_simulate_turn_api(server_url):
+    import base64
+
+    # 1. Legal precedent retrieval on C2 (unsigned bilties) + cited in Section 65B packet
+    st, raw_p, _ = _get(f"{server_url}/api/cases/c2_unsigned_bilties/precedents")
+    assert st == 200
+    precs = json.loads(raw_p)
+    assert len(precs["precedents"]) == 3
+    assert all("indiankanoon.org" in p["source_url"] for p in precs["precedents"])
+
+    st, pkt, _ = _get(f"{server_url}/api/cases/c2_unsigned_bilties/packet")
+    assert st == 200 and b"Applicable Commercial Court Precedents" in pkt
+
+    # 2. Cross-case Association Memory graph
+    st, raw_a, _ = _get(f"{server_url}/api/association")
+    assert st == 200
+    assoc = json.loads(raw_a)
+    assert assoc["cases_indexed"] >= 5
+    assert assoc["totals"]["claimed"] > 1000000
+    assert any(w["case_code"] == "C5" and w["severity"] == "critical" for w in assoc["watchlist"])
+
+    # 3. Simulate adversarial personas on C1 (Rule E11 interest, prompt injection, midpoint compromise)
+    _post(f"{server_url}/api/cases/c1_seasonal_return/reset", {})
+    _, raw_c1, _ = _get(f"{server_url}/api/cases/c1_seasonal_return")
+    ret_q = next(a for a in json.loads(raw_c1)["state"]["actions"] if a["line_id"] == "RET-L-2207")
+
+    st, sim_inj = _post(
+        f"{server_url}/api/cases/c1_seasonal_return/simulate-turn",
+        {"action_id": ret_q["id"], "persona": "prompt_injector"},
+    )
+    assert st == 200 and sim_inj["simulation"]["injection_blocked"] is True
+    assert sim_inj["simulation"]["after_dispute"] == sim_inj["simulation"]["before_dispute"]
+
+    st, sim_e11 = _post(
+        f"{server_url}/api/cases/c1_seasonal_return/simulate-turn",
+        {"action_id": ret_q["id"], "persona": "stubborn_interest"},
+    )
+    assert st == 200 and sim_e11["simulation"]["e11_triggered"] is True
+    assert sim_e11["simulation"]["after_dispute"] == sim_e11["simulation"]["before_dispute"]
+
+    st, sim_mid = _post(
+        f"{server_url}/api/cases/c1_seasonal_return/simulate-turn",
+        {"action_id": ret_q["id"], "persona": "midpoint_compromise"},
+    )
+    assert st == 200 and sim_mid["simulation"]["after_dispute"] == 24444
+    _post(f"{server_url}/api/cases/c1_seasonal_return/reset", {})
+
+    # 4. Audio transcribe endpoint (offline-safe schema check)
+    tiny_wav = base64.b64encode(b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 28).decode("ascii")
+    st, tr = _post(f"{server_url}/api/transcribe", {"audio_b64": tiny_wav, "filename": "test.wav"})
+    assert st == 200 and "rule_5_note" in tr and tr["media_url"].startswith("/api/media/uploads/")
