@@ -1,0 +1,66 @@
+{
+  "case": "Reeta Agarwal (prop. M/s Rachna Sarees) v. Jatinder Gupta (prop. M/s Royal Exports)",
+  "court": "District Judge (Commercial Court)-13, Central, Tis Hazari, Delhi. CS(COMM.) 1611/2023, decided 24.07.2025",
+  "source_url": "https://indiankanoon.org/doc/184185757/",
+  "provenance": "Real public judgment read in full on Indian Kanoon. Every rupee transcribed verbatim from paragraphs 1, 26, 37, 40-41, 45-47.",
+  "summary": "Chandni Chowk fabric seller claims Rs 4,48,089 (Rs 3,10,387 principal across 45 invoices from 2008-2016 + Rs 1,37,702 pre-suit interest @12%). Buyer's signed balance confirmation dated 31.03.2018 (extended by 16.03.2020 part payment & 10.07.2020 cheque) saves only the 9 invoices within 3 years prior to 31.03.2018 (Rs 1,51,759); pre-31.03.2015 invoices (Rs 1,58,628) are held time-barred under Rule E10 (Limitation Act Art. 14 & s.18). Deducting Rs 13,200 goods return (22.03.2016) and Rs 20,000 paid in s.138 NI Act compromise (plus disallowing unilateral 12% pre-suit interest under Rule E11), court decrees exact principal Rs 1,18,559 + 8% p.a.",
+  "expected": {
+    "claimed": 414889,
+    "agreed": 118559,
+    "held_by_rule": 296330,
+    "in_dispute": 0,
+    "unanswered": 0,
+    "court_decree_principal": 118559
+  },
+  "lines": [
+    {
+      "id": "INVOICES-WITHIN-LIMITATION-9",
+      "kind": "invoice",
+      "seller_amount": 151759,
+      "buyer_amount": 151759,
+      "date": "2015-12-18..2016-03-19",
+      "proof": ["buyer_admission"],
+      "sources": ["Ex.PW1/5", "Ex.PW1/6 (colly)"],
+      "note": "9 fabric invoices falling within 3 years prior to buyer's signed balance confirmation dated 31.03.2018 (para 37). Gross total Rs 1,51,759."
+    },
+    {
+      "id": "RETURN-2016-03-22",
+      "kind": "return",
+      "seller_amount": -13200,
+      "buyer_amount": -13200,
+      "date": "2016-03-22",
+      "against": ["INVOICES-WITHIN-LIMITATION-9"],
+      "sources": ["Ex.PW1/9"],
+      "note": "Returned goods credit conceded by PW1 in cross-examination (misbooked on debit side in ledger; deducted in para 40)."
+    },
+    {
+      "id": "PAY-S138-CHEQUES",
+      "kind": "payment",
+      "seller_amount": -20000,
+      "buyer_amount": -20000,
+      "date": "2024-01-09",
+      "against": ["INVOICES-WITHIN-LIMITATION-9"],
+      "sources": ["Ex.X", "Ex.Y"],
+      "note": "Principal portion of Rs 25,000 s.138 NI Act compromise (2 x Rs 10,000 dishonoured cheques; Rs 5,000 was litigation/compounding cost, para 40)."
+    },
+    {
+      "id": "PRE-2015-TIME-BARRED",
+      "kind": "invoice",
+      "seller_amount": 158628,
+      "buyer_amount": 0,
+      "date": "2008-09-18..2015-03-30",
+      "proof": ["buyer_admission"],
+      "sources": ["Ex.PW1/6 (colly)"],
+      "time_barred": true,
+      "note": "Remaining principal (3,10,387 - 1,51,759 = 1,58,628) from invoices older than 3 years before the 31.03.2018 acknowledgment. Barred under Rule E10 (Limitation Act Art. 14 & s.18, para 37)."
+    },
+    {
+      "id": "INT-12PCT-PRESUIT",
+      "kind": "unilateral_interest",
+      "seller_amount": 137702,
+      "buyer_amount": 0,
+      "sources": ["Plaint para 1"],
+      "note": "Unilateral 12% pre-suit interest up to 15.12.2023. Disallowed under Rule E11 (no interest agreement proved, para 45-46); court awarded 8% pendente lite on Rs 1,18,559."
+    }
+  ]
+}

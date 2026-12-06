@@ -1,0 +1,27 @@
+{
+  "case": "Sanjeela Fashions Pvt Ltd v. Taruna Bansal (prop. M/s Taruna Textiles)",
+  "court": "District Judge (Commercial Court)-11, Central, Tis Hazari, Delhi. CS Comm. 05/2022, decided 21.04.2025",
+  "source_url": "https://indiankanoon.org/doc/83279807/",
+  "provenance": "Real public judgment read in full on Indian Kanoon. Figures transcribed verbatim from paragraphs 2, 35, 38, 43-47.",
+  "summary": "Chandni Chowk ladies clothing wholesaler claims Rs 15,57,406 across 18 digital-printout invoices (11.04.2018-23.08.2018). None carry buyer receipt endorsement, Form 7/8 bilty, e-way bill, buyer GSTR-2B ITC proof, or s.65B/Order XI Rule 6 certificate. Court dismisses suit in full under s.31/33/39 Sale of Goods Act (Rule E1): standalone invoices do not prove delivery.",
+  "expected": {
+    "claimed": 1557406,
+    "agreed": 0,
+    "held_by_rule": 1557406,
+    "in_dispute": 0,
+    "unanswered": 0,
+    "court_decree_principal": 0
+  },
+  "lines": [
+    {
+      "id": "EX-PW1/5-18-INVOICES",
+      "kind": "invoice",
+      "seller_amount": 1557406,
+      "buyer_amount": 0,
+      "date": "2018-04-11..2018-08-23",
+      "proof": [],
+      "sources": ["Ex.PW1/5 (colly)"],
+      "note": "18 unsigned computer-generated invoices with no delivery receipt, no Form 7/8 bilty, no buyer GSTR-2B ITC evidence, and no s.65B certificate. Entire claim held back by Rule E1; suit dismissed."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "case": "M/s H.N.H. Escorts Garments v. M/s Half Shadow Films",
+  "court": "District Judge (Commercial Court Digital)-04, South, Saket, Delhi. CS(COMM) 429/2022, decided 29.05.2026",
+  "source_url": "https://indiankanoon.org/doc/65808375/",
+  "provenance": "Real public judgment read in full on Indian Kanoon. Figures transcribed verbatim from paragraphs 1, 3-4, 21-29.",
+  "summary": "Garment trader claims Rs 32,40,000 for 5,000 jeans relying on a receipt-cum-writing (12.10.2019) that omitted price/rate and a dishonoured Yes Bank cheque #586076 ('signature differ'), with zero invoices, zero delivery challan, zero Nitco Logistics bilty/LR, and zero e-way bill. Court dismisses suit in full (Rule E1): even an admitted agreement and dishonoured cheque cannot substitute for proof of actual delivery.",
+  "expected": {
+    "claimed": 3240000,
+    "agreed": 0,
+    "held_by_rule": 3240000,
+    "in_dispute": 0,
+    "unanswered": 0,
+    "court_decree_principal": 0
+  },
+  "lines": [
+    {
+      "id": "CONSIGNMENT-5000-JEANS",
+      "kind": "invoice",
+      "seller_amount": 3240000,
+      "buyer_amount": 0,
+      "date": "2019-10-12",
+      "proof": [],
+      "sources": ["Ex.PW1/1", "Ex.PW1/2"],
+      "note": "No tax invoice, no Nitco Logistics LR/bilty, no delivery challan, no e-way bill. Dishonoured security cheque alone did not establish delivery (para 23-29). Held back under Rule E1; suit dismissed."
+    }
+  ]
+}

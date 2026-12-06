@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -11,6 +12,11 @@ from typing import Any
 from .client import client
 
 CACHE = Path(".cache/sie")
+CACHE_ONLY = False
+
+
+def _is_cache_only() -> bool:
+    return CACHE_ONLY or os.environ.get("WHO_OWES_WHAT_DEMO_MODE", "").strip().lower() in ("1", "true", "yes")
 
 
 def _key(model: str, item: dict, kwargs: dict) -> str:
@@ -32,23 +38,35 @@ def extract(model: str, item: dict, **kwargs: Any) -> dict:
     path = CACHE / f"{_key(model, item, kwargs)}.json"
     if path.exists():
         return json.loads(path.read_text())
+    if _is_cache_only():
+        raise RuntimeError(f"SIE cache miss blocked in demo mode (WHO_OWES_WHAT_DEMO_MODE=1) for {model}")
+    t0 = time.perf_counter()
     for attempt in range(4):
         try:
             result = client(model).extract(model, item, **kwargs)
             break
         except Exception as e:  # transient serverless errors say "retry"
-            if attempt == 3 or "retry" not in str(e).lower():
+            if attempt == 3 or not any(w in str(e).lower() for w in ("retry", "timeout", "capacity", "503", "429", "502")):
                 what = {k: (str(v)[:80]) for k, v in item.items()}
                 raise RuntimeError(f"SIE {model} failed on {what}: {e}") from e
             time.sleep(2 * 2**attempt)
+    latency_ms = round((time.perf_counter() - t0) * 1000)
     err = (result.get("error") or {}).get("message", "") if isinstance(result.get("error"), dict) else ""
     if err and "does not match output_schema" in err:
         result = {"data": {}, "entities": []}  # GLiNER2 reports "nothing found" this way (HTTP 200)
     elif err:
         raise RuntimeError(f"SIE {model} error: {err}")
-    keep = {k: result.get(k) for k in ("data", "entities")}
+    keep = {
+        "data": result.get("data"),
+        "entities": result.get("entities"),
+        "usage": result.get("usage"),
+        "request": result.get("request"),
+        "latency_ms": latency_ms,
+    }
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp = path.with_suffix(f".{time.time_ns()}.tmp")
+    tmp.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp.replace(path)
     return json.loads(path.read_text())
 
 
@@ -57,19 +75,25 @@ def chat(model: str, messages: list[dict[str, str]], **kwargs: Any) -> str:
     path = CACHE / f"chat_{_key(model, {'messages': messages}, kwargs)}.json"
     if path.exists():
         return json.loads(path.read_text())["content"]
+    if _is_cache_only():
+        raise RuntimeError(f"SIE chat cache miss blocked in demo mode (WHO_OWES_WHAT_DEMO_MODE=1) for {model}")
+    t0 = time.perf_counter()
     for attempt in range(4):
         try:
             result = client(model).chat_completions(model, messages=messages, **kwargs)
             break
         except Exception as e:
-            if attempt == 3 or not any(w in str(e).lower() for w in ("retry", "timeout", "capacity", "503", "429")):
+            if attempt == 3 or not any(w in str(e).lower() for w in ("retry", "timeout", "capacity", "503", "429", "502")):
                 raise RuntimeError(f"SIE chat {model} failed: {e}") from e
             time.sleep(2 * 2**attempt)
+    latency_ms = round((time.perf_counter() - t0) * 1000)
     choices = result.get("choices") or []
     content = ((choices[0].get("message") or {}).get("content") or "").strip() if choices else ""
-    keep = {"content": content, "usage": result.get("usage")}
+    keep = {"content": content, "usage": result.get("usage"), "request": result.get("request"), "latency_ms": latency_ms}
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp = path.with_suffix(f".{time.time_ns()}.tmp")
+    tmp.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp.replace(path)
     return content
 
 

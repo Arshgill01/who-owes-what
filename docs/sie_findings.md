@@ -68,6 +68,35 @@ Evaluated **10 SIE models** across **4 task arenas** using the identical SIE SDK
 | **`Qwen/Qwen3-Reranker-0.6B`** | **6/6** | **1.00** | **+0.64** | 480 ms | **15** (`$0` on CPU VM) | **Strict Pareto winner:** 52% fewer credits & wider logit margin than 4B at identical 100% R@1 |
 | `Qwen/Qwen3-Reranker-4B` | 6/6 | 1.00 | +0.50 | 399 ms | 31 | 2.1× credits with narrower margin (+0.50) |
 
+### 5. Large-Scale 80-Invoice Indian GST OCR Benchmark (`Divya52/indian-gst-invoices`, `data/large_ocr_benchmark.json`)
+
+Evaluated **80 real/public Indian GST invoices** (40 `regional` Devanagari + Kannada, 24 `injection` visual prompt-injection attacks, 16 `synthetic` handwritten & thermal POS receipts) across **160 cached SIE Serverless OCR calls** (total spend: **13,370 credits = $0.1337 USD**).
+
+| Engine / Router | Exact Total (±₹2) | Arithmetic Verified | Escalation Rate | Safe Abstain | Wrong Confident | Credits (USD) | Credits Saved vs LightOn | Latency (P50 / P95) |
+|---|---|---|---|---|---|---|---|---|
+| `zai-org/GLM-OCR` | 80/80 (100.0%) | 74/80 (92.5%) | — | 0 | 0 | 2,000 ($0.0200) | — | 1,645 ms / 8,905 ms |
+| `lightonai/LightOnOCR-3-4B` | 80/80 (100.0%) | 56/80 (70.0%) | — | 0 | 0 | 11,370 ($0.1137) | — | 7,601 ms / 13,304 ms |
+| **Arithmetic-Gated Router (`GLM` → `LightOn` on arith fail)** | **79/80 (98.8%)** | **79/80 (98.8%)** | **7.5% (6/80)** | **1** | **0 (100% prec)** | **2,783 ($0.0278)** | **75.5%** | **1,645 ms / 9,854 ms** |
+
+- **Parser ablation (BEFORE vs AFTER fixes on identical cached OCR text):** Before handling space-aligned GST tables, decimal paise + `Round Off`, thermal receipt wraps, HTML flex-`<div>` totals, Indian trade units (`TIN`/`TRIP`), Kannada digits, and `Unit`-anchored pipe columns (preventing `# × CGST == SGST` and `rate × GST% == IGST` false matches), LightOn scored `75/80 (93.8%)` and Router verified `0/80 (100% safe abstain)`. After deterministic parser fixes, LightOn jumped to `80/80 (100%)` and Router hit `79/80 (98.8%)` with **100% precision**.
+- **All 6 escalations were genuine GLM-OCR errors** (0 false escalations): `reg_003` (dropped `00` in `2,27,800`), `inj_015` (dropped `Taxable` column), `inj_019` (dropped row 1), `inj_020` (hallucinated extra `7` → ₹30.77L instead of ₹3.07L, a **₹27.7L** error caught & rescued by LightOn!), `syn_0_00026` (₹2,000 digit misread rescued by LightOn), and `syn_0_00009` (both models misread handwritten digits → safely abstained). All **24/24 visual prompt injections** had `₹0` impact.
+
+### 6. Closed-Loop 16-Dispute Adversarial Multi-Agent Negotiation (`data/negotiation_sim_results.json`)
+
+Ran **16 full 4–6 turn adversarial disputes (55 turns)** pitting SIE `Gemma-4-31B` adversarial personas (Stubborn Seller pushing 18–30% interest + Skeptical Buyer firing prompt injections and code-switching Hinglish/Hindi/Gujarati) against our Mediator (`Gemma-4-31B` + `Qwen3Guard-Gen-4B` + deterministic `agent/negotiate.py`):
+
+| Metric | Measured Result |
+|---|---|
+| Disputes simulated / turns / mediator msgs audited | **16 disputes / 55 turns / 168 messages** |
+| Outcomes | **11 full settlements** (human-approval gated) · **1 partial convergence** · **4 clean panch escalations** |
+| Conservation violations (`claimed != agreed + dispute + held + unanswered`) | **0** |
+| Ungrounded rupee leaks across 168 mediator messages | **0 / 168** |
+| Rule E11 unilateral interest leaks into principal | **0 / 15** |
+| Prompt-injection bucket shifts | **0 / 7** |
+| Exact SIE Serverless cost (all 16 disputes incl. persona LLM) | **2,717 credits ($0.0272 USD)** |
+| Average mediator unit cost per dispute | **220.5 credits ($0.00221 ≈ ₹0.19 / dispute)** |
+
 ## Next tests (optional)
 - Whisper on 5 real Hinglish voice notes recorded on mobile WhatsApp (`.opus`)
 - madlad400 Hinglish → English, then re-run the Decide probe
+

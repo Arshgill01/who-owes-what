@@ -1,0 +1,36 @@
+{
+  "case": "M/s Suresh Apparels v. Anurag Jain (prop. Adinath Textiles)",
+  "court": "District Judge (Commercial Court)-02, Shahdara, Karkardooma, Delhi. CS(COMM) 66/2026, decided 11.07.2026",
+  "source_url": "https://indiankanoon.org/doc/174255156/",
+  "provenance": "Real public judgment read in full on Indian Kanoon. Figures transcribed verbatim from paragraphs 1, 2.2-2.3, 4, 11, 15-19.",
+  "summary": "Erode cloth supplier sues Gandhi Nagar Delhi buyer ex parte for Rs 4,06,454 (Rs 3,62,905 unpaid GST Tax Invoice No. 799 plus Rs 43,549 pre-suit interest @24% under Interest Invoice No. 92). Delivery proved via buyer's signature on third copy of invoice (15.06.2025), e-way bill, and buyer's GSTR-2B summoned from GST Dept (PW3). Court rejects unilateral 24% invoice interest under Rule E11 (awards 7% p.a.) and decrees exact principal Rs 3,62,905.",
+  "expected": {
+    "claimed": 406454,
+    "agreed": 0,
+    "held_by_rule": 43549,
+    "in_dispute": 0,
+    "unanswered": 362905,
+    "court_decree_principal": 362905
+  },
+  "lines": [
+    {
+      "id": "INV-799",
+      "kind": "invoice",
+      "seller_amount": 362905,
+      "buyer_amount": null,
+      "date": "2025-06-13",
+      "proof": ["buyer_signed_receipt", "eway_bill_unrejected", "buyer_gst_return"],
+      "sources": ["Ex.PW1/3 (colly)", "Ex.PW3/1 (colly)"],
+      "note": "GST Tax Invoice No. 799 (13.06.2025), signed in original by defendant on 15.06.2025, supported by e-way bill, consignment note, and summoned GSTR-2B/3B. Defendant proceeded ex parte."
+    },
+    {
+      "id": "INT-INV-92-24PCT",
+      "kind": "unilateral_interest",
+      "seller_amount": 43549,
+      "buyer_amount": null,
+      "date": "2026-01-25",
+      "sources": ["Ex.PW1/4 (colly)"],
+      "note": "Unilateral 24% p.a. pre-suit interest (13.06.2025-13.12.2025) appended on invoice T&C. Rejected under Rule E11 (s.34 CPC); court decreed principal Rs 3,62,905 with 7% p.a. interest."
+    }
+  ]
+}

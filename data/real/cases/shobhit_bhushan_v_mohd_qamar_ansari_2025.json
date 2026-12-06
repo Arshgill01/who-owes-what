@@ -1,0 +1,35 @@
+{
+  "case": "Shobhit Bhushan (prop. M/s Bhushan Apparels) v. Mohd. Qamar Ansari (prop. M/s R.Q. Garments)",
+  "court": "District Judge (Commercial Court)-04, Shahdara, Karkardooma, Delhi. CS(COMM) 227/2025, decided 17.11.2025",
+  "source_url": "https://indiankanoon.org/doc/53379249/",
+  "provenance": "Real public judgment read in full on Indian Kanoon. Figures transcribed from paragraphs 6-8, 21, 25, 28-29 (pre-suit interest Rs 1,79,816.54 rounded to integer rupee Rs 1,79,817; principal exact Rs 7,37,649).",
+  "summary": "Gandhi Nagar apparel wholesaler sues Sitapur buyer for Rs 9,17,466 (Rs 7,37,649 principal after part payments plus Rs 1,79,817 unilateral 18% pre-suit interest). Delivery proved by 25 invoices, e-way bills, transport goods receipts (GRs), and dishonoured SBI cheque #349747 for exact principal Rs 7,37,649 ('Funds Insufficient'). Court rejects unilateral 18% interest printed on unsigned invoices (Rule E11, awards 9% pendente lite) and decrees exact principal Rs 7,37,649.",
+  "expected": {
+    "claimed": 917466,
+    "agreed": 0,
+    "held_by_rule": 179817,
+    "in_dispute": 0,
+    "unanswered": 737649,
+    "court_decree_principal": 737649
+  },
+  "lines": [
+    {
+      "id": "BHUSHAN-LEDGER-PRINCIPAL",
+      "kind": "invoice",
+      "seller_amount": 737649,
+      "buyer_amount": null,
+      "date": "2023-05-17..2023-11-24",
+      "proof": ["eway_bill_unrejected", "bilty_signed"],
+      "sources": ["Ex.PW1/3..65", "Ex.PW1/66", "Ex.PW1/67"],
+      "note": "Closing principal after part payments (last Rs 50,000 on 17.01.2024), backed by e-way bills, GRs, and dishonoured cheque #349747 for Rs 7,37,649. Defendant failed to file WS (proceeded ex parte)."
+    },
+    {
+      "id": "INT-18PCT-UNSIGNED-INVOICES",
+      "kind": "unilateral_interest",
+      "seller_amount": 179817,
+      "buyer_amount": null,
+      "sources": ["Plaint para 6"],
+      "note": "Pre-suit interest @18% p.a. (Rs 1,79,816.54 rounded to Rs 1,79,817) printed on unsigned invoices. Disallowed under Rule E11; court decreed Rs 7,37,649 principal + 9% pendente lite interest."
+    }
+  ]
+}

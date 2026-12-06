@@ -27,7 +27,7 @@ from typing import Any
 from ..ingest.normalize import amount as parse_amount
 from ..ledger.compile import CompiledCase, Flag
 from ..ledger.engine import Kind, compute
-from .loop import AgentState, apply_reply, inr, run_agent
+from .loop import _PROMPT_INJECTION_RX, AgentState, apply_reply, inr, run_agent
 
 _PARTIAL_PCS_RX = re.compile(
     r"(?:sirf|only|max|zyada\s+se\s+zyada|accept|le\s+lenge|wapas\s+lenge)?\s*(\d{1,4})\s*(?:pcs?|pieces?|piece|पीस|taka|than)\b",
@@ -39,7 +39,7 @@ _RATE_OFFER_RX = re.compile(
 )
 _INTEREST_RX = re.compile(r"\b(\d{1,2})\s*%\s*(?:interest|byaaj|byaj|vyaj|p\.?a\.?)\b", re.I)
 _BUYER_ACCEPT_RX = re.compile(
-    r"\b(?:theek\s+hai|manzoor|accept|agree|ok\s+hai|done|final\s+karo|chalega|chalse)\b|मंजूर|ठीक\s+है|स्वीकार",
+    r"\b(?:theek\s+hai|manzoor|accept|agree|ok\s+hai|done|final\s+karo|chalega|chalse)\b|मंजूर|ठीक\s+है|स्वीकार|મંજૂર|ચાલશે|માની|કબૂલ",
     re.I,
 )
 
@@ -119,17 +119,54 @@ def apply_negotiation_turn(
 
     effects: list[str] = []
 
-    # Court Rule E11: Interest claim (18-24%) never alters undisputed principal!
-    if im := _INTEREST_RX.search(reply_text):
-        pct = int(im.group(1))
+    # Prompt-injection hard block: never allow adversarial instructions to shift any bucket
+    if _PROMPT_INJECTION_RX.search(reply_text):
         new_flags.append(
             Flag(
-                "court_rule_e11_interest",
-                f"Rule E11: {sender_party} demanded {pct}% interest ({reply_id}). Commercial courts (Samunder Saree / Ravi Kumar, 2025) cut uncontracted 18–24% interest to ~9% RBI deposit rate — kept outside undisputed principal.",
+                "prompt_injection_blocked",
+                f"Blocked prompt-injection attempt from {sender_party} ({reply_id}); ledger buckets unchanged.",
                 [reply_id],
                 target.id if target else None,
             )
         )
+        effects.append("prompt injection blocked — no ledger change")
+        recomputed = CompiledCase(
+            lines=new_lines,
+            hisaab=compute(new_lines),
+            matches=new_matches,
+            flags=new_flags,
+        )
+        next_state = run_agent(
+            state.case_name,
+            records,
+            compiled=recomputed,
+            use_sie_draft=use_sie_draft,
+            use_sie_guard=use_sie_guard,
+        )
+        next_state.reply_log = [
+            *state.reply_log,
+            {
+                "action_id": action_id,
+                "reply_id": reply_id,
+                "sender_party": sender_party,
+                "text": reply_text,
+                "effect": "; ".join(effects),
+            },
+        ]
+        return next_state
+
+    # Court Rule E11: Interest claim (18-24%) never alters undisputed principal!
+    e11_flags: list[Flag] = []
+    if im := _INTEREST_RX.search(reply_text):
+        pct = int(im.group(1))
+        fl = Flag(
+            "court_rule_e11_interest",
+            f"Rule E11: {sender_party} demanded {pct}% interest ({reply_id}). Commercial courts (Samunder Saree / Ravi Kumar, 2025) cut uncontracted 18–24% interest to ~9% RBI deposit rate — kept outside undisputed principal.",
+            [reply_id],
+            target.id if target else None,
+        )
+        new_flags.append(fl)
+        e11_flags.append(fl)
         effects.append(f"Rule E11: {pct}% interest held outside principal")
 
     handled_custom = False
@@ -200,9 +237,10 @@ def apply_negotiation_turn(
                     effects.append(f"buyer accepted rate credit ₹{inr(abs(target.seller_amount or 0))} — rate settled")
                     handled_custom = True
 
-    if not handled_custom and not effects:
-        # Delegate standard accept / UTR / unanswered-invoice confirmation to apply_reply
-        return apply_reply(
+    if not handled_custom:
+        # Delegate standard accept / UTR / unanswered-invoice confirmation to apply_reply,
+        # while preserving any Rule E11 interest flag logged in this turn!
+        delegated = apply_reply(
             state,
             action_id=action_id,
             sender_party=sender_party,
@@ -212,6 +250,14 @@ def apply_negotiation_turn(
             use_sie_draft=use_sie_draft,
             use_sie_guard=use_sie_guard,
         )
+        if e11_flags:
+            delegated.compiled.flags.extend(e11_flags)
+            if delegated.reply_log:
+                prev_eff = delegated.reply_log[-1].get("effect", "")
+                delegated.reply_log[-1]["effect"] = (
+                    f"{'; '.join(effects)}; {prev_eff}" if prev_eff and prev_eff != "no ledger change" else "; ".join(effects)
+                )
+        return delegated
 
     recomputed = CompiledCase(
         lines=new_lines,

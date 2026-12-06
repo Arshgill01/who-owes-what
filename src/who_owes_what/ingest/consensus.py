@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from ..sie import cache
-from .documents import LineItem, labelled_amount, parse_line_items
+from .documents import LineItem, labelled_amount, labelled_float, parse_line_items
 from .normalize import amount as parse_amount
 
 PRIMARY_OCR = "zai-org/GLM-OCR"
@@ -74,8 +74,8 @@ class ConsensusResult:
 
 
 def _normalize_ocr_text(text: str) -> str:
-    """Convert HTML <table> blocks (emitted by LightOnOCR-3-4B) to pipe-delimited rows."""
-    if "<tr" not in text.lower():
+    """Convert HTML <table> and flex <div> blocks (emitted by LightOnOCR-3-4B) into clean lines."""
+    if "<" not in text:
         return text
 
     def _strip_tags(s: str) -> str:
@@ -91,13 +91,29 @@ def _normalize_ocr_text(text: str) -> str:
                 rows.append(" | ".join(cells))
         return "\n".join(rows)
 
+    def _flex_div_pair(m: re.Match) -> str:
+        # Pair parallel two-column flex divs (e.g. thermal summary labels in left <div>, amounts in right <div>)
+        left_lines = [_strip_tags(x) for x in re.split(r"<br\s*/?>", m.group(1), flags=re.I) if _strip_tags(x)]
+        right_lines = [_strip_tags(x) for x in re.split(r"<br\s*/?>", m.group(2), flags=re.I) if _strip_tags(x)]
+        if len(left_lines) == len(right_lines) and left_lines:
+            return "\n".join(f"{l}  {r}" for l, r in zip(left_lines, right_lines))
+        return "\n".join(left_lines + right_lines)
+
     out = re.sub(r"<table\b[^>]*>.*?</table>", _table_to_pipes, text, flags=re.I | re.S)
+    out = re.sub(
+        r"<div[^>]*display\s*:\s*flex[^>]*>\s*<div[^>]*>(.*?)</div>\s*<div[^>]*>(.*?)</div>\s*</div>",
+        _flex_div_pair,
+        out,
+        flags=re.I | re.S,
+    )
+    out = re.sub(r"<br\s*/?>", "\n", out, flags=re.I)
+    out = re.sub(r"</(?:div|p|li|tr)>", "\n", out, flags=re.I)
     out = re.sub(r"<[^>]+>", " ", out)
     return out
 
 
 def _extract_kaccha_items(text: str) -> list[LineItem]:
-    """Parse both markdown/HTML tables AND informal handwritten lines like '48 pcs x 720 = 34,560'."""
+    """Parse markdown/HTML tables, space-aligned GST tables, thermal receipts, and handwritten kaccha parchi."""
     norm = _normalize_ocr_text(text)
     items = parse_line_items(norm)
     if items:
@@ -119,50 +135,59 @@ def _extract_kaccha_items(text: str) -> list[LineItem]:
         a = parse_amount(re.sub(r"\.\d{2}$", "", m.group("amt")))
         if q is not None and r is not None and a is not None:
             desc = (m.group("desc") or "").strip(" -:|·")
-            found.append(LineItem(desc, None, q, r, a, q * r == a))
+            found.append(LineItem(desc, None, q, r, a, q * r == a, exact_amount=float(a)))
     return found
 
 
-def _extract_total(text: str) -> tuple[int | None, int | None, int | None]:
+def _extract_total_exact(text: str) -> tuple[float | None, float | None, float, float | None]:
     norm = _normalize_ocr_text(text)
-    taxable = labelled_amount(norm, r"taxable\s+value|sub\s*total")
-    taxes = [v for lbl in (r"\bIGST\b", r"\bCGST\b", r"\bSGST\b", r"\bGST\b") if (v := labelled_amount(norm, lbl)) is not None]
-    tax = sum(taxes) if taxes else None
+    taxable = labelled_float(norm, r"taxable\s+value|sub\s*total")
+    igst = labelled_float(norm, r"\bIGST\b")
+    cgst = labelled_float(norm, r"\bCGST\b")
+    sgst = labelled_float(norm, r"\bSGST\b")
+    if igst is not None or cgst is not None or sgst is not None:
+        tax = sum(v for v in (igst, cgst, sgst) if v is not None)
+    else:
+        tax = labelled_float(norm, r"\bGST\b")
+    round_off = labelled_float(norm, r"round\s*off") or 0.0
+    if abs(round_off) > 5.0:
+        round_off = 0.0
     total = (
-        labelled_amount(norm, r"(?:invoice|grand|net|final)\s+total")
-        or labelled_amount(norm, r"\btotal\b")
-        or labelled_amount(norm, r"\bkul\b|\bbaaki\b")
+        labelled_float(norm, r"(?:invoice|grand|net|final)\s+total")
+        or labelled_float(norm, r"\btotal\b")
+        or labelled_float(norm, r"\bkul\b|\bbaaki\b")
     )
-    return taxable, tax, total
+    return taxable, tax, round_off, total
 
 
 def _score_read(model: str, text: str, latency_ms: int = 0) -> OCRRead:
     items = _extract_kaccha_items(text)
-    taxable, tax, total = _extract_total(text)
-    items_sum = sum(i.amount or 0 for i in items) if items else None
+    taxable_f, tax_f, round_off_f, total_f = _extract_total_exact(text)
+    items_sum_f = sum((i.exact_amount if i.exact_amount is not None else float(i.amount or 0)) for i in items) if items else None
     items_ok = bool(items) and all(i.consistent for i in items)
 
-    if total is None and items_ok and items_sum is not None:
-        total = items_sum + (tax or 0)
+    if total_f is None and items_ok and items_sum_f is not None:
+        total_f = items_sum_f + (tax_f or 0.0) + round_off_f
 
+    tol = max(1.5, 0.05 * len(items))
     arith_ok = False
-    if items_ok and total is not None:
-        if taxable is not None and tax is not None:
-            arith_ok = (items_sum == taxable) and (taxable + tax == total)
-        elif tax is not None:
-            arith_ok = (items_sum + tax == total)
+    if items_ok and total_f is not None and items_sum_f is not None:
+        if taxable_f is not None and tax_f is not None:
+            arith_ok = (abs(items_sum_f - taxable_f) <= tol) and (abs(taxable_f + tax_f + round_off_f - total_f) <= 1.5)
+        elif tax_f is not None:
+            arith_ok = abs(items_sum_f + tax_f + round_off_f - total_f) <= tol
         else:
-            arith_ok = (items_sum == total)
-    elif items_ok and items_sum is not None:
+            arith_ok = abs(items_sum_f + round_off_f - total_f) <= tol
+    elif items_ok and items_sum_f is not None:
         arith_ok = True
 
     return OCRRead(
         model=model,
         text=text,
         items=items,
-        taxable=taxable,
-        tax=tax,
-        total=total,
+        taxable=round(taxable_f) if taxable_f is not None else None,
+        tax=round(tax_f) if tax_f is not None else None,
+        total=round(total_f) if total_f is not None else None,
         arithmetic_valid=arith_ok,
         latency_ms=latency_ms,
     )

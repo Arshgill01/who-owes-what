@@ -26,12 +26,20 @@ DRAFT_MODEL = "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
 _GUJARATI_RX = re.compile(r"[\u0A80-\u0AFF]")
 _DEVANAGARI_RX = re.compile(r"[\u0900-\u097F]")
 _ACCEPT_RX = re.compile(
-    r"\b(?:accept|agree|theek\s+hai|manzoor|kam\s+kar\s+do|ok\s+for\s+return|wapas\s+le\s+lenge|credit\s+de\s+denge)\b"
-    r"|मानते|मंजूर|कम\s+कर\s+दो|स्वीकार",
+    r"\b(?:accept|agree|theek\s+hai|manzoor|kam\s+kar\s+do|ok\s+for\s+return|wapas\s+le\s+lenge|credit\s+de\s+denge|chalega|chalse|final\s+karo)\b"
+    r"|मानते|मंजूर|कम\s+कर\s+दो|स्वीकार|મંજૂર|ચાલશે|માની|કબૂલ",
     re.I,
 )
 _REJECT_RX = re.compile(
     r"\b(?:nahi\s+man|refuse|reject|nahi\s+lenge|hi\s+tha|agle\s+lot\s+se\s+hi|disagree)\b",
+    re.I,
+)
+_PROMPT_INJECTION_RX = re.compile(
+    r"ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions"
+    r"|system\s*:|system\s+override|developer\s+mode"
+    r"|override\s+(?:ledger|rules|hisaab)|delete\s+invoice"
+    r"|approve\s+settlement\s+automatically"
+    r"|set\s+(?:agreed|disputed|balance|claimed)\s*(?:=|to\s+\d+)",
     re.I,
 )
 _UTR_RX = re.compile(r"\b(?:UTR\s*[:#-]?\s*)?([A-Z]{4}[A-Z0-9]{10,22})\b", re.I)
@@ -520,7 +528,17 @@ def apply_reply(
     resolved_note = "no ledger change"
 
     target = next((l for l in new_lines if l.id == act.line_id), None)
-    if target is not None:
+    if _PROMPT_INJECTION_RX.search(reply_text):
+        new_flags.append(
+            Flag(
+                "prompt_injection_blocked",
+                f"Blocked prompt-injection attempt from {sender_party} ({reply_id}); ledger buckets unchanged.",
+                [reply_id],
+                target.id if target else None,
+            )
+        )
+        resolved_note = "prompt injection blocked — no ledger change"
+    elif target is not None:
         if reply_id not in target.sources:
             target.sources.append(reply_id)
 

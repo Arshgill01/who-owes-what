@@ -1,0 +1,87 @@
+{
+  "case": "Vijay Kumar (prop. M/s Vijay Enterprises) v. City Style Mart Pvt Ltd",
+  "court": "District Judge (Commercial Court)-01, North-West, Rohini, Delhi. CS(COMM) 175/2019, decided 25.11.2025",
+  "source_url": "https://indiankanoon.org/doc/105689181/",
+  "provenance": "Real public judgment read in full on Indian Kanoon. Every invoice and bank payment transcribed verbatim from paragraphs 3.3, 6, 14-17, 20-22.",
+  "summary": "Garment store display-system supplier proves 4 director-signed invoices (Rs 4,83,750 + Rs 4,47,525 + Rs 3,90,206 + Rs 2,82,037 = Rs 16,03,518) less 3 bank transfers (Rs 1,00,000 + Rs 3,00,000 + Rs 2,00,000 = Rs 6,00,000), corroborated by 3 dishonoured cheques (Rs 1L, Rs 1L, Rs 4.5L, 'Funds Insufficient'). Suit filed within 3-year limitation. Court decrees exact principal Rs 10,03,518 against company (directors held not personally liable) with 9% p.a. interest.",
+  "expected": {
+    "claimed": 1003518,
+    "agreed": 0,
+    "held_by_rule": 0,
+    "in_dispute": 0,
+    "unanswered": 1003518,
+    "court_decree_principal": 1003518
+  },
+  "lines": [
+    {
+      "id": "INV-60-BOOK2",
+      "kind": "invoice",
+      "seller_amount": 447525,
+      "buyer_amount": null,
+      "date": "2016-10-22",
+      "proof": ["buyer_signed_receipt"],
+      "sources": ["Ex.PW1/3"],
+      "note": "Signed by director of defendant company confirming receipt of goods."
+    },
+    {
+      "id": "PAY-2016-08-30",
+      "kind": "payment",
+      "seller_amount": -100000,
+      "buyer_amount": null,
+      "date": "2016-08-30",
+      "against": ["INV-60-BOOK2"],
+      "sources": ["Ex.PW1/1"],
+      "note": "Advance bank transfer Rs 1,00,000 reflected in running account."
+    },
+    {
+      "id": "PAY-2016-10-17",
+      "kind": "payment",
+      "seller_amount": -300000,
+      "buyer_amount": null,
+      "date": "2016-10-17",
+      "against": ["INV-60-BOOK2"],
+      "sources": ["Ex.PW1/1"],
+      "note": "Advance bank transfer Rs 3,00,000 reflected in running account."
+    },
+    {
+      "id": "INV-69-BOOK2",
+      "kind": "invoice",
+      "seller_amount": 390206,
+      "buyer_amount": null,
+      "date": "2016-11-20",
+      "proof": ["buyer_signed_receipt"],
+      "sources": ["Ex.PW1/3A"],
+      "note": "Signed receiving by defendant."
+    },
+    {
+      "id": "INV-078-BOOK2",
+      "kind": "invoice",
+      "seller_amount": 483750,
+      "buyer_amount": null,
+      "date": "2017-03-07",
+      "proof": ["buyer_signed_receipt"],
+      "sources": ["Ex.PW1/2"],
+      "note": "Signed receiving by defendant."
+    },
+    {
+      "id": "PAY-2017-05-19",
+      "kind": "payment",
+      "seller_amount": -200000,
+      "buyer_amount": null,
+      "date": "2017-05-19",
+      "against": ["INV-078-BOOK2"],
+      "sources": ["Ex.PW1/11"],
+      "note": "Part payment Rs 2,00,000 on 19.05.2017 (para 14). Cheques 005246 (1L), 005247 (1L), 000648 (4.5L) bounced."
+    },
+    {
+      "id": "INV-83-BOOK2",
+      "kind": "invoice",
+      "seller_amount": 282037,
+      "buyer_amount": null,
+      "date": "2017-03-23",
+      "proof": ["buyer_signed_receipt"],
+      "sources": ["Ex.PW1/4"],
+      "note": "Signed receiving by defendant. Total net: 16,03,518 - 6,00,000 = 10,03,518."
+    }
+  ]
+}
