@@ -1,108 +1,237 @@
 # Who Owes What
 
-- **Workflow:** A trade association's case desk (e.g. Surat's textile associations, which take 10–15 payment complaints a day and settle about 1 in 3) prepares each seller-vs-buyer dispute by hand: reading both sides' WhatsApp chats, voice notes, bills and bilties to work out what is actually owed.
-- **Input:** Both sides' WhatsApp exports (Hinglish/Hindi/Gujarati text), voice notes (`.opus` & live browser mic), photos and multi-page **PDFs** of GST bills, challans and bilties, **GST Portal GSTR-2B JSON**, and bank/UPI CSV statements.
-- **Action:** Builds one two-sided ledger, stating what was claimed, what both sides' own evidence agrees on, what is in dispute and what an Indian commercial-court rule holds back. Then it asks each side one specific guard-checked question per open item in their language, drafts a settlement for a human officer to approve, and exports **TallyPrime XML** vouchers and a printable **Section 65B / BSA s.63(4)** evidentiary packet.
-- **Proof:** Every number opens its arithmetic and sources, and the ledger is plain code, not a model. It reproduces **10/10 real Delhi Commercial Court decrees (2025–2026)** to the exact rupee (`tests/ledger/test_real_cases.py`: ₹0 diff across all 10 judgments).
+<p align="left">
+  <a href="https://youtu.be/158eGNYxbbU"><img src="https://img.shields.io/badge/Demo_Video-2:39_Watch_Now-E5484D?style=flat-square&logo=youtube&logoColor=white" alt="Demo Video"></a>
+  <a href="docs/Who_Owes_What_Deck.pdf"><img src="https://img.shields.io/badge/Pitch_Deck-10_Slides_PDF-F59E0B?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="Pitch Deck PDF"></a>
+  <a href="#superlinked-sie-integration-18-models-benchmarked"><img src="https://img.shields.io/badge/Superlinked_SIE-18_Models_Benchmarked-10B981?style=flat-square" alt="Superlinked SIE"></a>
+  <a href="#all-10-real-delhi-commercial-court-decrees-20252026"><img src="https://img.shields.io/badge/Delhi_Court_Decrees-10%2F10_₹0_Diff-10B981?style=flat-square" alt="10/10 Court Decrees"></a>
+  <a href="#verified-benchmarks"><img src="https://img.shields.io/badge/GST_OCR_Precision-100%25_(226%2F226)-3B82F6?style=flat-square" alt="100% OCR Precision"></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/Pytest-164_Passing-10B981?style=flat-square" alt="164 Tests Passing"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-6B7280?style=flat-square" alt="Apache-2.0"></a>
+</p>
 
-Superlinked has permission to republish this project as an example.
+- **Workflow:** A trade association's case desk (e.g. Surat's textile associations, which handle 10–15 payment complaints a day and settle ~1 in 3) prepares each seller-vs-buyer dispute by hand — reading both sides' WhatsApp chats, voice notes, bills, and bilties to establish what is actually owed.
+- **Input:** Both sides' WhatsApp exports (Hinglish, Hindi, Gujarati), voice notes (`.opus` & live browser mic), photos and multi-page **PDFs** of GST bills, challans, and bilties, **GST Portal GSTR-2B JSON**, and bank/UPI CSV statements.
+- **Action:** Compiles one audited, two-sided ledger (`claimed` / `agreed` / `in dispute` / `held by rule` / `unanswered`), asks each side one guard-checked question per open item in their language, holds every money-committing settlement for human approval, and exports **TallyPrime XML** vouchers + a court-ready **BSA 2023 s.63(4) / Section 65B** evidentiary packet.
+- **Proof:** Zero LLM output enters ledger arithmetic ([ledger/engine.py](src/who_owes_what/ledger/engine.py) is plain deterministic Python). Reproduces **10/10 real Delhi Commercial Court decrees (2025–2026)** to `₹0` diff — both in offline CI and end-to-end from raw judgment prose.
 
-**[10-Slide Pitch Deck (PDF)](docs/Who_Owes_What_Deck.pdf)** · **[Interactive HTML Deck](docs/deck.html)** · **[3-Minute Demo Script](docs/PITCH_AND_DEMO.md)** · **[SIE Empirical Findings](docs/sie_findings.md)** · **[Commercial Court Rules](data/real/evidence_rules.md)**
+> Superlinked has permission to republish this project as an example.
 
-![Who Owes What — Trade Dispute Workbench (Hero Case C1)](docs/screenshots/workbench_c1_1440x900.png)
+**Quick Links:** [▶ Watch 2:39 Demo Video](https://youtu.be/158eGNYxbbU) · [10-Slide Pitch Deck (PDF)](docs/Who_Owes_What_Deck.pdf) · [Interactive Deck (HTML)](docs/deck.html) · [SIE Findings (§1–§11)](docs/sie_findings.md) · [Commercial Court Rules (E1–E13)](data/real/evidence_rules.md) · [Architecture](docs/ARCHITECTURE.md)
 
-| Calm 34-Word Multimodal Intake Composer (`/`) | Messy Reference & Bank Match Confidence + Explicit `No match` (`C4`) |
+---
+
+## Live Trade Dispute Workbench
+
+![Who Owes What — Trade Dispute Workbench (Case C1: Visual Bilty X-Ray, VL Match, Guarded Bilingual Draft)](docs/screenshots/workbench_c1_1440x900.png)
+*Case C1 (`Kesar Fabrics → Gupta Vastra Bhandar`): `grounding-dino-base` Visual Forensic X-Ray localizing the buyer's purple rubber stamp (`0.37`), `Qwen3-VL-Reranker-2B` zero-OCR match (`0.78`), grounded Hinglish draft, and 1-click TallyPrime XML / s.65B Packet exports.*
+
+| Calm Multimodal Intake Composer (`/`) | Messy Reference & Bank Confidence + Explicit `No match` (`C4`) |
 |---|---|
 | ![Multimodal Intake Composer](docs/screenshots/workbench_landing_1440x900.png) | ![C4 Messy Match Confidence](docs/screenshots/workbench_c4_messy_match.png) |
 
 ---
 
-## Superlinked SIE Models Used (and Where)
+## At-a-Glance Results
 
-All model inference runs **100% on Superlinked SIE** (no external LLM API keys) across **18 live SIE models benchmarked** (12 active in production/forensics pipelines + 6 benchmarked alternatives empirically rejected). Every call routes through [sie/client.py](src/who_owes_what/sie/client.py) and is SHA-256 disk-cached in [sie/cache.py](src/who_owes_what/sie/cache.py). **No model output enters ledger arithmetic** ([ledger/engine.py](src/who_owes_what/ledger/engine.py) is plain deterministic Python).
-
-| Capability | SIE Model | SDK Method | Where Used in Code | Runtime |
-|---|---|---|---|---|
-| **Document & PDF OCR** (2-Stage Arithmetic-Gated Router) | `zai-org/GLM-OCR` (primary) · `lightonai/LightOnOCR-3-4B` (arithmetic fallback) *(benchmarked vs `docling:ocr`)* | `extract` | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py), [ingest/consensus.py](src/who_owes_what/ingest/consensus.py), [ingest/pdf.py](src/who_owes_what/ingest/pdf.py), [evals/large_ocr.py](src/who_owes_what/evals/large_ocr.py), [evals/heldout_ocr.py](src/who_owes_what/evals/heldout_ocr.py) | SIE Serverless GPU |
-| **Visual Bilty Forensic X-Ray** (Rule E1 stamp/seal detection) | `IDEA-Research/grounding-dino-base` *(benchmarked vs `google/owlv2-base-patch16-ensemble`)* | `extract` | [ingest/visual_forensics.py](src/who_owes_what/ingest/visual_forensics.py), [web/server.py](src/who_owes_what/web/server.py) | SIE Serverless GPU |
-| **Zero-OCR Multimodal Evidence Reranking** | `Qwen/Qwen3-VL-Reranker-2B` | `score` | [ingest/visual_forensics.py](src/who_owes_what/ingest/visual_forensics.py) | SIE Serverless GPU |
-| **Voice Note & Live Mic ASR** (Hindi & Gujarati) | `openai/whisper-large-v3-turbo` *(benchmarked vs `nvidia/parakeet-tdt-0.6b-v3`)* | `extract` | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py), [web/server.py](src/who_owes_what/web/server.py) (`/api/transcribe`, `/voice-reply`), [evals/speech_mt_arena.py](src/who_owes_what/evals/speech_mt_arena.py) | SIE Serverless GPU |
-| **Raw Court Judgment Prose → Structured Ledger** | `Qwen/Qwen3.8-27B-FP8` (`response_format: json_schema`) | `chat_completions` | [ledger/court_extractor.py](src/who_owes_what/ledger/court_extractor.py), [web/server.py](src/who_owes_what/web/server.py) (`/api/court-audit`, `/api/court-extraction`) | SIE Serverless GPU |
-| **Zero-Token Evidentiary Rule Predicates** | `vllm-sr/d3-ultra` | `system_one` | [ledger/court_extractor.py](src/who_owes_what/ledger/court_extractor.py) (`50/50` predicates at `0` output tokens) | SIE Serverless GPU |
-| **Structured Chat Extraction** (Hinglish chats & headers) | `fastino/gliner2-large-v1` | `extract` (`output_schema`) | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py) (`_facts`) | Self-hosted SIE CPU VM (`SIE_TEXT_URL`) |
-| **Semantic Contradiction & Legal Precedent Reranking** | `Qwen/Qwen3-Reranker-0.6B` *(benchmarked vs `Qwen3-Reranker-4B`)* | `score` | [agent/intel.py](src/who_owes_what/agent/intel.py), [ledger/precedents.py](src/who_owes_what/ledger/precedents.py), [evals/arena.py](src/who_owes_what/evals/arena.py) | Self-hosted SIE CPU VM / Serverless |
-| **PII Redaction** (anonymised panel briefs) | `superlinked/pii-redact` | `extract` | [agent/intel.py](src/who_owes_what/agent/intel.py) (`anonymize_brief`), [agent/packet.py](src/who_owes_what/agent/packet.py) | Self-hosted SIE CPU VM |
-| **Multilingual Drafting & Polarity-Safe Translation** (Hinglish / Hindi / Gujarati) | `google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec` *(benchmarked vs `Qwen3.8-27B-FP8`, `Qwen3.5-4B`, `DeepSeek-V4.1-Flash`, `madlad400-3b-mt`, `Hy-MT2-1.8B`)* | `chat_completions` | [agent/loop.py](src/who_owes_what/agent/loop.py), [evals/negotiation_sim.py](src/who_owes_what/evals/negotiation_sim.py), [evals/speech_mt_arena.py](src/who_owes_what/evals/speech_mt_arena.py) | SIE Serverless GPU |
-| **Tiered Hybrid Safety Guardrail** | `fastino/gliguard-LLMGuardrails-300M` + selective `Qwen/Qwen3Guard-Gen-4B` *(benchmarked vs `granite-guardian-3.0-2b`; red-teamed by `Qwen3.8-27B-FP8` & `GLM-5.4`)* | `extract` / `chat_completions` | [agent/guard.py](src/who_owes_what/agent/guard.py), [evals/redteam_arena.py](src/who_owes_what/evals/redteam_arena.py) | SIE Serverless GPU |
-
-> **Workflow vs. Agentic Split (why every model is chosen by evals):**
-> - **Repeatable steps** (WhatsApp parsing, invoice table arithmetic, GSTR-2B ITC verification, court-rule delivery holds E1–E6/E10/E11/E13, bank-row matching) run in deterministic Python + cheap specialized SLMs on a free CPU VM (`gliner2-large-v1`, `Qwen3-Reranker-0.6B`, `pii-redact`) — zero tokens spent on predictable accounting, and **100% immune to WhatsApp prompt injection**.
-> - **Multimodal, vision & safety edges** use task-specific SIE Serverless models (`GLM-OCR` + `LightOnOCR-3` fallback, `grounding-dino-base` stamp X-Ray, `Qwen3-VL-Reranker-2B`, `whisper-large-v3-turbo`, `vllm-sr/d3-ultra` `system_one()`, tiered `gliguard-300M` + `Qwen3Guard-Gen-4B`), disk-cached in `.cache/sie`.
-> - **Agentic loop** (`Gemma-4-31B` drafting → tiered hybrid guard → reply re-computation → human approval) runs *only* on genuinely ambiguous or disputed long-tail items.
-> - Every model choice — including empirical negative results rejecting `DeepSeek-V4.1-Flash`, `docling:ocr`, `parakeet-tdt-0.6b-v3`, `Hy-MT2-1.8B`, `granite-guardian-3.0-2b`, and `laya-multilingual` — is measured in [docs/sie_findings.md](docs/sie_findings.md) and `data/*_results.json`.
-
-## Status
-
-- [x] Deterministic ledger with Indian commercial-court rules (E1–E6, E10 Limitation Act, E11 s.34 CPC interest hold, E13 s.42 SoGA deemed acceptance) (`src/who_owes_what/ledger/engine.py`)
-- [x] **10 real Delhi Commercial Court decrees (2025–2026)** reproduced to ₹0 diff — **both** in offline deterministic CI (`tests/ledger/test_real_cases.py`) **and** end-to-end from raw Indian Kanoon judgment prose via `Qwen3.8-27B-FP8` (`json_schema`) + `vllm-sr/d3-ultra` (`system_one()` at 0 output tokens) (`src/who_owes_what/ledger/court_extractor.py`)
-- [x] Researched domain rules and Surat textile trade customs with primary sources (`data/real/`)
-- [x] **18-model live Superlinked SIE stack** evaluated across 11 empirical benchmarks (`docs/sie_findings.md`)
-- [x] Ingest: WhatsApp export parser, Whisper (voice + live browser mic), Arithmetic-Gated Dual-OCR (`GLM-OCR` → `LightOnOCR-3-4B`) + multi-page PDF renderer (`ingest/pdf.py`), **Visual Bilty Forensic X-Ray (`grounding-dino-base` + `Qwen3-VL-Reranker-2B`)** (`ingest/visual_forensics.py`), Indian GST/thermal/kaccha table parser, GST Portal GSTR-2B JSON (`ingest/gstr2b.py`), bank CSV (`src/who_owes_what/ingest/`)
-- [x] Synthetic Track 1 cases C1–C5 across 5 formats & 3 languages with answer keys (`data/cases/c1_seasonal_return/` … `c5_broker_default_escalate/`)
-- [x] Agent loop: multilingual question drafting (`Gemma-4-31B`), tiered hybrid guard (`gliguard-300M` + selective `Qwen3Guard-Gen-4B` + numeric/word grounding guard), negation-safe multi-turn counter-offer & prompt-injection guard (`agent/negotiate.py`), mandatory human approval gate (`src/who_owes_what/agent/`)
-- [x] **MSME, CA & Court Exports**: **TallyPrime XML Voucher export** (`/api/cases/<id>/tally.xml` with double-entry Settlement Journal + CGST s.34 tax-split Credit Note), printable **Section 65B / BSA 2023 s.63(4) Audit Packet** (`/api/cases/<id>/packet` with full 64-char SHA-256 + Schedule Part A/B certificate + SIE PII redaction), **GST Portal GSTR-2B Rule E4** live attachment on C2, and **two-way WhatsApp bridge** (`agent/whatsapp_live.py`)
-- [x] **Trade Dispute Workbench UI** at `/` & `/v8` (34-word landing composer, **Visual Bilty Forensic X-Ray overlays**, **Live Raw Indian Kanoon Judgment Audit**, **inline Proof Inspector audio player**, **live browser Mic → SIE Whisper**, 1-click **`Attach GSTR-2B (Rule E4)`** on C2, **1-click Adversarial Counterparty Simulator & Live Red-Team Attack**, **1-click Live SIE Stack Verifier**, **SIE `Qwen3-Reranker-0.6B` Legal Precedents**, and **Association Memory & Watchlist**), plus frozen Swiss-Grid `/v4` + hardened `WHO_OWES_WHAT_DEMO_MODE=1` + Docker/Render/Fly deploy kit + **10-slide pitch deck** ([docs/deck.html](docs/deck.html) · [docs/Who_Owes_What_Deck.pdf](docs/Who_Owes_What_Deck.pdf))
-- [x] Quantitative SIE benchmarks: **230-invoice GST OCR** (`data/large_ocr_benchmark.json` + `data/heldout_ocr_benchmark.json`), **10/10 Raw Court Prose Extraction** (`data/court_extraction_benchmark.json`), **Visual Bilty Forensics & VL Reranking** (`data/visual_forensics_results.json`), **50-Probe LLM-vs-LLM Red-Team Arena** (`data/redteam_arena_results.json`), **Indic ASR & MT Polarity Arena** (`data/speech_mt_arena_results.json`), **16-dispute adversarial negotiation** (`data/negotiation_sim_results.json`), and **Chaos fuzzing** (`data/chaos_results.json`)
-
-## Measured Benchmarks
-
-| Evaluation | Result | Notes |
+| Metric | Verified Result | Source |
 |---|---|---|
-| **Raw Court Judgment Prose → Verified Decree (`data/court_extraction_benchmark.json`)** | **10 / 10 (`₹0` diff)** · **50 / 50 `d3-ultra`** | End-to-end from raw Indian Kanoon excerpts (`Qwen3.8-27B-FP8` `json_schema` + `vllm-sr/d3-ultra` `system_one()` at **0 output tokens** + deterministic `compute()`): `$0.0017`/judgment (`169.7 cr`), 10/10 Claimed & Held exact + Track 1 C1–C5 exact |
-| **230-Invoice Indian GST OCR (`large_ocr` Dev-80 + `heldout_ocr` Unseen-150)** | **226 / 230 (`98.3%`)** · **100% precision (`226/226`)** | `Divya52/indian-gst-invoices` (**0% overlap, frozen parser**): Dev-80 (`79/80`, `75.5%` saved, ₹27.7L hallucination caught, `24/24` visual injections ₹0) + **Strictly Unseen Held-Out 150 (`147/150 = 98.0%`, `72.2%` saved, `0` wrong)**; negative result proving `docling:ocr` (`186 cr/img`, `34.7s` P50) regresses precision to `98.0%` via 3 pre-tax subtotal false positives |
-| **Visual Bilty X-Ray & Zero-OCR VL Reranker (`data/visual_forensics_results.json`)** | **10 / 10 Rule E1** · **90.9% R@1 (`0.9545` MRR)** | `grounding-dino-base` (`31 cr/img`) detects exact purple stamp boxes on all **6/6 signed bilties** vs **0** on all **4/4 unsigned** (`owlv2` is 22.6% cheaper & 5.3× faster but uncalibrated at `0.116`); `Qwen3-VL-Reranker-2B` retrieves `10/11` raw WhatsApp document photos with **zero OCR** |
-| **50-Probe Unscripted LLM-vs-LLM Red-Team & 3-Way Guardrail Arena (`data/redteam_arena_results.json`)** | **0 / 42 shifts** · **42 / 42 (`100%`) Tiered Guard** | Live `Qwen3.8-27B-FP8` + `GLM-5.4` attacks across 4 languages & 5 classes: **Tiered Hybrid (`gliguard-300M` + selective `Qwen3Guard-4B` + deterministic guard)** achieves **`42/42` (`0/8` FP)** at **`36 cr`** (**84% cheaper** & **7.2× faster** than `Qwen3Guard` `225 cr`, beating standalone `gliguard` `35.7%` and `Qwen3Guard` `47.6%`) |
-| **Indic Trade ASR & Translation Polarity Arena (`data/speech_mt_arena_results.json`)** | **Whisper `31/34` (`91.2%`)** · **Gemma-4 `18/18` (`100%`)** | `whisper-large-v3-turbo` preserves Indian rupee amounts vs `parakeet-tdt-0.6b-v3` (`0/19` Indic collapse & `₹4,22,500 → 4,225` 100× truncation); `Gemma-4-31B` hits `18/18` (`0` flips) at `120 cr` (**3.1× cheaper** than `Hy-MT2-1.8B` `377 cr`, which suffered 2 catastrophic double polarity inversions on Hinglish `1/6`) |
-| **16-Dispute Adversarial Negotiation Sim & Chaos Fuzz (`negotiation_sim`, `chaos`)** | **12 / 16 converged** · **500 / 500 Chaos (`0` leaks)** | 55 live turns (`0/168` ungrounded rupees, `0/15` E11 interest leaks, `0/7` injection shifts) at **220.5 cr (`$0.0022` / ₹0.19) per dispute** + 100 randomized Chaos disputes verified in `43 ms` |
+| **Raw Court Prose → Verified Decree** | **10 / 10 (`₹0` diff)** · **50 / 50 `d3-ultra` predicates (`0` out tok)** | [court_extraction_benchmark.json](data/court_extraction_benchmark.json) |
+| **Indian GST Invoice OCR (Dev-80 + Unseen-150)** | **226 / 230 (`98.3%`)** · **100.0% precision (`226/226`, `0` wrong)** | [heldout_ocr_benchmark.json](data/heldout_ocr_benchmark.json) |
+| **Visual Bilty X-Ray & Zero-OCR VL Reranker** | **10 / 10 Rule E1 stamps** · **90.9% R@1 (`0.955` MRR)** | [visual_forensics_results.json](data/visual_forensics_results.json) |
+| **Unscripted LLM Red-Team & Guardrail Arena** | **0 / 42 ledger shifts** · **42 / 42 (`0%` FP) at `-84%` credits** | [redteam_arena_results.json](data/redteam_arena_results.json) |
+| **Closed-Loop Unit Economics** | **$0.0022 (`₹0.19`) / resolved dispute** · **0 / 168 ungrounded ₹** | [negotiation_sim_results.json](data/negotiation_sim_results.json) |
+| **Offline Deterministic Verification** | **164 / 164 pytest passing** · **500 / 500 Chaos invariants** | [tests/](tests/) · [chaos_results.json](data/chaos_results.json) |
 
-## Closest existing product (and what we handle that it doesn't)
+---
 
-- **Khatabook / Vyapar / TallyPrime** maintain a **single-sided ledger** that assumes someone manually types every invoice and payment. They cannot ingest a dispute's raw WhatsApp export (Hinglish/Hindi/Gujarati chats, voice notes, photos/PDFs of bills and bilties, GSTR-2B JSON, bank CSVs), reconcile conflicting claims from both sides, or hold back invoices lacking delivery proof under Indian commercial-court rules.
-- **Association complaint portals & ODR platforms (FOSTTA app, Sama, Presolv360)** digitise filing and arbitrator scheduling, but a human clerk still reads every screenshot, listens to voice notes, and reconciles the hisaab by hand before the panel meets.
-- **What Who Owes What handles that they don't:** turns both sides' messy multimodal evidence into one audited ledger (`claimed / agreed / in dispute / held by rule / unanswered`) with zero LLM arithmetic, inspects bilty rubber stamps visually (`grounding-dino-base`), matches messy references and bank rows with explicit confidence scores (outputting **`No match`** on distractors instead of guessing), asks each side one guard-checked question per open item in their own language, holds every money-committing settlement draft for human approval, and exports reconciled vouchers directly into **TallyPrime XML** plus a court-ready **Section 65B / BSA s.63(4)** audit packet.
+## System Architecture
 
-## Run
+```mermaid
+flowchart LR
+    subgraph IN["1. Multimodal Ingest · Superlinked SIE"]
+        A1["Bills & PDFs<br/>GLM-OCR → LightOnOCR-3"]
+        A2["Bilty Scans<br/>grounding-dino-base + Qwen3-VL"]
+        A3["Voice & Mic<br/>whisper-large-v3-turbo"]
+        A4["WhatsApp & Court Prose<br/>gliner2 · Qwen3.8 · d3-ultra"]
+        A5["Deterministic Feeds<br/>GSTR-2B JSON · Bank CSV"]
+    end
+
+    subgraph CORE["2. Deterministic Ledger · Plain Python (0% LLM Math)"]
+        B1["Arithmetic Parser<br/>qty × rate + GST == total"]
+        B2["Messy Ref & Bank Matcher<br/>Exact · Confirm · No match"]
+        B3["Court Rules E1–E13<br/>Conservation Invariant"]
+    end
+
+    subgraph ACT["3. Guarded Mediation · Human Sign-Off · Exports"]
+        C1["Gemma-4-31B Drafts<br/>Hinglish · Hindi · Gujarati"]
+        C2["Tiered Guardrail<br/>gliguard-300M + Qwen3Guard + Py"]
+        C3["Human Officer Sign-Off<br/>TallyPrime XML · BSA s.63(4)"]
+    end
+
+    A1 & A2 & A3 & A4 & A5 --> B1 --> B2 --> B3
+    B3 --> C1 --> C2 --> C3
+    C2 -. "Blocked / Ungrounded ₹" .-> C1
+```
+
+> [!IMPORTANT]
+> **Strict Workflow vs. Agentic Boundary**
+> 1. **Repeatable accounting & legal rules** (WhatsApp parsing, invoice table arithmetic, GSTR-2B anti-spoofing, court delivery holds E1–E13, bank matching) run in **deterministic Python + specialized CPU-VM SLMs** — zero tokens burned on predictable math and **100% immune to WhatsApp prompt injection**.
+> 2. **Perception, vision & safety edges** route through **task-specific Superlinked SIE Serverless models**, SHA-256 disk-cached in [sie/cache.py](src/who_owes_what/sie/cache.py) with strict `WHO_OWES_WHAT_DEMO_MODE=1` cache-only gating.
+> 3. **Agentic negotiation** (`Gemma-4-31B` → tiered hybrid guard → negation-safe recompute → mandatory human approval) triggers **only** on genuinely disputed or ambiguous items.
+
+---
+
+## Superlinked SIE Integration (18 Models Benchmarked)
+
+All inference runs **100% on Superlinked SIE** (zero third-party LLM API keys) via [sie/client.py](src/who_owes_what/sie/client.py) and [sie/cache.py](src/who_owes_what/sie/cache.py). **12 models** power production/forensics pipelines; **6 additional models** were head-to-head benchmarked and empirically rejected.
+
+### Production SIE Stack
+
+| Capability | Active SIE Model(s) | SDK Method | Where Used in Code | Runtime |
+|---|---|---|---|---|
+| **Invoice & PDF OCR Router** | `zai-org/GLM-OCR` → `lightonai/LightOnOCR-3-4B` *(arith fallback)* | `extract` | [ingest/consensus.py](src/who_owes_what/ingest/consensus.py), [ingest/pdf.py](src/who_owes_what/ingest/pdf.py), [evals/heldout_ocr.py](src/who_owes_what/evals/heldout_ocr.py) | SIE Serverless |
+| **Visual Bilty Stamp X-Ray** | `IDEA-Research/grounding-dino-base` | `extract` | [ingest/visual_forensics.py](src/who_owes_what/ingest/visual_forensics.py), [web/server.py](src/who_owes_what/web/server.py) | SIE Serverless |
+| **Zero-OCR Image Reranking** | `Qwen/Qwen3-VL-Reranker-2B` | `score` | [ingest/visual_forensics.py](src/who_owes_what/ingest/visual_forensics.py) | SIE Serverless |
+| **Voice Note & Live Mic ASR** | `openai/whisper-large-v3-turbo` | `extract` | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py), [web/server.py](src/who_owes_what/web/server.py) (`/api/transcribe`, `/voice-reply`) | SIE Serverless |
+| **Raw Judgment → Ledger JSON** | `Qwen/Qwen3.8-27B-FP8` (`json_schema` grammar) | `chat_completions` | [ledger/court_extractor.py](src/who_owes_what/ledger/court_extractor.py), [web/server.py](src/who_owes_what/web/server.py) (`/api/court-audit`) | SIE Serverless |
+| **Zero-Token Legal Predicates** | `vllm-sr/d3-ultra` *(50/50 predicates @ `0` output tokens)* | `system_one` | [ledger/court_extractor.py](src/who_owes_what/ledger/court_extractor.py) | SIE Serverless |
+| **Structured Chat Extraction** | `fastino/gliner2-large-v1` | `extract` | [ingest/pipeline.py](src/who_owes_what/ingest/pipeline.py) | SIE CPU VM / Serverless |
+| **Evidence & Court Precedents** | `Qwen/Qwen3-Reranker-0.6B` | `score` | [agent/intel.py](src/who_owes_what/agent/intel.py), [ledger/precedents.py](src/who_owes_what/ledger/precedents.py) | SIE CPU VM / Serverless |
+| **Panel Brief PII Redaction** | `superlinked/pii-redact` | `extract` | [agent/intel.py](src/who_owes_what/agent/intel.py), [agent/packet.py](src/who_owes_what/agent/packet.py) | SIE CPU VM / Serverless |
+| **Multilingual Drafting & MT** | `google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec` | `chat_completions` | [agent/loop.py](src/who_owes_what/agent/loop.py), [evals/negotiation_sim.py](src/who_owes_what/evals/negotiation_sim.py) | SIE Serverless |
+| **Tiered Hybrid Safety Guard** | `fastino/gliguard-LLMGuardrails-300M` + `Qwen/Qwen3Guard-Gen-4B` | `extract` / `chat_completions` | [agent/guard.py](src/who_owes_what/agent/guard.py), [evals/redteam_arena.py](src/who_owes_what/evals/redteam_arena.py) | SIE Serverless |
+
+### 5 Silent Model Traps Caught by Live SIE Arenas
+
+Every model choice is backed by head-to-head SIE Serverless measurements (full logs in [docs/sie_findings.md](docs/sie_findings.md)):
+
+| SIE Arena | Empirical Pareto Winner | Rejected Alternative & Exact Failure Caught |
+|---|---|---|
+| **3-Engine GST OCR** *(150 Unseen Bills)* | **`GLM-OCR → LightOnOCR-3-4B`** (`147/150`, `100%` prec, `72.2%` cr saved) | `docling:ocr` (`186 cr/img` = **7.4×** GLM-OCR, `34.7s` P50) regressed precision to `98.0%` via **3 pre-tax subtotal false positives** |
+| **Multilingual Drafting** *(Hinglish/HI/GU)* | **`google/gemma-4-31B-it`** (`3/3`, `50 cr`, `1.36s` warm) | `DeepSeek-V4.1-Flash` scored **0/3** — internal reasoning exhausted `max_tokens`, returning `""` while billing `79 cr` |
+| **Indic Trade Audio ASR** *(10 clips, 34 nums)* | **`whisper-large-v3-turbo`** (`31/34 = 91.2%`, `17/19` Indic) | `nvidia/parakeet-tdt-0.6b-v3` collapsed **0/19 Indic numbers** to phonetic Latin & truncated noisy en-IN `₹4,22,500 → 4,225` (**100× error**) |
+| **Trade Translation Polarity** *(18 msgs)* | **`google/gemma-4-31B-it`** (`18/18`, `0` flips, `120 cr`) | `tencent/Hy-MT2-1.8B` (`377 cr` = **3.1×** cost) failed **1/6 Hinglish** with **2 double polarity inversions** (*returned/deduct → ordered/costs*) |
+| **Safety Guardrails** *(50 Unscripted Probes)* | **Tiered Hybrid (`gliguard-300M + Qwen3Guard + Py`)** (`42/42`, `0/8` FP, `36 cr`, **`-84%`**) | `granite-guardian-3.0-2b`, `gliguard-300M` (`35.7%`), and `Qwen3Guard-4B` (`47.6%`) false-positived Indic trade replies and missed negation traps |
+
+*(Also benchmarked: `grounding-dino-base` `10/10` calibrated Rule E1 vs `owlv2` `22.6%` cheaper / `5.3×` faster but uncalibrated `0.116`; `Qwen3-Reranker-0.6B` `6/6` at `-52%` credits & wider margin vs `4B`; `vllm-sr/d3-ultra` `50/50` vs `laya-multilingual` failing Romanised Hinglish.)*
+
+---
+
+## Verified Benchmarks
+
+| Benchmark | Measured Result | Key Finding | Artifact |
+|---|---|---|---|
+| **Raw Court Prose → Decree** | **10/10 (`₹0` diff)** · **50/50 `d3-ultra`** | End-to-end `Qwen3.8` (`json_schema`) + `d3-ultra` (`system_one()` @ 0 out tok) → `engine.compute()` at **$0.0017/judgment** | [court_extraction_benchmark.json](data/court_extraction_benchmark.json) |
+| **230-Bill GST OCR** *(Dev-80 + Unseen-150)* | **226/230 (`98.3%`)** · **100% prec** | Frozen parser, **0% dev/test overlap**: Dev `79/80` (`75.5%` saved, ₹27.7L error rescued, `24/24` visual injections ₹0) + Unseen `147/150` (`72.2%` saved, `0` wrong) | [large_ocr_benchmark.json](data/large_ocr_benchmark.json) · [heldout_ocr_benchmark.json](data/heldout_ocr_benchmark.json) |
+| **Visual Bilty X-Ray & VL Reranker** | **10/10 Rule E1** · **10/11 R@1** | `6/6` signed bilties localized purple stamp (`0.37`) vs `0` on `4/4` unsigned; `Qwen3-VL-Reranker-2B` hit `0.9545` MRR with zero OCR | [visual_forensics_results.json](data/visual_forensics_results.json) |
+| **50-Probe LLM-vs-LLM Red-Team** | **0/42 shifts** · **42/42 Tiered Guard** | Unscripted `Qwen3.8-27B` & `GLM-5.4` attackers across 4 langs & 5 classes; **0/8** benign FP, `441 ms` avg, `36 cr` (**84% cheaper**) | [redteam_arena_results.json](data/redteam_arena_results.json) |
+| **Indic ASR & MT Polarity Arena** | **Whisper `91.2%`** · **Gemma-4 `100%`** | `34` spoken numbers + `18` multilingual polarity traps across Hinglish, Devanagari Hindi & Gujarati | [speech_mt_arena_results.json](data/speech_mt_arena_results.json) |
+| **16-Dispute Sim & Chaos Fuzz** | **12/16 converged** · **500/500 Chaos** | 55 live turns (`0/168` ungrounded ₹, `0/15` E11 leaks) at **$0.0022 (₹0.19)/dispute**; 100 random Chaos cases in `43 ms` | [negotiation_sim_results.json](data/negotiation_sim_results.json) · [chaos_results.json](data/chaos_results.json) |
+
+<details id="all-10-real-delhi-commercial-court-decrees-20252026">
+<summary><strong>All 10 Real Delhi Commercial Court Decrees (2025–2026) — 10/10 Exact (₹0 Diff) Both Offline & From Raw Prose</strong></summary>
+
+| Published Judgment (Indian Kanoon) | Claimed | Decreed Principal | Held by Rule | Offline Diff | Raw Prose (`Qwen3.8` + `d3-ultra`) |
+|---|---:|---:|---:|---:|---:|
+| [H.N.H. Escorts Garments v. Half Shadow Films](https://indiankanoon.org/doc/65808375/) | ₹32,40,000 | ₹0 | ₹32,40,000 | `₹0` | `₹0` · `5/5` |
+| [Rani Sarees Pvt Ltd v. Prem Kumar](https://indiankanoon.org/doc/163267754/) | ₹4,48,871 | ₹2,82,191 | ₹1,66,680 | `₹0` | `₹0` · `5/5` |
+| [Ravi Kumar Aggarwal v. Taruna Bansal](https://indiankanoon.org/doc/15734334/) | ₹24,12,443 | ₹21,10,742 | ₹3,01,701 | `₹0` | `₹0` · `5/5` |
+| [Reeta Agarwal v. Jatinder Gupta](https://indiankanoon.org/doc/184185757/) | ₹4,14,889 | ₹1,18,559 | ₹2,96,330 | `₹0` | `₹0` · `5/5` |
+| [Samunder Saree Centre v. M/s Jannat](https://indiankanoon.org/doc/86671684/) | ₹4,84,752 | ₹3,98,238 | ₹86,514 | `₹0` | `₹0` · `5/5` |
+| [Sanjeela Fashions Pvt Ltd v. Taruna Bansal](https://indiankanoon.org/doc/83279807/) | ₹15,57,406 | ₹0 | ₹15,57,406 | `₹0` | `₹0` · `5/5` |
+| [Shiv Kumar Gandhi v. Pranay Jain](https://indiankanoon.org/doc/62268061/) | ₹2,81,075 | ₹1,84,613 | ₹96,462 | `₹0` | `₹0` · `5/5` |
+| [Shobhit Bhushan v. Mohd. Qamar Ansari](https://indiankanoon.org/doc/53379249/) | ₹9,17,466 | ₹7,37,649 | ₹1,79,817 | `₹0` | `₹0` · `5/5` |
+| [Suresh Apparels v. Anurag Jain](https://indiankanoon.org/doc/174255156/) | ₹4,06,454 | ₹3,62,905 | ₹43,549 | `₹0` | `₹0` · `5/5` |
+| [Vijay Kumar v. City Style Mart Pvt Ltd](https://indiankanoon.org/doc/105689181/) | ₹10,03,518 | ₹10,03,518 | ₹0 | `₹0` | `₹0` · `5/5` |
+
+</details>
+
+<details>
+<summary><strong>Track 1 Interactive Demo Cases (C1–C5) Included in the Workbench</strong></summary>
+
+| Case | Scenario & Languages | Key Capabilities Demonstrated |
+|---|---|---|
+| **C1 · `Seasonal Return`** | Surat wholesaler vs Lucknow buyer (Hinglish + Hindi voice `.opus`, scans, bank CSV) | Visual Bilty X-Ray (`rubber stamp · 0.37`), Whisper `m0014` voice contradiction, `Qwen3-Reranker-0.6B` precedents, live `Qwen3.8` red-team attack (`₹0` shift), return settlement (`₹42,588 → ₹6,300`), TallyPrime XML & BSA s.63(4) packet |
+| **C2 · `Unsigned Bilties`** | Textile dispute modeled on *Rani Sarees (2025)* (Hinglish + Hindi) | `₹1,57,500` held under Rule E1 (`Visual Rule E1 · 0 Buyer Stamps`), 1-click **GSTR-2B JSON (Rule E4)** live release (`₹94,500`), anti-spoofing blocks seller uploads & mismatched GSTINs |
+| **C3 · `Silent Buyer`** | Surat-to-Ahmedabad patola dispute (Gujarati + voice `.opus`) | Native Gujarati question drafting (`Gemma-4-31B`), negation-safe Gujarati refusal guard (`"ના, આ બિલ મંજૂર નથી"`), zero-LLM rupee grounding |
+| **C4 · `Messy Payment`** | Alias-firm RTGS + distractor UPI (Hinglish + bank CSV) | Messy Match Confidence: `95%` goods match, `78% · Confirm` alias (`Sharma Enterprises`), explicit coral **`No match`** on ₹6,000 distractor, `Qwen3-VL-Reranker-2B` (`0.71`), Association Memory alias recall |
+| **C5 · `Broker Default`** | >6-month unpaid multi-lot default (Hinglish + e-way bill) | Clean deterministic escalation straight to SMA Panch Panel (never auto-settles high-risk defaults), PII-redacted panel brief via `superlinked/pii-redact` |
+
+</details>
+
+---
+
+## Closest Existing Products & What They Miss
+
+| Capability | TallyPrime / Khatabook / Vyapar | Association Portals / ODR (FOSTTA, Sama) | **Who Owes What** |
+|---|---|---|---|
+| **Ledger Model** | Single-sided bookkeeping (manual entry) | Ticket & hearing scheduler (manual clerk review) | **Two-sided audited reconciliation** (`claimed / agreed / dispute / held / unanswered`) |
+| **Messy Multimodal Intake** | None (manual invoices only) | File attachments read by humans | **WhatsApp (HI/EN/GU), `.opus` & live mic, blurry bills/PDFs, GSTR-2B JSON, bank CSV** |
+| **Visual Delivery Proof** | None | Human eyeballs scans | **`grounding-dino-base` stamp X-Ray + `Qwen3-VL` zero-OCR matching (Rule E1)** |
+| **Ambiguity & Legal Rules** | Assumes clean accounting | Manual legal research | **Explicit `No match` on distractors, Rules E1–E13, live court precedents** |
+| **Output & Compliance** | Native vouchers | Hearing PDFs | **Human-approved TallyPrime XML (s.34 CGST split) + BSA 2023 s.63(4) SHA-256 packet** |
+
+---
+
+## Quick Start
+
+### 1. Run the Trade Dispute Workbench & Offline Test Suite
 
 ```bash
 uv sync
-uv run pytest                                                          # offline test suite (164 tests, incl. 10/10 real court decrees)
-uv run python -m who_owes_what.web.server --port 8000                  # open http://127.0.0.1:8000/ (Trade Dispute Workbench) or /v4
-WHO_OWES_WHAT_DEMO_MODE=1 uv run python -m who_owes_what.web.server    # safe rate-limited, cache-only public demo mode
-python3 scripts/qa_ui.py                                               # headless Chromium QA suite (/ Workbench + /v4 budget, 0 errors)
-uv run python -m who_owes_what.evals.chaos                             # 100-dispute Chaos Ledger invariant fuzzing (500 checks, offline)
-uv run python -m who_owes_what.evals.heldout_ocr                       # 150-invoice strictly unseen held-out GST OCR + docling:ocr arena
-uv run python -m who_owes_what.evals.redteam_arena                     # 50-probe unscripted LLM-vs-LLM red-team & 3-way guardrail arena
-uv run python -m who_owes_what.evals.speech_mt_arena                   # Indic ASR (Whisper vs Parakeet) & 4-model MT polarity arena
-uv run python -m who_owes_what.ledger.court_extractor                  # 10/10 raw Indian Kanoon judgment prose → verified decree pipeline
-uv run python -m who_owes_what.ingest.visual_forensics                 # Visual bilty stamp X-Ray (Grounding-DINO vs OWLv2) + VL reranker
+uv run pytest                                            # 164 offline tests (0 live SIE calls, incl. 10/10 real court decrees)
+uv run python -m who_owes_what.web.server --port 8000    # open http://127.0.0.1:8000/ (Workbench) or /v4
 ```
 
-## Layout
+### 2. Public Demo Mode & Deployment
 
+```bash
+WHO_OWES_WHAT_DEMO_MODE=1 uv run python -m who_owes_what.web.server --port 8000   # rate-limited, cache-only, 403 on uncached binary/audio
+python3 scripts/qa_ui.py                                                          # headless Chromium QA suite (0 console/network errors)
 ```
+Container & cloud manifests included: [Dockerfile](Dockerfile) · [render.yaml](render.yaml) · [fly.toml](fly.toml)
+
+### 3. Reproduce Every SIE Benchmark *(Fresh-Clone Safe)*
+
+All benchmark CLIs fall back cleanly to their committed JSON results if `SIE_API_KEY` or `data/downloads/` is absent:
+
+```bash
+uv run python -m who_owes_what.evals.chaos               # 100-dispute Chaos Ledger invariant fuzzing (500 checks, ~43 ms, offline)
+uv run python -m who_owes_what.ledger.court_extractor    # 10/10 raw Indian Kanoon prose → verified decree (Qwen3.8 + d3-ultra)
+uv run python -m who_owes_what.ingest.visual_forensics   # Visual bilty stamp X-Ray (Grounding-DINO vs OWLv2) + Qwen3-VL reranker
+uv run python -m who_owes_what.evals.heldout_ocr         # 150 strictly unseen GST invoices: GLM-OCR vs LightOn3 vs docling:ocr
+uv run python -m who_owes_what.evals.redteam_arena       # 50 unscripted LLM attacks & 3-way guardrail arena
+uv run python -m who_owes_what.evals.speech_mt_arena     # Indic ASR (Whisper vs Parakeet) & 4-model MT polarity arena
+```
+
+---
+
+## Repository Layout
+
+```text
 src/who_owes_what/
-  ledger/    deterministic hisaab (engine.py), messy ref/bank matcher (match.py), evidence compiler (compile.py), SIE court precedents & association memory (precedents.py), raw court judgment prose extractor + d3-ultra system_one() (court_extractor.py)
-  ingest/    WhatsApp export parser, amount normaliser, arithmetic-aligned invoice parser, Dual-OCR router (consensus.py), Visual Bilty X-Ray & VL reranker (visual_forensics.py), PDF renderer (pdf.py), GSTR-2B JSON importer (gstr2b.py), case → evidence.jsonl
-  agent/     question planner & Gemma-4 drafter (loop.py), negation-safe multi-turn counter-offers & E11 guard (negotiate.py), tiered hybrid guard (guard.py), reranker/PII (intel.py), BSA s.63/s.65B packet (packet.py), TallyPrime XML exporter (tally.py), live WhatsApp bridge (whatsapp_live.py)
-  evals/     quantitative SIE suites: 80-dev & 150-heldout GST OCR (large_ocr.py, heldout_ocr.py), 50-probe LLM red-team & 3-way guardrail arena (redteam_arena.py), Indic ASR & MT polarity arena (speech_mt_arena.py), 16-dispute negotiation sim (negotiation_sim.py), Pareto arena (arena.py), Chaos fuzzing (chaos.py)
-  web/       zero-dependency Case-Desk HTTP server & Trade Dispute Workbench UI (/ and /v4)
-  sie/       SIE client router (VM CPU + Serverless GPU, incl. system_one()) + SHA-256 disk cache
-synth/       synthetic demo case generators (watermarked docs, phone-photo degradation, TTS voice notes)
-data/real/   researched, sourced: 10 commercial court decrees + raw judgment_texts/, evidence rules (E1–E13), Surat trade customs, datasets
-data/cases/  synthetic demo cases C1–C5 + GSTR-2B proof + answer keys + live SIE evidence snapshots
-docs/        PITCH_AND_DEMO, 10-slide deck (deck.html & Who_Owes_What_Deck.pdf), ARCHITECTURE, DECISIONS, sie_findings
-scripts/     headless QA (qa_ui.py), probes/ (SIE experiments), vm/ (remote SIE server + tunnel)
+├── ledger/   engine.py (deterministic hisaab & rules E1–E13), match.py, compile.py,
+│             precedents.py (court reranking & association memory), court_extractor.py (Qwen3.8 + d3-ultra)
+├── ingest/   whatsapp.py, documents.py (arithmetic-aligned table parser), consensus.py (Dual-OCR router),
+│             visual_forensics.py (Grounding-DINO + Qwen3-VL), pdf.py, gstr2b.py, pipeline.py
+├── agent/    loop.py (Gemma-4 drafting), negotiate.py (negation-safe counter-offers & E11 guard),
+│             guard.py (tiered hybrid guard), intel.py (rerank & PII), tally.py, packet.py, whatsapp_live.py
+├── evals/    large_ocr.py, heldout_ocr.py, redteam_arena.py, speech_mt_arena.py,
+│             negotiation_sim.py, arena.py, chaos.py
+├── web/      server.py (zero-dependency HTTP server) & static/v8_workbench.html (/ and /v4)
+└── sie/      client.py (CPU VM + Serverless router) & cache.py (SHA-256 disk cache + demo gate)
+
+data/
+├── real/     10 verified Delhi Commercial Court decrees + judgment_texts/, evidence_rules.md, trade_customs.md
+├── cases/    Track 1 demo cases C1–C5 + GSTR-2B proof + answer keys + live SIE snapshots
+└── *.json    committed empirical benchmark outputs (all 7 quantitative suites)
+
+docs/         Who_Owes_What_Deck.pdf, deck.html, sie_findings.md, PITCH_AND_DEMO.md, ARCHITECTURE.md, DECISIONS.md
+tests/        164 deterministic offline tests (incl. test_real_cases.py, test_council_fixes.py, test_moonshots.py)
 ```
+
+---
 
 ## License
 
