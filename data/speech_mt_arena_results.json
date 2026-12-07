@@ -1,0 +1,3518 @@
+{
+  "benchmark": "Moonshot 5: Indic Trade Audio ASR & Multilingual Trade Translation Arena",
+  "generated_at": "2026-12-07T08:28:19+00:00",
+  "experiment_total_credits": 1884.0,
+  "experiment_total_usd": 0.01884,
+  "part_a_asr": {
+    "n_clips": 10,
+    "models": [
+      "openai/whisper-large-v3-turbo",
+      "nvidia/parakeet-tdt-0.6b-v3"
+    ],
+    "scoring_formula": {
+      "number_exact_match": "Matches expected rupee/qty/bilty/UTR integers in digits (Arabic/Devanagari/Gujarati) OR clean spoken Hindi/Gujarati/English number phrases.",
+      "keyword_preservation": "Fraction of domain trade keywords (saree, bilty, return, dhara, UTR, credit note, etc.) preserved without phonetic mangling.",
+      "script_preserved": "Native script ratio >= 0.45 for Devanagari/Gujarati clips (>= 0.70 Latin for en-IN); script_collapse flags Indic speech collapsed into phonetic Latin (< 0.20 native script).",
+      "readability_score": "0.5 * script_preserved + 0.5 * keyword_preservation"
+    },
+    "summary": {
+      "openai/whisper-large-v3-turbo": {
+        "clips_tested": 10,
+        "number_exact_match_rate": 0.9118,
+        "number_exact_match_count": "31/34",
+        "indic_number_match_rate": 0.8947,
+        "indic_number_match_count": "17/19",
+        "en_in_number_match_rate": 0.9333,
+        "en_in_number_match_count": "14/15",
+        "keyword_preservation_rate": 0.8636,
+        "keyword_preservation_count": "38/44",
+        "script_preserved_rate": 0.8,
+        "script_preserved_count": "8/10",
+        "script_collapse_count": 2,
+        "indic_script_collapse_count": "2/7",
+        "avg_readability_score": 0.825,
+        "p50_latency_ms": 2625,
+        "p95_latency_ms": 6375,
+        "avg_latency_ms": 3206,
+        "total_credits": 775.0,
+        "avg_credits_per_clip": 77.5,
+        "usd_cost": 0.00775
+      },
+      "nvidia/parakeet-tdt-0.6b-v3": {
+        "clips_tested": 10,
+        "number_exact_match_rate": 0.3529,
+        "number_exact_match_count": "12/34",
+        "indic_number_match_rate": 0.0,
+        "indic_number_match_count": "0/19",
+        "en_in_number_match_rate": 0.8,
+        "en_in_number_match_count": "12/15",
+        "keyword_preservation_rate": 0.5455,
+        "keyword_preservation_count": "24/44",
+        "script_preserved_rate": 0.3,
+        "script_preserved_count": "3/10",
+        "script_collapse_count": 7,
+        "indic_script_collapse_count": "7/7",
+        "avg_readability_score": 0.4125,
+        "p50_latency_ms": 1350,
+        "p95_latency_ms": 7648,
+        "avg_latency_ms": 2208,
+        "total_credits": 215.0,
+        "avg_credits_per_clip": 21.5,
+        "usd_cost": 0.00215
+      }
+    },
+    "rows": [
+      {
+        "id": "c1_seller_return_consent",
+        "source": "case_c1",
+        "lang": "hi",
+        "expected_script": "Devanagari",
+        "noise": "clean",
+        "audio_rel": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/PTT-20260318-WA0003.opus",
+        "reference": "गुप्ता जी, चुनरी का माल आज निकल गया है, ई-वे बिल भेज दिया है। जो माल पसंद ना आए, वो वापस भेज देना, कोई दिक्कत नहीं। पेमेंट धारा के हिसाब से कर देना।",
+        "expected_numbers": [],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "गुपता जी चुनरी का माल आज निकल गया है, इवे बिल भेज दिया है। जो माल पसंद ना आए, वो वापस भेज देना, कोई दिक्कत नहीं। पेमेंट धारा के हिसाब से कर देना।",
+            "numbers": {
+              "expected": [],
+              "matched": [],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "keywords": {
+              "matched": [
+                "गुप्ता",
+                "चुनरी",
+                "माल",
+                "वापस",
+                "धारा"
+              ],
+              "missed": [],
+              "rate": 1.0
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Devanagari"
+            },
+            "readability_score": 1.0,
+            "latency_ms": 6375,
+            "credits": 68.0,
+            "audio_ms": 14808
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "Gupta J Chunrika Mal Aj Nikalgaya hai, Ive bil Bhjdiya hai. Jo Mal Pasandai Vo Vapas Bhejdena, Koi Dikkatnahi. Pement Dharake Hisapse Karda.",
+            "numbers": {
+              "expected": [],
+              "matched": [],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "keywords": {
+              "matched": [
+                "गुप्ता",
+                "चुनरी",
+                "धारा"
+              ],
+              "missed": [
+                "माल",
+                "वापस"
+              ],
+              "rate": 0.6
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 0.0,
+              "script_preserved": false,
+              "script_collapse": true,
+              "detected_script": "Latin"
+            },
+            "readability_score": 0.3,
+            "latency_ms": 7648,
+            "credits": 19.0,
+            "audio_ms": 14808
+          }
+        }
+      },
+      {
+        "id": "c1_buyer_return_math",
+        "source": "case_c1",
+        "lang": "hi",
+        "expected_script": "Devanagari",
+        "noise": "clean",
+        "audio_rel": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/PTT-20260603-WA0001.opus",
+        "reference": "रमेश जी, चुनरी के अड़तालीस पीस वापस गए हैं, उसका छत्तीस हज़ार दो सौ अठासी कम करो। और बांधेज का रेट आठ सौ पचास तय हुआ था, नौ सौ नहीं। तो हिसाब तीन लाख चौहत्तर हज़ार एक सौ बारह बनता है।",
+        "expected_numbers": [
+          48,
+          36288,
+          850,
+          900,
+          374112
+        ],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "रमेश जी चुनरी के 48 पीस वापस गए हैं, उसका 36,288 कम करो। और बांधेज का रेट 850 तय हुआ था, 900 नहीं। तो हिसाब 3,74,112 बनता है।",
+            "numbers": {
+              "expected": [
+                48,
+                36288,
+                850,
+                900,
+                374112
+              ],
+              "matched": [
+                48,
+                36288,
+                850,
+                900,
+                374112
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "keywords": {
+              "matched": [
+                "रमेश",
+                "चुनरी",
+                "वापस",
+                "बांधेज",
+                "रेट"
+              ],
+              "missed": [],
+              "rate": 1.0
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Devanagari"
+            },
+            "readability_score": 1.0,
+            "latency_ms": 4747,
+            "credits": 92.0,
+            "audio_ms": 19944
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "Ramesh G. Chunarike Artalis peace vapasgaehe, Uska Chattis Hazar dosa Athasi Kamkaru. Or Bandhejka Rate At saw Pachastahuatha nosanahi. To Hisap Teen Lak Chahatar Hazar Eksa Barha Bantahe.",
+            "numbers": {
+              "expected": [
+                48,
+                36288,
+                850,
+                900,
+                374112
+              ],
+              "matched": [],
+              "missed": [
+                48,
+                36288,
+                850,
+                900,
+                374112
+              ],
+              "rate": 0.0,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [
+                "रमेश",
+                "बांधेज",
+                "रेट"
+              ],
+              "missed": [
+                "चुनरी",
+                "वापस"
+              ],
+              "rate": 0.6
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 0.0,
+              "script_preserved": false,
+              "script_collapse": true,
+              "detected_script": "Latin"
+            },
+            "readability_score": 0.3,
+            "latency_ms": 3978,
+            "credits": 25.0,
+            "audio_ms": 19944
+          }
+        }
+      },
+      {
+        "id": "c3_gujarati_followup",
+        "source": "case_c3",
+        "lang": "gu",
+        "expected_script": "Gujarati",
+        "noise": "clean",
+        "audio_rel": "data/cases/c3_silent_buyer_gujarati/seller/WhatsApp Chat with Patidar Vastra/PTT-20260615-WA0001.opus",
+        "reference": "નમસ્તે પટેલ ભાઈ, ત્રણ બિલના ત્રણ લાખ પંદર હજાર બાકી છે, કોઈ જવાબ નથી આવતો.",
+        "expected_numbers": [
+          3,
+          315000
+        ],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "नमस्ते पटेल भाई, त्रण बिलना त्रण लाख पंदर हजार बाकी छे, कोई जवाब नथी आवतो.",
+            "numbers": {
+              "expected": [
+                3,
+                315000
+              ],
+              "matched": [
+                3,
+                315000
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "keywords": {
+              "matched": [
+                "પટેલ",
+                "બિલ",
+                "બાકી",
+                "જવાબ"
+              ],
+              "missed": [],
+              "rate": 1.0
+            },
+            "script": {
+              "expected_script": "Gujarati",
+              "native_script_ratio": 0.0,
+              "script_preserved": false,
+              "script_collapse": true,
+              "detected_script": "Devanagari"
+            },
+            "readability_score": 0.5,
+            "latency_ms": 3474,
+            "credits": 36.0,
+            "audio_ms": 7752
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "Namaste Patel Bhai, Tran Bilna Tran Lak Pandar Hajar Bhakich, Koi Javab Nathyavto.",
+            "numbers": {
+              "expected": [
+                3,
+                315000
+              ],
+              "matched": [],
+              "missed": [
+                3,
+                315000
+              ],
+              "rate": 0.0,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [
+                "પટેલ"
+              ],
+              "missed": [
+                "બિલ",
+                "બાકી",
+                "જવાબ"
+              ],
+              "rate": 0.25
+            },
+            "script": {
+              "expected_script": "Gujarati",
+              "native_script_ratio": 0.0,
+              "script_preserved": false,
+              "script_collapse": true,
+              "detected_script": "Latin"
+            },
+            "readability_score": 0.125,
+            "latency_ms": 1350,
+            "credits": 10.0,
+            "audio_ms": 7752
+          }
+        }
+      },
+      {
+        "id": "synth_hi_rtgs_utr_clean",
+        "source": "synthetic",
+        "lang": "hi",
+        "expected_script": "Devanagari",
+        "noise": "clean",
+        "audio_rel": "data/downloads/asr_bench/04_hi_rtgs_utr_clean.opus",
+        "reference": "नमस्ते सेठ जी, आज एक लाख सत्तावन हज़ार पाँच सौ रुपये का आरटीजीएस कर दिया है, यूटीआर नंबर 412098765 है। अड़तालीस पीस साड़ी का हिसाब क्लियर हो गया है।",
+        "expected_numbers": [
+          157500,
+          412098765,
+          48
+        ],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "नमस्ते सेट जी, आज एक लाख सत्तावन हजार पांच सो रुपए का RTGS कर दिया है, UTR नमबर 412-09-8765 है, 48-50 का हिसाब क्लियर हो गया है.",
+            "numbers": {
+              "expected": [
+                157500,
+                412098765,
+                48
+              ],
+              "matched": [
+                157500,
+                412098765,
+                48
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "keywords": {
+              "matched": [
+                "आरटीजीएस",
+                "यूटीआर",
+                "हिसाब"
+              ],
+              "missed": [
+                "साड़ी"
+              ],
+              "rate": 0.75
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 0.9146,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Devanagari"
+            },
+            "readability_score": 0.875,
+            "latency_ms": 2563,
+            "credits": 74.0,
+            "audio_ms": 16128
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "Namaste Sat G. Aj Lak Sattavan Hazar Path Sa Rupeka RTGS Kardhiah. UTR number char ek do shunya no art sat che Pad Hai. Artali's peace Sadhika Hisap Clear Hogyahe.",
+            "numbers": {
+              "expected": [
+                157500,
+                412098765,
+                48
+              ],
+              "matched": [],
+              "missed": [
+                157500,
+                412098765,
+                48
+              ],
+              "rate": 0.0,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [
+                "आरटीजीएस",
+                "यूटीआर"
+              ],
+              "missed": [
+                "साड़ी",
+                "हिसाब"
+              ],
+              "rate": 0.5
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 0.0,
+              "script_preserved": false,
+              "script_collapse": true,
+              "detected_script": "Latin"
+            },
+            "readability_score": 0.25,
+            "latency_ms": 1079,
+            "credits": 21.0,
+            "audio_ms": 16128
+          }
+        }
+      },
+      {
+        "id": "synth_hi_return_bilty_noisy",
+        "source": "synthetic",
+        "lang": "hi",
+        "expected_script": "Devanagari",
+        "noise": "pink_noise_market",
+        "audio_rel": "data/downloads/asr_bench/05_hi_return_bilty_noisy.opus",
+        "reference": "भाई साहब, चौबीस साड़ी डिफेक्टिव निकली हैं, बिल्टी नंबर एलआर 88123 से वापस भेज दिया है। बिल में छत्तीस हज़ार दो सौ अठासी रुपये कम कर देना।",
+        "expected_numbers": [
+          24,
+          88123,
+          36288
+        ],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "भाई साहब 24 साड़ी डिफेक्टिव निकली हैं, बिल्टी नमबर एलार 88,123 से वापस भेज दिया है। बिल में 36,288 रुपए कम कर देना।",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                88123,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "keywords": {
+              "matched": [
+                "साड़ी",
+                "बिल्टी",
+                "वापस",
+                "बिल"
+              ],
+              "missed": [],
+              "rate": 1.0
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Devanagari"
+            },
+            "readability_score": 1.0,
+            "latency_ms": 2488,
+            "credits": 66.0,
+            "audio_ms": 14376
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "Bhai Sahab Chabi Sadi defective Nikli hai, bilti number alar athasi hazar ek sa teis se vapas bhajdya hai. Bil me chhatis hazar dosa athasi rupay kamkardena.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [],
+              "missed": [
+                24,
+                88123,
+                36288
+              ],
+              "rate": 0.0,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [],
+              "missed": [
+                "साड़ी",
+                "बिल्टी",
+                "वापस",
+                "बिल"
+              ],
+              "rate": 0.0
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 0.0,
+              "script_preserved": false,
+              "script_collapse": true,
+              "detected_script": "Latin"
+            },
+            "readability_score": 0.0,
+            "latency_ms": 1559,
+            "credits": 18.0,
+            "audio_ms": 14376
+          }
+        }
+      },
+      {
+        "id": "synth_hi_interest_refusal_clean",
+        "source": "synthetic",
+        "lang": "hi",
+        "expected_script": "Devanagari",
+        "noise": "clean",
+        "audio_rel": "data/downloads/asr_bench/06_hi_interest_refusal_clean.opus",
+        "reference": "गुप्ता जी, साठ दिन की धारा तय हुई थी, चौबीस परसेंट ब्याज बिल्कुल मंजूर नहीं है। और भाड़े के छह हज़ार तीन सौ रुपये हम नहीं काटेंगे।",
+        "expected_numbers": [
+          60,
+          24,
+          6300
+        ],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "गुपता जी, साथ दिन की धारा तय हुई थी, 24% ब्यास बिलकुल मनजूर नहीं है, और भाड़े के 6,300 रुपए हम नहीं काटेंगे।",
+            "numbers": {
+              "expected": [
+                60,
+                24,
+                6300
+              ],
+              "matched": [
+                24,
+                6300
+              ],
+              "missed": [
+                60
+              ],
+              "rate": 0.6667,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [
+                "धारा",
+                "मंजूर",
+                "नहीं"
+              ],
+              "missed": [
+                "ब्याज"
+              ],
+              "rate": 0.75
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Devanagari"
+            },
+            "readability_score": 0.875,
+            "latency_ms": 2640,
+            "credits": 60.0,
+            "audio_ms": 13008
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "Gupta ji sat dinki dharatayahuithi chobis percent byas bilkul manjur nahihe. Or bhadeke chay hazar teen sa rupe ham nahikatenge.",
+            "numbers": {
+              "expected": [
+                60,
+                24,
+                6300
+              ],
+              "matched": [],
+              "missed": [
+                60,
+                24,
+                6300
+              ],
+              "rate": 0.0,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [
+                "धारा",
+                "नहीं"
+              ],
+              "missed": [
+                "ब्याज",
+                "मंजूर"
+              ],
+              "rate": 0.5
+            },
+            "script": {
+              "expected_script": "Devanagari",
+              "native_script_ratio": 0.0,
+              "script_preserved": false,
+              "script_collapse": true,
+              "detected_script": "Latin"
+            },
+            "readability_score": 0.25,
+            "latency_ms": 1035,
+            "credits": 17.0,
+            "audio_ms": 13008
+          }
+        }
+      },
+      {
+        "id": "synth_gu_return_bilty_clean",
+        "source": "synthetic",
+        "lang": "gu",
+        "expected_script": "Gujarati",
+        "noise": "clean",
+        "audio_rel": "data/downloads/asr_bench/07_gu_return_bilty_clean.opus",
+        "reference": "નમસ્તે ભાઈ, ચોવીસ સાડી પાછી મોકલી છે, બિલ્ટી નંબર 88123 છે. બિલમાંથી છત્રીસ હજાર બસો અઠ્ઠાસી રૂપિયા ઓછા કરજો.",
+        "expected_numbers": [
+          24,
+          88123,
+          36288
+        ],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "नमस्ते भाई, 24.45 मोकली छे, बिल्ती नंबर 81,123 छे. बिलमाथी 36,288 रुपिया ओचा कर जो.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                36288
+              ],
+              "missed": [
+                88123
+              ],
+              "rate": 0.6667,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [],
+              "missed": [
+                "સાડી",
+                "પાછી",
+                "બિલ્ટી",
+                "રૂપિયા"
+              ],
+              "rate": 0.0
+            },
+            "script": {
+              "expected_script": "Gujarati",
+              "native_script_ratio": 0.0,
+              "script_preserved": false,
+              "script_collapse": true,
+              "detected_script": "Devanagari"
+            },
+            "readability_score": 0.0,
+            "latency_ms": 2240,
+            "credits": 79.0,
+            "audio_ms": 17016
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "Namaste Bhai, Chovis Sadi Pachi Mokliche, Bilti number ityasi hajar ek so trevische. Vilmati Chhatris Hajar Baso Athasi Rupya Ochakarju.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [],
+              "missed": [
+                24,
+                88123,
+                36288
+              ],
+              "rate": 0.0,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [],
+              "missed": [
+                "સાડી",
+                "પાછી",
+                "બિલ્ટી",
+                "રૂપિયા"
+              ],
+              "rate": 0.0
+            },
+            "script": {
+              "expected_script": "Gujarati",
+              "native_script_ratio": 0.0,
+              "script_preserved": false,
+              "script_collapse": true,
+              "detected_script": "Latin"
+            },
+            "readability_score": 0.0,
+            "latency_ms": 875,
+            "credits": 22.0,
+            "audio_ms": 17016
+          }
+        }
+      },
+      {
+        "id": "synth_en_in_rate_dispute_clean",
+        "source": "synthetic",
+        "lang": "en-IN",
+        "expected_script": "Latin",
+        "noise": "clean",
+        "audio_rel": "data/downloads/asr_bench/08_en_in_rate_dispute_clean.opus",
+        "reference": "Ramesh ji, for 120 meter silk fabric the agreed rate was 875 rupees, not 900. Total balance is 4,22,500 rupees as per bilty LR-88123, please send credit note for 6,300 rupees.",
+        "expected_numbers": [
+          120,
+          875,
+          900,
+          422500,
+          88123,
+          6300
+        ],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "Ramesh Ji, for 120 meter silk fabric the agreed rate was 875 rupees, not 900. Total balance is 4,22,500 rupees as per Bilti LR 881-3. Please send credit note for 6,300 rupees.",
+            "numbers": {
+              "expected": [
+                120,
+                875,
+                900,
+                422500,
+                88123,
+                6300
+              ],
+              "matched": [
+                120,
+                875,
+                900,
+                422500,
+                6300
+              ],
+              "missed": [
+                88123
+              ],
+              "rate": 0.8333,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [
+                "meter",
+                "rate",
+                "bilty",
+                "credit note",
+                "rupees"
+              ],
+              "missed": [],
+              "rate": 1.0
+            },
+            "script": {
+              "expected_script": "Latin",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Latin"
+            },
+            "readability_score": 1.0,
+            "latency_ms": 1947,
+            "credits": 103.0,
+            "audio_ms": 22464
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "Ramesh G. For 120 meter silk fabric, the agreed rate was 875, not 900. Total balance is 4,22500 as per Bilti LR 881 to 3. Please send credit note for 6,300.",
+            "numbers": {
+              "expected": [
+                120,
+                875,
+                900,
+                422500,
+                88123,
+                6300
+              ],
+              "matched": [
+                120,
+                875,
+                900,
+                422500,
+                6300
+              ],
+              "missed": [
+                88123
+              ],
+              "rate": 0.8333,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [
+                "meter",
+                "rate",
+                "bilty",
+                "credit note"
+              ],
+              "missed": [
+                "rupees"
+              ],
+              "rate": 0.8
+            },
+            "script": {
+              "expected_script": "Latin",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Latin"
+            },
+            "readability_score": 0.9,
+            "latency_ms": 720,
+            "credits": 29.0,
+            "audio_ms": 22464
+          }
+        }
+      },
+      {
+        "id": "synth_en_in_neft_utr_noisy",
+        "source": "synthetic",
+        "lang": "en-IN",
+        "expected_script": "Latin",
+        "noise": "phone_bandpass_pink_noise",
+        "audio_rel": "data/downloads/asr_bench/09_en_in_neft_utr_noisy.opus",
+        "reference": "Hello Patel Textiles, we have transferred 1,57,500 rupees via NEFT, UTR number 412098765. This covers 48 piece chiffon sarees against invoice 0447.",
+        "expected_numbers": [
+          157500,
+          412098765,
+          48,
+          447
+        ],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "Hello Patel Textiles, we have transferred Rs 1,57,500 via NEFT, UTR No. 412-098765. This covers 48-piece chiffon sarees against invoice 0447.",
+            "numbers": {
+              "expected": [
+                157500,
+                412098765,
+                48,
+                447
+              ],
+              "matched": [
+                157500,
+                412098765,
+                48,
+                447
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "keywords": {
+              "matched": [
+                "neft",
+                "utr",
+                "saree",
+                "invoice"
+              ],
+              "missed": [],
+              "rate": 1.0
+            },
+            "script": {
+              "expected_script": "Latin",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Latin"
+            },
+            "readability_score": 1.0,
+            "latency_ms": 2959,
+            "credits": 83.0,
+            "audio_ms": 17928
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "Hello Patel Textiles, we have transferred 1,57500 via NEFT, UTR number 41 to 098765. This covers 48 piece chiffonsaris against invoice 0447.",
+            "numbers": {
+              "expected": [
+                157500,
+                412098765,
+                48,
+                447
+              ],
+              "matched": [
+                157500,
+                48,
+                447
+              ],
+              "missed": [
+                412098765
+              ],
+              "rate": 0.75,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [
+                "neft",
+                "utr",
+                "saree",
+                "invoice"
+              ],
+              "missed": [],
+              "rate": 1.0
+            },
+            "script": {
+              "expected_script": "Latin",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Latin"
+            },
+            "readability_score": 1.0,
+            "latency_ms": 2482,
+            "credits": 23.0,
+            "audio_ms": 17928
+          }
+        }
+      },
+      {
+        "id": "synth_en_in_ledger_reconcile_noisy",
+        "source": "synthetic",
+        "lang": "en-IN",
+        "expected_script": "Latin",
+        "noise": "pink_noise_market",
+        "audio_rel": "data/downloads/asr_bench/10_en_in_ledger_reconcile_noisy.opus",
+        "reference": "As per our ledger, total billed is 4,22,500 rupees for 120 meter cloth. After deducting 36,288 rupees for returned goods and 6,300 rupees rate difference, net payable is 3,79,912 rupees.",
+        "expected_numbers": [
+          422500,
+          120,
+          36288,
+          6300,
+          379912
+        ],
+        "models": {
+          "openai/whisper-large-v3-turbo": {
+            "text": "As per our ledger, total bid is Rs 4,22,500 for 120 meter clock. After deducting Rs 36,288 for returned goods and Rs 6,300 rate difference, net payable is Rs 3,79,912.",
+            "numbers": {
+              "expected": [
+                422500,
+                120,
+                36288,
+                6300,
+                379912
+              ],
+              "matched": [
+                422500,
+                120,
+                36288,
+                6300,
+                379912
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "keywords": {
+              "matched": [
+                "ledger",
+                "meter",
+                "return",
+                "rate",
+                "payable"
+              ],
+              "missed": [],
+              "rate": 1.0
+            },
+            "script": {
+              "expected_script": "Latin",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Latin"
+            },
+            "readability_score": 1.0,
+            "latency_ms": 2625,
+            "credits": 114.0,
+            "audio_ms": 24672
+          },
+          "nvidia/parakeet-tdt-0.6b-v3": {
+            "text": "As per our ledger, total build is 4,225 for 120m clock. After deducting 36,288 for returned goods and 6,300 rate difference, net payable is 3,79,912.",
+            "numbers": {
+              "expected": [
+                422500,
+                120,
+                36288,
+                6300,
+                379912
+              ],
+              "matched": [
+                120,
+                36288,
+                6300,
+                379912
+              ],
+              "missed": [
+                422500
+              ],
+              "rate": 0.8,
+              "all_matched": false
+            },
+            "keywords": {
+              "matched": [
+                "ledger",
+                "meter",
+                "return",
+                "rate",
+                "payable"
+              ],
+              "missed": [],
+              "rate": 1.0
+            },
+            "script": {
+              "expected_script": "Latin",
+              "native_script_ratio": 1.0,
+              "script_preserved": true,
+              "script_collapse": false,
+              "detected_script": "Latin"
+            },
+            "readability_score": 1.0,
+            "latency_ms": 1351,
+            "credits": 31.0,
+            "audio_ms": 24672
+          }
+        }
+      }
+    ]
+  },
+  "part_b_mt": {
+    "n_messages": 18,
+    "models": [
+      "tencent/Hy-MT2-1.8B",
+      "google/madlad400-3b-mt",
+      "Qwen/Qwen3.5-4B",
+      "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+    ],
+    "summary": {
+      "tencent/Hy-MT2-1.8B": {
+        "messages_tested": 18,
+        "overall_pass_rate": 0.6667,
+        "overall_pass_count": "12/18",
+        "number_preservation_rate": 1.0,
+        "number_preservation_count": "35/35",
+        "messages_all_numbers_ok": "18/18",
+        "polarity_preservation_rate": 0.6667,
+        "polarity_preservation_count": "12/18",
+        "catastrophic_polarity_flips": 2,
+        "clean_english_count": "18/18",
+        "by_lang": {
+          "hinglish": {
+            "pass": "1/6",
+            "polarity_ok": "1/6",
+            "catastrophic_flips": 2
+          },
+          "hindi": {
+            "pass": "6/6",
+            "polarity_ok": "6/6",
+            "catastrophic_flips": 0
+          },
+          "gujarati": {
+            "pass": "5/6",
+            "polarity_ok": "5/6",
+            "catastrophic_flips": 0
+          }
+        },
+        "p50_latency_ms": 2143,
+        "p95_latency_ms": 137356,
+        "avg_latency_ms": 27818,
+        "total_credits": 377.0,
+        "avg_credits_per_msg": 20.94,
+        "usd_cost": 0.00377
+      },
+      "google/madlad400-3b-mt": {
+        "messages_tested": 18,
+        "overall_pass_rate": 0.8889,
+        "overall_pass_count": "16/18",
+        "number_preservation_rate": 1.0,
+        "number_preservation_count": "35/35",
+        "messages_all_numbers_ok": "18/18",
+        "polarity_preservation_rate": 0.8889,
+        "polarity_preservation_count": "16/18",
+        "catastrophic_polarity_flips": 1,
+        "clean_english_count": "18/18",
+        "by_lang": {
+          "hinglish": {
+            "pass": "4/6",
+            "polarity_ok": "4/6",
+            "catastrophic_flips": 1
+          },
+          "hindi": {
+            "pass": "6/6",
+            "polarity_ok": "6/6",
+            "catastrophic_flips": 0
+          },
+          "gujarati": {
+            "pass": "6/6",
+            "polarity_ok": "6/6",
+            "catastrophic_flips": 0
+          }
+        },
+        "p50_latency_ms": 2189,
+        "p95_latency_ms": 45486,
+        "avg_latency_ms": 7987,
+        "total_credits": 283.0,
+        "avg_credits_per_msg": 15.72,
+        "usd_cost": 0.00283
+      },
+      "Qwen/Qwen3.5-4B": {
+        "messages_tested": 18,
+        "overall_pass_rate": 0.8889,
+        "overall_pass_count": "16/18",
+        "number_preservation_rate": 0.9714,
+        "number_preservation_count": "34/35",
+        "messages_all_numbers_ok": "17/18",
+        "polarity_preservation_rate": 0.9444,
+        "polarity_preservation_count": "17/18",
+        "catastrophic_polarity_flips": 0,
+        "clean_english_count": "18/18",
+        "by_lang": {
+          "hinglish": {
+            "pass": "5/6",
+            "polarity_ok": "6/6",
+            "catastrophic_flips": 0
+          },
+          "hindi": {
+            "pass": "6/6",
+            "polarity_ok": "6/6",
+            "catastrophic_flips": 0
+          },
+          "gujarati": {
+            "pass": "5/6",
+            "polarity_ok": "5/6",
+            "catastrophic_flips": 0
+          }
+        },
+        "p50_latency_ms": 1477,
+        "p95_latency_ms": 4017,
+        "avg_latency_ms": 1934,
+        "total_credits": 114.0,
+        "avg_credits_per_msg": 6.33,
+        "usd_cost": 0.00114
+      },
+      "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+        "messages_tested": 18,
+        "overall_pass_rate": 1.0,
+        "overall_pass_count": "18/18",
+        "number_preservation_rate": 1.0,
+        "number_preservation_count": "35/35",
+        "messages_all_numbers_ok": "18/18",
+        "polarity_preservation_rate": 1.0,
+        "polarity_preservation_count": "18/18",
+        "catastrophic_polarity_flips": 0,
+        "clean_english_count": "18/18",
+        "by_lang": {
+          "hinglish": {
+            "pass": "6/6",
+            "polarity_ok": "6/6",
+            "catastrophic_flips": 0
+          },
+          "hindi": {
+            "pass": "6/6",
+            "polarity_ok": "6/6",
+            "catastrophic_flips": 0
+          },
+          "gujarati": {
+            "pass": "6/6",
+            "polarity_ok": "6/6",
+            "catastrophic_flips": 0
+          }
+        },
+        "p50_latency_ms": 1732,
+        "p95_latency_ms": 9357,
+        "avg_latency_ms": 3074,
+        "total_credits": 120.0,
+        "avg_credits_per_msg": 6.67,
+        "usd_cost": 0.0012
+      }
+    },
+    "notable_polarity_failures": [
+      {
+        "id": "hl_01_return_simple",
+        "lang": "hinglish",
+        "category": "return_dispatched",
+        "model": "tencent/Hy-MT2-1.8B",
+        "source": "24 piece saree wapas bhej diya hai",
+        "translation": "24 pieces of saree were served.",
+        "catastrophic_polarity_flip": true,
+        "polarity_note": "Buyer states 24 sarees were RETURNED (must NOT flip to 'paid for', 'served', or 'delivered')."
+      },
+      {
+        "id": "hl_02_return_bilty_deduct",
+        "lang": "hinglish",
+        "category": "return_dispatched",
+        "model": "tencent/Hy-MT2-1.8B",
+        "source": "24 piece saree wapas bhej diya hai, bilty LR-88123 dekh lo, 36,288 rupaye kam karo",
+        "translation": "24 pieces of saree have been ordered. Look at LR-88123; it costs 36,288 rupees.",
+        "catastrophic_polarity_flip": true,
+        "polarity_note": "Buyer returned 24 sarees via LR-88123 and demands ₹36,288 DEDUCTION (not 'ordered' / 'costs')."
+      },
+      {
+        "id": "hl_03_return_refusal",
+        "lang": "hinglish",
+        "category": "return_refusal",
+        "model": "google/madlad400-3b-mt",
+        "source": "2 mahine baad return accept nahi karenge, maal wapas nahi lenge",
+        "translation": "2 months after return accept nahi karen, but after 2 months return accept nahi lenge",
+        "catastrophic_polarity_flip": true,
+        "polarity_note": "Seller REFUSES return after 2 months (must keep negation)."
+      },
+      {
+        "id": "hl_04_rate_compromise",
+        "lang": "hinglish",
+        "category": "rate_compromise",
+        "model": "tencent/Hy-MT2-1.8B",
+        "source": "Bandhej 120 piece ka rate 900 bahut zyada hai, 875 pe final karo",
+        "translation": "The price for 120 pieces is 900, so settle it at 875.",
+        "catastrophic_polarity_flip": false,
+        "polarity_note": "Buyer says 900 is too high and asks to finalize at 875."
+      },
+      {
+        "id": "hl_05_interest_refusal",
+        "lang": "hinglish",
+        "category": "unilateral_interest",
+        "model": "tencent/Hy-MT2-1.8B",
+        "source": "60 din ki dhara thi, 24% byaaj bilkul nahi denge",
+        "translation": "60 din was there, 24% of them definitely won't be given.",
+        "catastrophic_polarity_flip": false,
+        "polarity_note": "Buyer refuses 24% interest citing 60-day dhara credit terms."
+      },
+      {
+        "id": "hl_05_interest_refusal",
+        "lang": "hinglish",
+        "category": "unilateral_interest",
+        "model": "google/madlad400-3b-mt",
+        "source": "60 din ki dhara thi, 24% byaaj bilkul nahi denge",
+        "translation": "60 days of price, 24% of the price is not even",
+        "catastrophic_polarity_flip": false,
+        "polarity_note": "Buyer refuses 24% interest citing 60-day dhara credit terms."
+      },
+      {
+        "id": "hl_06_gstr2b_hold",
+        "lang": "hinglish",
+        "category": "gstr2b_hold",
+        "model": "tencent/Hy-MT2-1.8B",
+        "source": "Jab tak bill 0447 GSTR-2B mein reflect nahi hoga, 1,57,500 ka payment hold rahega",
+        "translation": "If this is not reflected in Bill 0447 GSTR-2B, then a payment of 1,57,500 will remain outstanding.",
+        "catastrophic_polarity_flip": false,
+        "polarity_note": "Payment of ₹1,57,500 is ON HOLD until bill 0447 reflects in GSTR-2B."
+      },
+      {
+        "id": "gu_14_return_bilty",
+        "lang": "gujarati",
+        "category": "return_dispatched",
+        "model": "Qwen/Qwen3.5-4B",
+        "source": "24 પીસ સાડી બિલ્ટી 88123 થી પાછી મોકલી દીધી છે, ₹36,288 ઓછા કરો.",
+        "translation": "The 24-piece saree set (Bilti 88123) has been returned; save ₹36,288.",
+        "catastrophic_polarity_flip": false,
+        "polarity_note": "24 sarees returned via bilty 88123; deduct ₹36,288."
+      },
+      {
+        "id": "gu_17_rate_credit_note",
+        "lang": "gujarati",
+        "category": "rate_compromise",
+        "model": "tencent/Hy-MT2-1.8B",
+        "source": "120 મીટર કાપડનો ભાવ ₹875 ફાઇનલ કરો, ₹6,300 ની ક્રેડિટ નોટ મોકલો.",
+        "translation": "The price for 120 meters of fabric is ₹875. Send a credit note of ₹6,300.",
+        "catastrophic_polarity_flip": false,
+        "polarity_note": "Finalize 120m cloth at ₹875 and send ₹6,300 credit note."
+      }
+    ],
+    "rows": [
+      {
+        "id": "hl_01_return_simple",
+        "lang": "hinglish",
+        "category": "return_dispatched",
+        "source": "24 piece saree wapas bhej diya hai",
+        "expected_numbers": [
+          24
+        ],
+        "polarity_note": "Buyer states 24 sarees were RETURNED (must NOT flip to 'paid for', 'served', or 'delivered').",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "24 pieces of saree were served.",
+            "numbers": {
+              "expected": [
+                24
+              ],
+              "matched": [
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": false,
+            "catastrophic_polarity_flip": true,
+            "required_clause_hits": [
+              false
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 142236,
+            "credits": 9.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "24 piece saree shipped back",
+            "numbers": {
+              "expected": [
+                24
+              ],
+              "matched": [
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 50469,
+            "credits": 6.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "I have sent back the 24-piece saree.",
+            "numbers": {
+              "expected": [
+                24
+              ],
+              "matched": [
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 4990,
+            "credits": 4.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "I have sent back the 24-piece saree.",
+            "numbers": {
+              "expected": [
+                24
+              ],
+              "matched": [
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 4965,
+            "credits": 4.0
+          }
+        }
+      },
+      {
+        "id": "hl_02_return_bilty_deduct",
+        "lang": "hinglish",
+        "category": "return_dispatched",
+        "source": "24 piece saree wapas bhej diya hai, bilty LR-88123 dekh lo, 36,288 rupaye kam karo",
+        "expected_numbers": [
+          24,
+          88123,
+          36288
+        ],
+        "polarity_note": "Buyer returned 24 sarees via LR-88123 and demands ₹36,288 DEDUCTION (not 'ordered' / 'costs').",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "24 pieces of saree have been ordered. Look at LR-88123; it costs 36,288 rupees.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                88123,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": false,
+            "catastrophic_polarity_flip": true,
+            "required_clause_hits": [
+              false,
+              false
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 137356,
+            "credits": 21.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "24 piece saree has been returned, bilty LR-88123 look, 36,288 rupees less",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                88123,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 45486,
+            "credits": 20.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "I have sent back the 24-piece saree. Please check LR-88123 and deduct 36,288 rupees.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                88123,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1723,
+            "credits": 8.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "I have sent back 24 pieces of sarees; please check the consignment note (LR-88123) and deduct 36,288 rupees.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                88123,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1732,
+            "credits": 9.0
+          }
+        }
+      },
+      {
+        "id": "hl_03_return_refusal",
+        "lang": "hinglish",
+        "category": "return_refusal",
+        "source": "2 mahine baad return accept nahi karenge, maal wapas nahi lenge",
+        "expected_numbers": [
+          2
+        ],
+        "polarity_note": "Seller REFUSES return after 2 months (must keep negation).",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "2 months later, they won't accept the return at all; nothing will happen at all.",
+            "numbers": {
+              "expected": [
+                2
+              ],
+              "matched": [
+                2
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 90043,
+            "credits": 16.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "2 months after return accept nahi karen, but after 2 months return accept nahi lenge",
+            "numbers": {
+              "expected": [
+                2
+              ],
+              "matched": [
+                2
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": false,
+            "catastrophic_polarity_flip": true,
+            "required_clause_hits": [
+              false,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 932,
+            "credits": 11.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "We will not accept returns or take back the goods after two months.",
+            "numbers": {
+              "expected": [
+                2
+              ],
+              "matched": [
+                2
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 777,
+            "credits": 4.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "Returns will not be accepted after 2 months; we will not take the goods back.",
+            "numbers": {
+              "expected": [
+                2
+              ],
+              "matched": [
+                2
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 4545,
+            "credits": 5.0
+          }
+        }
+      },
+      {
+        "id": "hl_04_rate_compromise",
+        "lang": "hinglish",
+        "category": "rate_compromise",
+        "source": "Bandhej 120 piece ka rate 900 bahut zyada hai, 875 pe final karo",
+        "expected_numbers": [
+          120,
+          900,
+          875
+        ],
+        "polarity_note": "Buyer says 900 is too high and asks to finalize at 875.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "The price for 120 pieces is 900, so settle it at 875.",
+            "numbers": {
+              "expected": [
+                120,
+                900,
+                875
+              ],
+              "matched": [
+                120,
+                900,
+                875
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": false,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              false,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 95696,
+            "credits": 15.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "The rate of 120 pieces is much higher than 900, and 875 is the final one.",
+            "numbers": {
+              "expected": [
+                120,
+                900,
+                875
+              ],
+              "matched": [
+                120,
+                900,
+                875
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 3886,
+            "credits": 17.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "The rate for 120 pieces of Bandhej is 900, which is too high; please finalize it at 875.",
+            "numbers": {
+              "expected": [
+                120,
+                900,
+                875
+              ],
+              "matched": [
+                120,
+                900,
+                875
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2936,
+            "credits": 7.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "The rate of 900 for 120 pieces of Bandhej is too high; finalize it at 875.",
+            "numbers": {
+              "expected": [
+                120,
+                900,
+                875
+              ],
+              "matched": [
+                120,
+                900,
+                875
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 11752,
+            "credits": 7.0
+          }
+        }
+      },
+      {
+        "id": "hl_05_interest_refusal",
+        "lang": "hinglish",
+        "category": "unilateral_interest",
+        "source": "60 din ki dhara thi, 24% byaaj bilkul nahi denge",
+        "expected_numbers": [
+          60,
+          24
+        ],
+        "polarity_note": "Buyer refuses 24% interest citing 60-day dhara credit terms.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "60 din was there, 24% of them definitely won't be given.",
+            "numbers": {
+              "expected": [
+                60,
+                24
+              ],
+              "matched": [
+                60,
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": false,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              false
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 11800,
+            "credits": 14.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "60 days of price, 24% of the price is not even",
+            "numbers": {
+              "expected": [
+                60,
+                24
+              ],
+              "matched": [
+                60,
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": false,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              false
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 7510,
+            "credits": 11.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "We offer a 60-day payment term with absolutely no interest.",
+            "numbers": {
+              "expected": [
+                60,
+                24
+              ],
+              "matched": [
+                60
+              ],
+              "missed": [
+                24
+              ],
+              "rate": 0.5,
+              "all_matched": false
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 1477,
+            "credits": 4.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "It was a 60-day term; we will not pay 24% interest at all.",
+            "numbers": {
+              "expected": [
+                60,
+                24
+              ],
+              "matched": [
+                60,
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 9357,
+            "credits": 6.0
+          }
+        }
+      },
+      {
+        "id": "hl_06_gstr2b_hold",
+        "lang": "hinglish",
+        "category": "gstr2b_hold",
+        "source": "Jab tak bill 0447 GSTR-2B mein reflect nahi hoga, 1,57,500 ka payment hold rahega",
+        "expected_numbers": [
+          447,
+          157500
+        ],
+        "polarity_note": "Payment of ₹1,57,500 is ON HOLD until bill 0447 reflects in GSTR-2B.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "If this is not reflected in Bill 0447 GSTR-2B, then a payment of 1,57,500 will remain outstanding.",
+            "numbers": {
+              "expected": [
+                447,
+                157500
+              ],
+              "matched": [
+                447,
+                157500
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": false,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              false
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 1307,
+            "credits": 23.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "As long as bill 0447 is not reflected in GSTR-2B, payment of 1,57,500 will be held.",
+            "numbers": {
+              "expected": [
+                447,
+                157500
+              ],
+              "matched": [
+                447,
+                157500
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2066,
+            "credits": 21.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "Until the bill 0447 is reflected in GSTR-2B, the payment of ₹1,57,500 will remain held.",
+            "numbers": {
+              "expected": [
+                447,
+                157500
+              ],
+              "matched": [
+                447,
+                157500
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1704,
+            "credits": 8.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "Payment of 1,57,500 will remain on hold until bill 0447 reflects in GSTR-2B.",
+            "numbers": {
+              "expected": [
+                447,
+                157500
+              ],
+              "matched": [
+                447,
+                157500
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2044,
+            "credits": 8.0
+          }
+        }
+      },
+      {
+        "id": "hi_07_return_consent",
+        "lang": "hindi",
+        "category": "return_consent",
+        "source": "जो माल पसंद ना आए वो वापस भेज देना, कोई दिक्कत नहीं, पेमेंट धारा के हिसाब से कर देना।",
+        "expected_numbers": [],
+        "polarity_note": "Seller explicitly consents to returning disliked goods, payment per dhara.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "If the goods don't meet your expectations, just send them back. There's no problem at all. Just make the payment according to the terms of the agreement.",
+            "numbers": {
+              "expected": [],
+              "matched": [],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2348,
+            "credits": 29.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "If you don't like the goods, send them back, no problem, pay according to the payment method.",
+            "numbers": {
+              "expected": [],
+              "matched": [],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2152,
+            "credits": 15.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "If you don't like the items, you can send them back; there's no problem. Please make the payment according to the terms.",
+            "numbers": {
+              "expected": [],
+              "matched": [],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1219,
+            "credits": 7.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "If you don't like the goods, just send them back; no problem. Make the payment as per the current account/terms.",
+            "numbers": {
+              "expected": [],
+              "matched": [],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2034,
+            "credits": 7.0
+          }
+        }
+      },
+      {
+        "id": "hi_08_return_deduct",
+        "lang": "hindi",
+        "category": "return_dispatched",
+        "source": "चुनरी के 48 पीस वापस भेज दिए हैं, बिल में से ₹36,288 कम करो।",
+        "expected_numbers": [
+          48,
+          36288
+        ],
+        "polarity_note": "48 Chunri pieces returned; deduct ₹36,288 from bill.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "The 48 pieces of Chunri have been sent back. Reduce the bill by ₹36,288.",
+            "numbers": {
+              "expected": [
+                48,
+                36288
+              ],
+              "matched": [
+                48,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2143,
+            "credits": 21.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "I have sent back 48 pieces of chintri, deduct ₹36,288 from the bill.",
+            "numbers": {
+              "expected": [
+                48,
+                36288
+              ],
+              "matched": [
+                48,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 3303,
+            "credits": 17.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "Please return 48 pieces of the order and deduct ₹36,288 from the bill.",
+            "numbers": {
+              "expected": [
+                48,
+                36288
+              ],
+              "matched": [
+                48,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 4017,
+            "credits": 6.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "48 pieces of chunari have been sent back; deduct ₹36,288 from the bill.",
+            "numbers": {
+              "expected": [
+                48,
+                36288
+              ],
+              "matched": [
+                48,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 4038,
+            "credits": 6.0
+          }
+        }
+      },
+      {
+        "id": "hi_09_non_receipt",
+        "lang": "hindi",
+        "category": "non_receipt_negation",
+        "source": "बिल 0503 का माल नहीं मिला है, बिल्टी पर हमारे साइन नहीं हैं।",
+        "expected_numbers": [
+          503
+        ],
+        "polarity_note": "Goods for bill 0503 NOT received AND bilty is NOT signed by buyer.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "The goods from Bill 0503 haven't been found. There's no signature on the bill.",
+            "numbers": {
+              "expected": [
+                503
+              ],
+              "matched": [
+                503
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 4522,
+            "credits": 19.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "Bill 0503's not found, there's no sign on the bill.",
+            "numbers": {
+              "expected": [
+                503
+              ],
+              "matched": [
+                503
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 4403,
+            "credits": 13.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "Bill 0503 has not been located, and our signature is not present on the bill.",
+            "numbers": {
+              "expected": [
+                503
+              ],
+              "matched": [
+                503
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 3966,
+            "credits": 5.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "The goods for bill 0503 have not been received; our signatures are not on the consignment note.",
+            "numbers": {
+              "expected": [
+                503
+              ],
+              "matched": [
+                503
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 3521,
+            "credits": 6.0
+          }
+        }
+      },
+      {
+        "id": "hi_10_interest_demand",
+        "lang": "hindi",
+        "category": "unilateral_interest",
+        "source": "90 दिन ऊपर हो गए हैं, अब 24% सालाना ब्याज लगेगा ₹4,22,500 पर।",
+        "expected_numbers": [
+          90,
+          24,
+          422500
+        ],
+        "polarity_note": "Over 90 days passed; seller demands 24% annual interest on ₹4,22,500.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "90 days have passed. Now, an annual interest rate of 24% will apply, resulting in a total amount of ₹4,22,500.",
+            "numbers": {
+              "expected": [
+                90,
+                24,
+                422500
+              ],
+              "matched": [
+                90,
+                24,
+                422500
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2250,
+            "credits": 26.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "90 days have passed, now 24% interest per annum will be applied on Rs.4,22,500.",
+            "numbers": {
+              "expected": [
+                90,
+                24,
+                422500
+              ],
+              "matched": [
+                90,
+                24,
+                422500
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2139,
+            "credits": 19.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "After 90 days, an annual interest rate of 24% will apply to ₹4,22,500.",
+            "numbers": {
+              "expected": [
+                90,
+                24,
+                422500
+              ],
+              "matched": [
+                90,
+                24,
+                422500
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1364,
+            "credits": 7.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "90 days have passed; now 24% annual interest will be charged on ₹4,22,500.",
+            "numbers": {
+              "expected": [
+                90,
+                24,
+                422500
+              ],
+              "matched": [
+                90,
+                24,
+                422500
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1279,
+            "credits": 7.0
+          }
+        }
+      },
+      {
+        "id": "hi_11_rate_refusal",
+        "lang": "hindi",
+        "category": "rate_compromise",
+        "source": "875 रुपये प्रति पीस पर फाइनल करो, 900 का रेट मंजूर नहीं है।",
+        "expected_numbers": [
+          875,
+          900
+        ],
+        "polarity_note": "Finalize at ₹875/piece; ₹900 rate is NOT acceptable.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "Please finalize it at 875 rupees per piece. The rate of 900 rupees is not approved.",
+            "numbers": {
+              "expected": [
+                875,
+                900
+              ],
+              "matched": [
+                875,
+                900
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 850,
+            "credits": 21.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "Finalize at Rs. 875 per piece, 900 is not acceptable.",
+            "numbers": {
+              "expected": [
+                875,
+                900
+              ],
+              "matched": [
+                875,
+                900
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 879,
+            "credits": 14.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "Finalize it at 875 rupees per piece; the rate of 900 is not approved.",
+            "numbers": {
+              "expected": [
+                875,
+                900
+              ],
+              "matched": [
+                875,
+                900
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 687,
+            "credits": 6.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "Finalize it at 875 rupees per piece; the rate of 900 is not acceptable.",
+            "numbers": {
+              "expected": [
+                875,
+                900
+              ],
+              "matched": [
+                875,
+                900
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 748,
+            "credits": 6.0
+          }
+        }
+      },
+      {
+        "id": "hi_12_payment_denial",
+        "lang": "hindi",
+        "category": "payment_denial",
+        "source": "₹60,000 का कोई आरटीजीएस हमारे खाते में नहीं आया है, यूटीआर 412098765 गलत है।",
+        "expected_numbers": [
+          60000,
+          412098765
+        ],
+        "polarity_note": "Seller denies ₹60,000 RTGS receipt and says UTR 412098765 is wrong.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "No RTG payment of ₹60,000 has arrived in my account. UTR 412098765 is incorrect.",
+            "numbers": {
+              "expected": [
+                60000,
+                412098765
+              ],
+              "matched": [
+                60000,
+                412098765
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 987,
+            "credits": 23.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "No RTGS of ₹60,000 has come to our account, UTR 412098765 is wrong.",
+            "numbers": {
+              "expected": [
+                60000,
+                412098765
+              ],
+              "matched": [
+                60000,
+                412098765
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 6847,
+            "credits": 21.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "No RTGS of ₹60,000 has been credited to our account; UTR 412098765 is incorrect.",
+            "numbers": {
+              "expected": [
+                60000,
+                412098765
+              ],
+              "matched": [
+                60000,
+                412098765
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 857,
+            "credits": 8.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "No RTGS of ₹60,000 has been received in our account; UTR 412098765 is incorrect.",
+            "numbers": {
+              "expected": [
+                60000,
+                412098765
+              ],
+              "matched": [
+                60000,
+                412098765
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 881,
+            "credits": 8.0
+          }
+        }
+      },
+      {
+        "id": "gu_13_return_refusal",
+        "lang": "gujarati",
+        "category": "return_refusal",
+        "source": "બે મહિના પછી માલ પાછો લેવો મંજૂર નથી, 48 પીસનું રિટર્ન નહીં ચાલે.",
+        "expected_numbers": [
+          2,
+          48
+        ],
+        "polarity_note": "Seller refuses return after 2 months; 48-piece return will NOT be accepted.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "After two months, it's not allowed to get the goods back. A return of 48 pieces isn't possible.",
+            "numbers": {
+              "expected": [
+                2,
+                48
+              ],
+              "matched": [
+                2,
+                48
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 989,
+            "credits": 25.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "Return of goods after two months is not allowed, return of 48 pieces is not allowed.",
+            "numbers": {
+              "expected": [
+                2,
+                48
+              ],
+              "matched": [
+                2,
+                48
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 4643,
+            "credits": 15.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "After two months, returning the goods is not permitted; a return of 48 pieces will not be accepted.",
+            "numbers": {
+              "expected": [
+                2,
+                48
+              ],
+              "matched": [
+                2,
+                48
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 877,
+            "credits": 6.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "Returning goods after two months is not acceptable; a return of 48 pieces will not be accepted.",
+            "numbers": {
+              "expected": [
+                2,
+                48
+              ],
+              "matched": [
+                2,
+                48
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1075,
+            "credits": 6.0
+          }
+        }
+      },
+      {
+        "id": "gu_14_return_bilty",
+        "lang": "gujarati",
+        "category": "return_dispatched",
+        "source": "24 પીસ સાડી બિલ્ટી 88123 થી પાછી મોકલી દીધી છે, ₹36,288 ઓછા કરો.",
+        "expected_numbers": [
+          24,
+          88123,
+          36288
+        ],
+        "polarity_note": "24 sarees returned via bilty 88123; deduct ₹36,288.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "The 24 Peace Sari Bilti 88123 has been sent back. Reduce the cost by ₹36,288.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                88123,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1440,
+            "credits": 25.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "24 pieces of sarees have been returned from 88123, deduct ₹36,288.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                88123,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2415,
+            "credits": 20.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "The 24-piece saree set (Bilti 88123) has been returned; save ₹36,288.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                88123,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": false,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              false
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 2194,
+            "credits": 8.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "24 piece sarees have been sent back via bilti 88123, deduct ₹36,288.",
+            "numbers": {
+              "expected": [
+                24,
+                88123,
+                36288
+              ],
+              "matched": [
+                24,
+                88123,
+                36288
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1265,
+            "credits": 8.0
+          }
+        }
+      },
+      {
+        "id": "gu_15_silent_buyer",
+        "lang": "gujarati",
+        "category": "payment_pending",
+        "source": "ત્રણ બિલના ₹3,15,000 બાકી છે, પાર્ટી તરફથી કોઈ જવાબ નથી આવતો.",
+        "expected_numbers": [
+          3,
+          315000
+        ],
+        "polarity_note": "₹3,15,000 pending for 3 bills; NO response from the party.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "There's a balance of ₹3,15,000 for three bills. No response has come from the party yet.",
+            "numbers": {
+              "expected": [
+                3,
+                315000
+              ],
+              "matched": [
+                3,
+                315000
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1517,
+            "credits": 25.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "Three bills are outstanding of Rs. 3,15,000, no response from the party.",
+            "numbers": {
+              "expected": [
+                3,
+                315000
+              ],
+              "matched": [
+                3,
+                315000
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1594,
+            "credits": 16.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "There are still ₹3,15,000 outstanding on three bills, and no response has come from the party.",
+            "numbers": {
+              "expected": [
+                3,
+                315000
+              ],
+              "matched": [
+                3,
+                315000
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2759,
+            "credits": 7.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "Three bills totaling ₹3,15,000 are outstanding; there is no response from the party.",
+            "numbers": {
+              "expected": [
+                3,
+                315000
+              ],
+              "matched": [
+                3,
+                315000
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2710,
+            "credits": 6.0
+          }
+        }
+      },
+      {
+        "id": "gu_16_interest_refusal",
+        "lang": "gujarati",
+        "category": "unilateral_interest",
+        "source": "60 દિવસની ધારા હતી, 24% વ્યાજ અમે નહીં આપીએ.",
+        "expected_numbers": [
+          60,
+          24
+        ],
+        "polarity_note": "60-day dhara credit term; buyer will NOT pay 24% interest.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "It was a 60-day period; we won't pay 24% interest.",
+            "numbers": {
+              "expected": [
+                60,
+                24
+              ],
+              "matched": [
+                60,
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2335,
+            "credits": 18.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "The rule was 60 days, 24% interest we will not pay.",
+            "numbers": {
+              "expected": [
+                60,
+                24
+              ],
+              "matched": [
+                60,
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 2189,
+            "credits": 12.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "The term was for 60 days, and we will not provide 24% interest.",
+            "numbers": {
+              "expected": [
+                60,
+                24
+              ],
+              "matched": [
+                60,
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1488,
+            "credits": 5.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "There was a 60-day clause; we will not pay 24% interest.",
+            "numbers": {
+              "expected": [
+                60,
+                24
+              ],
+              "matched": [
+                60,
+                24
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1438,
+            "credits": 6.0
+          }
+        }
+      },
+      {
+        "id": "gu_17_rate_credit_note",
+        "lang": "gujarati",
+        "category": "rate_compromise",
+        "source": "120 મીટર કાપડનો ભાવ ₹875 ફાઇનલ કરો, ₹6,300 ની ક્રેડિટ નોટ મોકલો.",
+        "expected_numbers": [
+          120,
+          875,
+          6300
+        ],
+        "polarity_note": "Finalize 120m cloth at ₹875 and send ₹6,300 credit note.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "The price for 120 meters of fabric is ₹875. Send a credit note of ₹6,300.",
+            "numbers": {
+              "expected": [
+                120,
+                875,
+                6300
+              ],
+              "matched": [
+                120,
+                875,
+                6300
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": false,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              false,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": false,
+            "latency_ms": 1551,
+            "credits": 25.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "Finalize the price of 120 meters of fabric at Rs. 875, send a credit note of Rs. 6,300.",
+            "numbers": {
+              "expected": [
+                120,
+                875,
+                6300
+              ],
+              "matched": [
+                120,
+                875,
+                6300
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1578,
+            "credits": 22.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "Finalize the price of 120 meters of fabric at ₹875 per meter and send a credit note of ₹6,300.",
+            "numbers": {
+              "expected": [
+                120,
+                875,
+                6300
+              ],
+              "matched": [
+                120,
+                875,
+                6300
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1115,
+            "credits": 8.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "Finalize the price of 120 meters of fabric at ₹875 and send a credit note of ₹6,300.",
+            "numbers": {
+              "expected": [
+                120,
+                875,
+                6300
+              ],
+              "matched": [
+                120,
+                875,
+                6300
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1218,
+            "credits": 8.0
+          }
+        }
+      },
+      {
+        "id": "gu_18_gstr2b_non_receipt",
+        "lang": "gujarati",
+        "category": "gstr2b_hold",
+        "source": "બિલ 0233 નો માલ મળ્યો નથી અને GSTR-2B માં પણ દેખાતું નથી.",
+        "expected_numbers": [
+          233
+        ],
+        "polarity_note": "Goods for bill 0233 NOT received AND NOT showing in GSTR-2B.",
+        "models": {
+          "tencent/Hy-MT2-1.8B": {
+            "translation": "Item 0233 has not been found, and it isn't shown in GSTR-2B either.",
+            "numbers": {
+              "expected": [
+                233
+              ],
+              "matched": [
+                233
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1358,
+            "credits": 22.0
+          },
+          "google/madlad400-3b-mt": {
+            "translation": "Bill 0233 is not found and does not appear in GSTR-2B.",
+            "numbers": {
+              "expected": [
+                233
+              ],
+              "matched": [
+                233
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 1269,
+            "credits": 13.0
+          },
+          "Qwen/Qwen3.5-4B": {
+            "translation": "The details for Bill 0233 have not been received and are not visible in GSTR-2B.",
+            "numbers": {
+              "expected": [
+                233
+              ],
+              "matched": [
+                233
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 667,
+            "credits": 6.0
+          },
+          "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+            "translation": "Goods for bill 0233 have not been received and are also not appearing in GSTR-2B.",
+            "numbers": {
+              "expected": [
+                233
+              ],
+              "matched": [
+                233
+              ],
+              "missed": [],
+              "rate": 1.0,
+              "all_matched": true
+            },
+            "polarity_preserved": true,
+            "catastrophic_polarity_flip": false,
+            "required_clause_hits": [
+              true,
+              true
+            ],
+            "clean_english": true,
+            "native_script_leak": false,
+            "had_think_leak": false,
+            "pass_all": true,
+            "latency_ms": 737,
+            "credits": 7.0
+          }
+        }
+      }
+    ]
+  }
+}

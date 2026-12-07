@@ -1,0 +1,35 @@
+IN THE COURT OF DISTRICT JUDGE (COMMERCIAL COURT)-01,
+CENTRAL DISTRICT, TIS HAZARI COURTS, DELHI
+
+CS (COMM) No. 378/2023
+Date of Institution: 01.03.2023
+Date of Decision: 19.03.2025
+
+Rani Sarees Pvt. Ltd.
+... Plaintiff
+VERSUS
+Prem Kumar (Proprietor, M/s Punam Suit Mahal, Patna)
+... Defendant
+
+JUDGMENT (EXCERPT — PLEADINGS, EVIDENCE & FINDINGS)
+
+1. The plaintiff, a wholesale saree merchant at Chandni Chowk, Delhi, has filed this recovery suit against the defendant, a retail trader in Patna, on an open running ledger account for a principal balance of Rs. 4,48,871/-. No unilateral pre-suit interest amount is included in this ledger principal.
+
+2. Prior to July 2018, the parties maintained regular wholesale dealings. After accounting for all admitted prior invoices and all admitted on-account payments made by the defendant (including Rs. 30,000/- paid through ICICI Bank on 04.05.2019 and Rs. 14,262/- paid in cash on 28.05.2019), the net undisputed running opening balance standing against the defendant for the pre-July 2018 dealings is Rs. 2,82,191/-. In his Written Statement, the defendant raised only a vague and general denial against this earlier ledger balance without specific item-wise traversal; accordingly, under Order VIII Rule 5 CPC, the net prior balance of Rs. 2,82,191/- stands admitted by the defendant.
+
+3. However, the defendant specifically denied receiving six subsequent saree consignments billed between July 2018 and April 2019, pleading that he had ceased purchasing from the plaintiff after July 2018. The six specifically disputed invoices are:
+   (i) Invoice B/2131 (July 2018–April 2019 period) for Rs. 63,286/-;
+   (ii) Invoice B/2132 for Rs. 69,530/-;
+   (iii) Invoice B/2215 for Rs. 43,042/-;
+   (iv) Invoice B/2309 for Rs. 1,09,290/-;
+   (v) Invoice B/2411 for Rs. 91,885/-; and
+   (vi) Invoice B/2514 dated 30.04.2019 for Rs. 28,073/-.
+
+4. Against these six disputed bills, the plaintiff's own ledger records three credit notes which are admitted by both sides:
+   (a) Credit Note CR-2018-12-10 dated 10.12.2018 for Rs. 52,926/- applied against Invoice B/2131;
+   (b) Credit Note CN/1080/19-20 dated 29.06.2019 for Rs. 1,19,756/- applied against Invoice B/2309; and
+   (c) Credit Note CN/1081/19-20 dated 29.06.2019 for Rs. 65,744/- applied against Invoice B/2411.
+
+5. On limitation, the Court finds the suit is filed within time: the defendant's admitted part payment of Rs. 30,000/- on 04.05.2019 restarted the three-year limitation period under Section 19 of the Limitation Act, and together with the Supreme Court's COVID-19 limitation exclusion (15.03.2020 to 28.02.2022), no claim is time-barred.
+
+6. Evidentiary Findings on Delivery: To prove delivery of the six disputed invoices (B/2131, B/2132, B/2215, B/2309, B/2411 and B/2514), the plaintiff produced five transport bilties (Ex.PW1/51 to Ex.PW1/55). Upon inspection, none of these bilties carry the consignee's signature or stamp, none mention the corresponding invoice numbers, and none record the freight charges; nor was any transport copy proved to have been delivered to the defendant, nor any e-way bill or buyer GSTR-2B produced. An unsigned bilty lacking consignee acknowledgment and invoice particulars is insufficient to prove delivery. Consequently, the six disputed invoices are disallowed for want of delivery proof, and the three admitted credit notes anchored against them must be netted off alongside those disputed bills. No defective-goods dispute arises. The matter proceeds to final ledger computation.

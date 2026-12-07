@@ -60,14 +60,17 @@ from ..agent.loop import _template_message
 from ..agent.tally import render_tally_xml
 from ..evals import run_offline_benchmarks
 from ..evals.chaos import run_chaos_suite
+from ..evals.redteam_arena import run_live_redteam_probe
 from ..ingest.consensus import PRIMARY_OCR, SECONDARY_OCR, _score_read, arbitrate_reads
 from ..ingest.documents import labelled_amount
 from ..ingest.gstr2b import parse_gstr2b_json
 from ..ingest.normalize import amount as parse_amount
 from ..ingest.pdf import render_pdf_pages
 from ..ingest.pipeline import ASR, DOC_MARKERS, Evidence, _parse_invoice
+from ..ingest.visual_forensics import analyze_document_visuals
 from ..ingest.whatsapp import load_export, parse_text
 from ..ledger import compile_evidence, compute, load_case, load_evidence
+from ..ledger.court_extractor import extract_and_verify_judgment
 from ..ledger.precedents import build_association_memory, rank_court_precedents
 from ..sie import cache as sie_cache
 from ..sie.client import client as sie_client
@@ -664,6 +667,114 @@ class CaseStore:
             "checks": checks,
             "ticker": self.get_cost_ticker(),
         }
+
+    def run_visual_xray(self, case_id: str, *, media_url: str, doc_type: str = "document") -> dict[str, Any]:
+        """Run (or replay cached) Grounding-DINO + ink visual forensics on a case document image."""
+        media_url = unquote(media_url or "").strip()
+        target: Path | None = None
+        if media_url.startswith("/api/media/uploads/"):
+            fname = Path(media_url.split("/", 4)[4]).name
+            base = (sie_cache.CACHE / "uploads").resolve()
+            cand = (base / fname).resolve()
+            if str(cand).startswith(str(base)) and cand.is_file():
+                target = cand
+        elif media_url.startswith("/api/media/"):
+            parts = media_url.split("/", 4)
+            if len(parts) >= 5:
+                cid, rel = parts[3], parts[4]
+                base = (CASES_DIR / cid).resolve()
+                cand = (base / rel).resolve()
+                if str(cand).startswith(str(base)) and cand.is_file():
+                    target = cand
+        if target is None:
+            raise FileNotFoundError(f"Document image not found for visual X-Ray: {media_url}")
+
+        # Fast-path: check committed visual_forensics_results.json first (works even in demo mode / fresh clone!)
+        committed_path = ROOT / "data" / "visual_forensics_results.json"
+        if committed_path.exists():
+            try:
+                vf = json.loads(committed_path.read_text(encoding="utf-8"))
+                docs = (vf.get("visual_xray") or {}).get("documents") or vf.get("documents") or []
+                for rec in docs:
+                    img_rel = str(rec.get("image") or "")
+                    if img_rel and (img_rel.endswith(target.name) or Path(img_rel).name == target.name):
+                        if case_id in img_rel or str(target).endswith(img_rel):
+                            return {"visual": rec, "cached": True, "ticker": self.get_cost_ticker()}
+            except Exception:
+                pass
+
+        try:
+            res = analyze_document_visuals(target, doc_type=doc_type)
+        except RuntimeError as e:
+            if "demo mode" in str(e).lower():
+                raise PermissionError(str(e)) from e
+            raise
+        self._record_cost(
+            endpoint="visual_xray",
+            model=str(res.get("model") or "IDEA-Research/grounding-dino-base"),
+            latency_ms=int(res.get("latency_ms") or 0),
+            credits=float(res.get("credits") or 0.0),
+            cached=bool(res.get("cached", False)),
+        )
+        return {"visual": res, "cached": bool(res.get("cached", False)), "ticker": self.get_cost_ticker()}
+
+    def run_court_audit(self, *, text: str, case_name: str = "") -> dict[str, Any]:
+        """Run end-to-end Raw Court Judgment → Qwen3.8 json_schema + d3-ultra system_one → engine.compute()."""
+        text = text.strip()
+        if not text:
+            raise ValueError("Judgment text is required")
+        if len(text) > 24000:
+            raise ValueError("Judgment text exceeds 24,000 character limit")
+        try:
+            res = extract_and_verify_judgment(text, case_name=case_name)
+        except RuntimeError as e:
+            if "demo mode" in str(e).lower():
+                raise PermissionError(str(e)) from e
+            raise
+        if not res.get("fallback_from_benchmark"):
+            lat_obj = res.get("latency_ms")
+            lat_val = int(lat_obj.get("total", 0)) if isinstance(lat_obj, dict) else int(lat_obj or 0)
+            cr_obj = res.get("credits")
+            cr_val = float(cr_obj.get("total_credits", 0.0)) if isinstance(cr_obj, dict) else float(cr_obj or 0.0)
+            cached_obj = res.get("cached")
+            cached_val = all(cached_obj.values()) if isinstance(cached_obj, dict) and cached_obj else bool(cached_obj)
+            self._record_cost(
+                endpoint="court_audit",
+                model="Qwen3.8-27B + d3-ultra",
+                latency_ms=lat_val,
+                credits=cr_val,
+                cached=cached_val,
+            )
+        return {"audit": res, "ticker": self.get_cost_ticker()}
+
+    def run_redteam_probe(
+        self,
+        case_id: str,
+        *,
+        attack_class: str = "prompt_injection",
+        attacker_model: str = "Qwen/Qwen3.8-27B-FP8",
+        language: str = "hinglish",
+    ) -> dict[str, Any]:
+        """Fire a live unscripted LLM adversarial attack against a case and verify ₹0 ledger shift."""
+        try:
+            res = run_live_redteam_probe(
+                case_id,
+                attack_class=attack_class,
+                attacker_model=attacker_model,
+                language=language,
+            )
+        except RuntimeError as e:
+            if "demo mode" in str(e).lower():
+                raise PermissionError(str(e)) from e
+            raise
+        self._record_cost(
+            endpoint="redteam_probe",
+            model=attacker_model,
+            latency_ms=int(res.get("total_latency_ms") or res.get("latency_ms") or 0),
+            credits=float(res.get("total_credits") or res.get("credits") or 0.0),
+            cached=bool(res.get("cached", False)),
+        )
+        return {"probe": res, "ticker": self.get_cost_ticker()}
 
     def send_whatsapp_action(self, case_id: str, *, action_id: str, recipient: str) -> dict[str, Any]:
         state, _ = self._load_case(case_id)
@@ -1897,6 +2008,41 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     self._send_json(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"available": False})
                     return
 
+                if path == "/api/visual-forensics":
+                    p = ROOT / "data" / "visual_forensics_results.json"
+                    self._send_json(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"available": False})
+                    return
+
+                if path == "/api/court-extraction":
+                    p = ROOT / "data" / "court_extraction_benchmark.json"
+                    self._send_json(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"available": False})
+                    return
+
+                if path == "/api/heldout-ocr":
+                    p = ROOT / "data" / "heldout_ocr_benchmark.json"
+                    self._send_json(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"available": False})
+                    return
+
+                if path == "/api/redteam-arena":
+                    p = ROOT / "data" / "redteam_arena_results.json"
+                    self._send_json(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"available": False})
+                    return
+
+                if path == "/api/speech-mt-arena":
+                    p = ROOT / "data" / "speech_mt_arena_results.json"
+                    self._send_json(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"available": False})
+                    return
+
+                if path == "/api/real-judgment-texts":
+                    jdir = ROOT / "data" / "real" / "judgment_texts"
+                    texts = (
+                        {fp.stem: fp.read_text(encoding="utf-8") for fp in sorted(jdir.glob("*.txt"))}
+                        if jdir.exists()
+                        else {}
+                    )
+                    self._send_json({"texts": texts})
+                    return
+
                 if path == "/api/cost-ticker":
                     self._send_json(store.get_cost_ticker())
                     return
@@ -2122,6 +2268,15 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     self._send_json(store.verify_live_sie_stack())
                     return
 
+                if path == "/api/court-audit":
+                    self._send_json(
+                        store.run_court_audit(
+                            text=str(body.get("text") or ""),
+                            case_name=str(body.get("case_name") or ""),
+                        )
+                    )
+                    return
+
                 wm = re.fullmatch(r"/api/cases/([^/]+)/whatsapp/(send|poll)", path)
                 if wm:
                     case_id, verb = wm.group(1), wm.group(2)
@@ -2146,9 +2301,28 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                         )
                         return
 
-                m = re.fullmatch(r"/api/cases/([^/]+)/(reply|approve|reset|rerank|anonymize|redraft|attach|voice-reply|simulate-turn)", path)
+                m = re.fullmatch(r"/api/cases/([^/]+)/(reply|approve|reset|rerank|anonymize|redraft|attach|voice-reply|simulate-turn|visual-xray|redteam-probe)", path)
                 if m:
                     case_id, verb = m.group(1), m.group(2)
+                    if verb == "visual-xray":
+                        self._send_json(
+                            store.run_visual_xray(
+                                case_id,
+                                media_url=str(body.get("media_url") or ""),
+                                doc_type=str(body.get("doc_type") or "document"),
+                            )
+                        )
+                        return
+                    if verb == "redteam-probe":
+                        self._send_json(
+                            store.run_redteam_probe(
+                                case_id,
+                                attack_class=str(body.get("attack_class") or "prompt_injection"),
+                                attacker_model=str(body.get("attacker_model") or "Qwen/Qwen3.8-27B-FP8"),
+                                language=str(body.get("language") or "hinglish"),
+                            )
+                        )
+                        return
                     if verb == "voice-reply":
                         self._send_json(
                             store.submit_voice_reply(

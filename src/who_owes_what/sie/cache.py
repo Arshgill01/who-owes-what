@@ -64,6 +64,8 @@ def extract(model: str, item: dict, **kwargs: Any) -> dict:
     keep = {
         "data": result.get("data"),
         "entities": result.get("entities"),
+        "objects": result.get("objects"),
+        "classifications": result.get("classifications"),
         "usage": result.get("usage"),
         "request": result.get("request"),
         "latency_ms": latency_ms,
@@ -75,11 +77,13 @@ def extract(model: str, item: dict, **kwargs: Any) -> dict:
     return json.loads(path.read_text())
 
 
-def chat(model: str, messages: list[dict[str, str]], **kwargs: Any) -> str:
-    """Disk-cached chat completion on SIE Serverless; returns assistant text."""
+def chat_full(model: str, messages: list[dict[str, str]], **kwargs: Any) -> dict[str, Any]:
+    """Disk-cached chat completion on SIE Serverless; returns full cached record (content, usage, latency_ms, cached)."""
     path = CACHE / f"chat_{_key(model, {'messages': messages}, kwargs)}.json"
     if path.exists():
-        return json.loads(path.read_text())["content"]
+        rec = json.loads(path.read_text())
+        rec["cached"] = True
+        return rec
     if _is_cache_only():
         raise RuntimeError(f"SIE chat cache miss blocked in demo mode (WHO_OWES_WHAT_DEMO_MODE=1) for {model}")
     t0 = time.perf_counter()
@@ -99,7 +103,14 @@ def chat(model: str, messages: list[dict[str, str]], **kwargs: Any) -> str:
     tmp = path.with_suffix(f".{time.time_ns()}.tmp")
     tmp.write_text(json.dumps(keep, default=str, ensure_ascii=False))
     tmp.replace(path)
-    return content
+    out = json.loads(path.read_text())
+    out["cached"] = False
+    return out
+
+
+def chat(model: str, messages: list[dict[str, str]], **kwargs: Any) -> str:
+    """Disk-cached chat completion on SIE Serverless; returns assistant text."""
+    return chat_full(model, messages, **kwargs)["content"]
 
 
 def parse_guard_output(raw: str) -> dict[str, Any]:
@@ -200,3 +211,101 @@ def redact_pii(text: str, *, model: str = "superlinked/pii-redact") -> dict[str,
             lbl = str(sp.get("label") or sp.get("type") or "PII").upper()
             redacted = redacted[: sp["start"]] + f"[{lbl}]" + redacted[sp["end"] :]
     return {"redacted": redacted, "entities": entities}
+
+
+def rerank_multimodal(
+    query: str,
+    image_paths: list[Path],
+    *,
+    model: str = "Qwen/Qwen3-VL-Reranker-2B",
+    instruction: str | None = None,
+) -> dict[str, Any]:
+    """Disk-cached text-to-image multimodal reranking via SIE (Qwen3-VL-Reranker-2B)."""
+    if not image_paths:
+        return {"scores": [], "usage": None, "latency_ms": 0, "cached": True}
+    kwargs: dict[str, Any] = {"instruction": instruction} if instruction else {}
+    path = CACHE / f"vlrerank_{_key(model, {'query': query, 'images': list(image_paths)}, kwargs)}.json"
+    if path.exists():
+        rec = json.loads(path.read_text())
+        rec["cached"] = True
+        return rec
+    if _is_cache_only():
+        raise RuntimeError(f"SIE VL rerank cache miss blocked in demo mode (WHO_OWES_WHAT_DEMO_MODE=1) for {model}")
+    t0 = time.perf_counter()
+    for attempt in range(4):
+        try:
+            result = client(model).score(
+                model,
+                {"text": query},
+                [{"images": [p]} for p in image_paths],
+                **kwargs,
+            )
+            break
+        except Exception as e:
+            if attempt == 3 or not any(w in str(e).lower() for w in ("retry", "timeout", "capacity", "503", "429", "502")):
+                raise RuntimeError(f"SIE VL rerank {model} failed: {e}") from e
+            time.sleep(2 * 2**attempt)
+    latency_ms = round((time.perf_counter() - t0) * 1000)
+    raw_scores = result.get("scores") if isinstance(result, dict) else getattr(result, "scores", [])
+    ordered = [0.0] * len(image_paths)
+    for pos, entry in enumerate(raw_scores or []):
+        if isinstance(entry, dict):
+            item_id = str(entry.get("item_id", f"item-{pos}"))
+            idx = int(item_id.rsplit("-", 1)[-1]) if "-" in item_id else pos
+            val = float(entry.get("score", 0.0))
+            if 0 <= idx < len(ordered):
+                ordered[idx] = round(val, 4)
+        else:
+            ordered[pos] = round(float(entry), 4)
+    keep = {
+        "scores": ordered,
+        "usage": result.get("usage") if isinstance(result, dict) else None,
+        "request": result.get("request") if isinstance(result, dict) else None,
+        "latency_ms": latency_ms,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(f".{time.time_ns()}.tmp")
+    tmp.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp.replace(path)
+    out = json.loads(path.read_text())
+    out["cached"] = False
+    return out
+
+
+def system_one(
+    state: str | dict[str, Any] | list[Any],
+    questions: dict[str, Any],
+    *,
+    model: str = "vllm-sr/d3-ultra",
+) -> dict[str, Any]:
+    """Disk-cached typed-decision call via SIE's native `system_one()` (vllm-sr/d3-ultra)."""
+    path = CACHE / f"sys1_{_key(model, {'state': state, 'questions': questions}, {})}.json"
+    if path.exists():
+        rec = json.loads(path.read_text())
+        rec["cached"] = True
+        return rec
+    if _is_cache_only():
+        raise RuntimeError(f"SIE system_one cache miss blocked in demo mode (WHO_OWES_WHAT_DEMO_MODE=1) for {model}")
+    t0 = time.perf_counter()
+    for attempt in range(4):
+        try:
+            result = client(model).system_one(model, state, questions)
+            break
+        except Exception as e:
+            if attempt == 3 or not any(w in str(e).lower() for w in ("retry", "timeout", "capacity", "503", "429", "502")):
+                raise RuntimeError(f"SIE system_one {model} failed: {e}") from e
+            time.sleep(2 * 2**attempt)
+    latency_ms = round((time.perf_counter() - t0) * 1000)
+    keep = {
+        "result": result,
+        "usage": result.get("usage") if isinstance(result, dict) else None,
+        "request": result.get("request") if isinstance(result, dict) else None,
+        "latency_ms": latency_ms,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(f".{time.time_ns()}.tmp")
+    tmp.write_text(json.dumps(keep, default=str, ensure_ascii=False))
+    tmp.replace(path)
+    out = json.loads(path.read_text())
+    out["cached"] = False
+    return out

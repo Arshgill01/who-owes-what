@@ -1,0 +1,28 @@
+IN THE COURT OF DISTRICT JUDGE (COMMERCIAL COURT)-13,
+CENTRAL DISTRICT, TIS HAZARI COURTS, DELHI
+
+CS (COMM) No. 1611/2023
+Date of Institution: 18.12.2023
+Date of Decision: 24.07.2025
+
+Reeta Agarwal (Proprietor, M/s Rachna Sarees)
+... Plaintiff
+VERSUS
+Jatinder Gupta (Proprietor, M/s Royal Exports)
+... Defendant
+
+JUDGMENT (EXCERPT — PLEADINGS, EVIDENCE & FINDINGS)
+
+1. The plaintiff, a Chandni Chowk fabric merchant trading as M/s Rachna Sarees, instituted this suit in December 2023 claiming principal of Rs. 3,10,387/- across 45 fabric invoices raised between 18.09.2008 and 19.03.2016 (Ex.PW1/6 colly), together with unilateral pre-suit interest of Rs. 1,37,702/- calculated at 12% per annum up to 15.12.2023.
+
+2. The defendant contested the suit primarily on limitation, accounting adjustments for returned goods and criminal compounding payments, and absence of any interest agreement. Delivery under the invoices was admitted via the defendant's signed balance confirmation dated 31.03.2018 (Ex.PW1/5); no allegation of unsigned bilties or defective-goods retention was pursued.
+
+3. Evidentiary Findings on Limitation (Article 14 & Section 18 Limitation Act): The plaintiff relies upon the defendant's signed balance confirmation dated 31.03.2018 (Ex.PW1/5), subsequently kept alive by a part payment on 16.03.2020 and a cheque dated 10.07.2020. Under Section 18 of the Limitation Act, an acknowledgment in writing extends limitation ONLY in respect of debts that were legally subsisting and not already time-barred on the date of acknowledgment. Counting three years backwards from 31.03.2018 under Article 14:
+   (a) Only nine invoices raised between 18.12.2015 and 19.03.2016, totaling Rs. 1,51,759/- (Ex.PW1/5 & Ex.PW1/6 colly), fall within the three-year window prior to 31.03.2018 and are legally recoverable and admitted by the defendant.
+   (b) The earlier 36 invoices dated between 18.09.2008 and 30.03.2015, accounting for the remaining principal of Rs. 1,58,628/-, were already older than three years on 31.03.2018 and therefore stand barred by limitation.
+
+4. Evidentiary Findings on Conceded Returns & Payments: During cross-examination and trial, two deductions against the subsisting 2015–2016 invoices (Rs. 1,51,759/-) were admitted by both parties:
+   (a) Goods return credit of Rs. 13,200/- dated 22.03.2016 (Ex.PW1/9), which PW1 conceded in cross-examination had been erroneously entered on the debit side of the ledger instead of being credited to the defendant; and
+   (b) Principal payment of Rs. 20,000/- received on 09.01.2024 in terms of a Section 138 NI Act compounding compromise (Ex.X and Ex.Y), wherein the defendant paid Rs. 25,000/- to settle two dishonoured cheques of Rs. 10,000/- each (Rs. 20,000/- towards invoice principal and Rs. 5,000/- towards compounding/litigation costs).
+
+5. Evidentiary Findings on Interest: The plaintiff's claim of Rs. 1,37,702/- towards pre-suit interest @ 12% p.a. is unsupported by any bilateral signed written agreement and was unilaterally added in the plaint. It is disallowed under Section 34 CPC; pendente lite interest shall be awarded at 8% p.a. on the net recoverable principal.

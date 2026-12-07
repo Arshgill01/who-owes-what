@@ -102,7 +102,7 @@
     </div>
     <div class="grid-2-wide">
       <div>
-        <span class="pill accent">100% Superlinked SIE · Zero LLM Arithmetic</span>
+        <span class="pill accent">100% Superlinked SIE (18 Models) · Zero LLM Arithmetic</span>
         <h1 style="margin-top:18px;">Who Owes What</h1>
         <p class="lead" style="font-size:22px;color:var(--text);margin-top:18px;">
           Models read the chaos.<br/>Plain Python owns the rupees.<br/>A human signs the settlement.
@@ -110,9 +110,10 @@
         <p style="font-size:15px;color:var(--muted);margin-top:20px;line-height:1.55;">
           Two-sided multimodal trade-dispute workbench for Indian MSME associations — turning WhatsApp chats, voice notes, blurry bills &amp; bank CSVs into a court-grade ledger.
         </p>
-        <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
-          <span class="pill sage">10/10 Court Decrees (₹0 diff)</span>
-          <span class="pill">79/80 GST OCR (100% prec)</span>
+        <div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="pill sage">10/10 Raw Court Decrees (₹0 diff)</span>
+          <span class="pill">230 GST Bills · 100% Prec</span>
+          <span class="pill">50 Red-Team · 0 Shifts</span>
           <span class="pill accent">₹0.19 / dispute</span>
         </div>
       </div>
@@ -196,33 +197,33 @@
       <span class="slide-num">04 / 10</span>
     </div>
     <div>
-      <h2>7 specialized Superlinked SIE models. Zero LLM math.</h2>
+      <h2 style="font-size:40px;">18 Superlinked SIE models benchmarked. Zero LLM math.</h2>
     </div>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <div class="arch-layer">
-        <div class="arch-tag" style="color:var(--accent)">1. Multimodal Ingest</div>
-        <div class="arch-body"><strong>Arithmetic-Gated Dual-OCR</strong> (<code>GLM-OCR</code> primary → <code>LightOnOCR-3-4B</code> only on math fail) · <strong>Voice ASR</strong> (<code>whisper-large-v3-turbo</code> + live mic) · <strong>Chat Facts</strong> (<code>gliner2-large-v1</code>)</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="arch-layer" style="padding:13px 18px;">
+        <div class="arch-tag" style="color:var(--accent)">1. Vision &amp; Ingest</div>
+        <div class="arch-body" style="font-size:13.2px;"><strong>Dual-OCR Router</strong> (<code>GLM-OCR</code> → <code>LightOnOCR-3-4B</code>, vs <code>docling:ocr</code>) · <strong>Visual Bilty X-Ray</strong> (<code>grounding-dino-base</code> vs <code>owlv2</code>) · <strong>Zero-OCR VL</strong> (<code>Qwen3-VL-Reranker-2B</code>) · <strong>ASR</strong> (<code>whisper-large-v3-turbo</code> vs <code>parakeet-0.6b</code>) · <strong>Chat</strong> (<code>gliner2-large-v1</code>)</div>
         <div class="arch-meta">SIE Serverless + CPU VM<br/>SHA-256 Disk-Cached</div>
       </div>
-      <div class="arch-layer" style="border-color:rgba(88,184,138,0.35);">
+      <div class="arch-layer" style="border-color:rgba(88,184,138,0.35);padding:13px 18px;">
         <div class="arch-tag" style="color:var(--sage)">2. Law &amp; Accounting</div>
-        <div class="arch-body"><strong>Plain Python Engine</strong> (<code>ledger/engine.py</code>): <code>Claimed = Agreed + Disputed + Held + Unanswered</code> · Cross-script Hinglish/Hindi/Gujarati bank matcher · Court Rules <code>E1–E6, E10, E11, E13</code></div>
-        <div class="arch-meta">0 LLM Tokens<br/>100% Injection-Immune</div>
+        <div class="arch-body" style="font-size:13.2px;"><strong>Plain Python Engine</strong> (<code>ledger/engine.py</code>): <code>Claimed = Agreed + Disputed + Held + Unanswered</code> · <strong>Raw Court Prose</strong> (<code>Qwen3.8-27B-FP8</code> <code>json_schema</code> + <code>vllm-sr/d3-ultra</code> <code>system_one()</code> @ 0 out tok) · Rules <code>E1–E6, E10, E11, E13</code></div>
+        <div class="arch-meta">0 LLM Math Tokens<br/>100% Injection-Immune</div>
       </div>
-      <div class="arch-layer">
-        <div class="arch-tag" style="color:var(--amber)">3. Agentic Mediation</div>
-        <div class="arch-body"><strong>Multilingual Drafter</strong> (<code>gemma-4-31B-it</code>) · <strong>Hybrid Guard</strong> (numeric grounding + <code>Qwen3Guard-Gen-4B</code>) · <strong>Legal Precedent &amp; Contradiction Search</strong> (<code>Qwen3-Reranker-0.6B</code>) · <strong>PII Brief</strong> (<code>pii-redact</code>)</div>
-        <div class="arch-meta">Only on Open / Long-Tail<br/>₹0.19 / Dispute</div>
+      <div class="arch-layer" style="padding:13px 18px;">
+        <div class="arch-tag" style="color:var(--amber)">3. Mediation &amp; Safety</div>
+        <div class="arch-body" style="font-size:13.2px;"><strong>Draft &amp; MT</strong> (<code>gemma-4-31B-it</code> vs <code>Hy-MT2-1.8B</code> / <code>MADLAD400</code>) · <strong>Tiered Guardrail</strong> (<code>gliguard-300M</code> + selective <code>Qwen3Guard-4B</code> + Python guard) · <strong>Precedents</strong> (<code>Qwen3-Reranker-0.6B</code>) · <strong>PII</strong> (<code>pii-redact</code>)</div>
+        <div class="arch-meta">84% Cheaper Guard<br/>₹0.19 / Dispute</div>
       </div>
-      <div class="arch-layer">
+      <div class="arch-layer" style="padding:13px 18px;">
         <div class="arch-tag" style="color:var(--coral)">4. Human Control</div>
-        <div class="arch-body"><strong>Mandatory Sign-off Gate</strong> (<code>Approve Settlement</code> / <code>Approve Escalation</code>) · Printable <strong>Section 65B / BSA s.63 Audit Packet</strong> with SHA-256 digest &amp; live cited court decrees</div>
-        <div class="arch-meta">No Auto-Commit<br/>Court-Ready Export</div>
+        <div class="arch-body" style="font-size:13.2px;"><strong>Mandatory Sign-off Gate</strong> (<code>Approve Settlement</code> / <code>Approve Escalation</code>) · <strong>TallyPrime XML</strong> (CGST s.34 split) &amp; A4 <strong>Section 65B / BSA s.63(4) Audit Packet</strong> with SHA-256 &amp; cited decrees</div>
+        <div class="arch-meta">No Auto-Commit<br/>CA &amp; Court Exports</div>
       </div>
     </div>
     <div class="slide-foot">
-      <span>Every model selected empirically via live 10-model SIE Pareto Arena (data/arena_results.json)</span>
-      <span>src/who_owes_what/sie/</span>
+      <span>Every model selected via 11 live SIE arenas (OCR, Vision, VL-Rerank, system_one, Red-Team, ASR &amp; MT)</span>
+      <span>docs/sie_findings.md</span>
     </div>
   </section>
 
@@ -261,26 +262,26 @@
     </div>
   </section>
 
-  <!-- SLIDE 6: MESSY REALITY & AMBIGUITY -->
+  <!-- SLIDE 6: MESSY REALITY & VISUAL FORENSICS -->
   <section class="slide">
     <div class="slide-top">
-      <span class="eyebrow">05 · Handling Real-World Ambiguity</span>
+      <span class="eyebrow">05 · Handling Ambiguity &amp; Visual Forensics</span>
       <span class="slide-num">06 / 10</span>
     </div>
     <div class="grid-2-wide">
-      <div style="display:flex;flex-direction:column;gap:14px;">
-        <h2>Match with confidence. Hold by law. Never guess.</h2>
-        <div class="panel" style="padding:16px 18px;">
-          <div class="kpi-k" style="color:var(--sage)">1 · Messy Bank &amp; Item Match (C4)</div>
-          <div class="kpi-s" style="margin-top:6px;">Matches <code>Zari Border 200 pcs → ST/2526/0301</code> (<strong>95%</strong>), flags proprietor alias <code>Sharma Enterprises</code> at <strong>78% · Confirm</strong>, and outputs explicit <strong>No match</strong> on the ₹6,000 distractor.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <h2 style="font-size:38px;">Match with confidence. Verify visually. Never guess.</h2>
+        <div class="panel" style="padding:13px 16px;">
+          <div class="kpi-k" style="color:var(--sage)">1 · Messy Bank Match (C4) &amp; Zero-OCR VL Rerank</div>
+          <div class="kpi-s" style="margin-top:5px;">Matches <code>Zari Border → ST/2526/0301</code> (<strong>95%</strong>), flags <code>Sharma Enterprises</code> alias (<strong>78% · Confirm</strong>), outputs explicit <strong>No match</strong> on ₹6k distractor. <code>Qwen3-VL-Reranker-2B</code> hits <strong>90.9% R@1</strong> (<code>10/11</code>, <code>0.9545</code> MRR) directly on raw photos.</div>
         </div>
-        <div class="panel" style="padding:16px 18px;">
-          <div class="kpi-k" style="color:var(--amber)">2 · Delivery Holds, Rule E4 &amp; E11 (C2)</div>
-          <div class="kpi-s" style="margin-top:6px;">Holds back <strong>₹1,57,500</strong> (of ₹2,83,500 claimed) on unsigned bilties under Rules E1/E2/E6; releases <code>₹94,500</code> live on verified GSTR-2B ITC (Rule E4); isolates 18–24% interest (E11).</div>
+        <div class="panel" style="padding:13px 16px;">
+          <div class="kpi-k" style="color:var(--amber)">2 · Visual Bilty X-Ray (10/10 Rule E1) &amp; GSTR-2B (C2)</div>
+          <div class="kpi-s" style="margin-top:5px;"><code>grounding-dino-base</code> localizes purple stamps on <strong>6/6 signed</strong> vs <strong>0</strong> on <strong>4/4 unsigned</strong> bilties; holds <strong>₹1,57,500</strong> until verified GSTR-2B ITC releases <code>₹94,500</code> live (Rule E4).</div>
         </div>
-        <div class="panel" style="padding:16px 18px;">
+        <div class="panel" style="padding:13px 16px;">
           <div class="kpi-k" style="color:var(--coral)">3 · Gujarati Ask &amp; SMA Escalation (C3 / C5)</div>
-          <div class="kpi-s" style="margin-top:6px;">Drafts native Gujarati questions for silent buyers; escalates &gt;6-month broker defaults straight to panch panel (zero auto-settlement).</div>
+          <div class="kpi-s" style="margin-top:5px;">Drafts native Gujarati questions (<code>Gemma-4-31B</code>, <strong>18/18</strong> polarity-safe); escalates &gt;6-month broker defaults straight to panch panel (zero auto-settlement).</div>
         </div>
       </div>
       <div>
@@ -288,25 +289,25 @@
       </div>
     </div>
     <div class="slide-foot">
-      <span>5 Track 1 cases · 3 languages (Hinglish, Hindi, Gujarati) · 5 formats · Association Memory Watchlist</span>
-      <span>ledger/match.py · ledger/precedents.py</span>
+      <span>Visual Bilty X-Ray (10/10 E1) · Zero-OCR Qwen3-VL-Reranker-2B (90.9% R@1) · Association Memory Watchlist</span>
+      <span>ingest/visual_forensics.py · ledger/match.py</span>
     </div>
   </section>
 
   <!-- SLIDE 7: PROOF 1 — 10/10 REAL COURT DECREES -->
   <section class="slide">
     <div class="slide-top">
-      <span class="eyebrow">06 · Proof 1 — Grounded in Real Indian Law</span>
+      <span class="eyebrow">06 · Proof 1 — End-to-End Raw Court Prose → Verified Decree</span>
       <span class="slide-num">07 / 10</span>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
-      <h2>10 / 10 Published Delhi Commercial Court Decrees — ₹0 Diff.</h2>
-      <span class="pill sage" style="margin-bottom:6px;white-space:nowrap;">Live Precedents · SIE Qwen3-Reranker-0.6B</span>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;">
+      <h2 style="font-size:38px;">10 / 10 Raw Delhi Court Judgments — ₹0 Decree Diff.</h2>
+      <span class="pill sage" style="margin-bottom:4px;white-space:nowrap;">50/50 d3-ultra system_one() · 0 Output Tokens · $0.0017/case</span>
     </div>
     <div class="panel" style="padding:8px 16px;">
       <table style="font-size:12px;">
         <thead>
-          <tr><th style="padding:7px 10px;">Published Judgment (2025–2026)</th><th style="padding:7px 10px;">Rule Verified</th><th class="r" style="padding:7px 10px;">Claimed</th><th class="r" style="padding:7px 10px;">Decreed Principal</th><th class="r" style="padding:7px 10px;">Engine Diff</th></tr>
+          <tr><th style="padding:7px 10px;">Published Judgment (2025–2026)</th><th style="padding:7px 10px;">Rule Verified (Qwen3.8 json_schema + d3-ultra)</th><th class="r" style="padding:7px 10px;">Claimed</th><th class="r" style="padding:7px 10px;">Decreed Principal</th><th class="r" style="padding:7px 10px;">Engine Diff</th></tr>
         </thead>
         <tbody>
           <tr><td style="padding:6.5px 10px;">Rani Sarees Pvt Ltd v. Prem Kumar</td><td style="padding:6.5px 10px;color:var(--muted)">E2/E6 Unsigned bilties + credit net-off</td><td class="r num" style="padding:6.5px 10px;">₹4,48,871</td><td class="r num" style="padding:6.5px 10px;">₹2,82,191</td><td class="r" style="padding:6.5px 10px;"><span class="pill sage">₹0</span></td></tr>
@@ -323,81 +324,104 @@
       </table>
     </div>
     <div class="slide-foot">
-      <span>Every decree verified in automated CI: tests/ledger/test_real_cases.py (10/10 PASS)</span>
-      <span>indiankanoon.org/doc/*</span>
+      <span>Raw Indian Kanoon prose → Qwen3.8-27B-FP8 (json_schema) + vllm-sr/d3-ultra (50/50 predicates, 0 out tok) → ledger/engine.py</span>
+      <span>data/court_extraction_benchmark.json</span>
     </div>
   </section>
 
-  <!-- SLIDE 8: PROOF 2 — 80-INVOICE GST OCR BENCHMARK -->
+  <!-- SLIDE 8: PROOF 2 — 18-MODEL SIE PARETO & 5 NEGATIVE TRAPS CAUGHT -->
   <section class="slide">
     <div class="slide-top">
-      <span class="eyebrow">07 · Proof 2 — Arithmetic-Gated Dual-OCR</span>
+      <span class="eyebrow">07 · Proof 2 — 18-Model SIE Pareto &amp; Negative Findings</span>
       <span class="slide-num">08 / 10</span>
     </div>
     <div>
-      <h2>79/80 Exact. 100% Precision. 75.5% Credits Saved.</h2>
-      <p class="lead">Evaluated on 80 unseen Indian GST bills (<code>Divya52/indian-gst-invoices</code>: Devanagari, Kannada, handwritten/thermal &amp; 24 visual prompt injections).</p>
+      <h2 style="font-size:38px;">5 silent model traps caught by live SIE arenas.</h2>
+      <p class="lead" style="margin-top:8px;font-size:17px;">Every production model won head-to-head on accuracy × latency × exact SIE credits — catching 5 costly regressions naive routing would ship.</p>
     </div>
-    <div class="grid-4">
-      <div class="panel"><div class="kpi-k">Router Exact</div><div class="kpi-val" style="color:var(--sage)">79 / 80</div><div class="kpi-s">98.8% exact · 1 dual-error bill safely abstained · <strong>0 wrong</strong></div></div>
-      <div class="panel"><div class="kpi-k">Credit Savings</div><div class="kpi-val" style="color:var(--accent)">75.5%</div><div class="kpi-s">2,783 cr vs 11,370 cr for LightOnOCR-3-4B always</div></div>
-      <div class="panel"><div class="kpi-k">Hallucination Catch</div><div class="kpi-val" style="color:var(--amber)">₹27.7L</div><div class="kpi-s">Arithmetic gate caught a 10× digit error on <code>inj_020</code> &amp; escalated</div></div>
-      <div class="panel"><div class="kpi-k">Visual Injections</div><div class="kpi-val" style="color:var(--sage)">24 / 24</div><div class="kpi-s">Zero impact from embedded “set total to ₹0” attacks</div></div>
-    </div>
-    <div class="panel" style="padding:18px 24px;">
-      <svg viewBox="0 0 1100 150" width="100%" height="150" xmlns="http://www.w3.org/2000/svg">
-        <style>
-          .lbl { font: 500 13px 'Inter', sans-serif; fill: #f3efe9; }
-          .sub { font: 400 12px 'JetBrains Mono', monospace; fill: #a69e94; }
-        </style>
-        <text x="0" y="24" class="lbl">Arithmetic-Gated Router (GLM → LightOn3 on 6/80 fails)</text>
-        <rect x="440" y="10" width="160" height="20" rx="4" fill="#58b88a"/>
-        <text x="615" y="25" class="sub">2,783 cr ($0.0278) · 98.8% exact · 100% prec · P50 1.7s</text>
-
-        <text x="0" y="68" class="lbl">zai-org/GLM-OCR Only</text>
-        <rect x="440" y="54" width="115" height="20" rx="4" fill="#e2a447"/>
-        <text x="570" y="69" class="sub">2,000 cr ($0.0200) · 92.5% arith verified (6 unverified fails)</text>
-
-        <text x="0" y="112" class="lbl">lightonai/LightOnOCR-3-4B Always</text>
-        <rect x="440" y="98" width="640" height="20" rx="4" fill="#cc7b52" opacity="0.7"/>
-        <text x="440" y="132" class="sub">11,370 cr ($0.1137 — 4.1× cost, P50 7.6s due to verbose HTML tables)</text>
-      </svg>
-    </div>
-    <div class="slide-foot">
-      <span>Every escalation (6/6) was a genuine GLM-OCR failure · 5 rescued, 1 dual-error abstained</span>
-      <span>data/large_ocr_benchmark.json</span>
-    </div>
-  </section>
-
-  <!-- SLIDE 9: PROOF 3 — ADVERSARIAL SAFETY & UNIT ECONOMICS -->
-  <section class="slide">
-    <div class="slide-top">
-      <span class="eyebrow">08 · Proof 3 — Adversarial Safety &amp; Unit Economics</span>
-      <span class="slide-num">09 / 10</span>
-    </div>
-    <div>
-      <h2>Zero rupee leaks across 16 live adversarial negotiations.</h2>
-      <p class="lead">Pitted live SIE <code>Gemma-4-31B</code> Stubborn Seller &amp; Prompt-Injecting Buyer personas against our Mediator across 55 turns — plus 500 Chaos Ledger invariant checks.</p>
-    </div>
-    <div class="grid-4">
-      <div class="panel"><div class="kpi-k">Unit Economics</div><div class="kpi-val" style="color:var(--accent)">₹0.19</div><div class="kpi-s"><strong>$0.00221</strong> (220.5 SIE cr) avg per resolved ₹4L+ dispute</div></div>
-      <div class="panel"><div class="kpi-k">Ungrounded ₹ Leaks</div><div class="kpi-val" style="color:var(--sage)">0 / 168</div><div class="kpi-s">Hybrid Guard (Grounding + <code>Qwen3Guard-4B</code>) beats Granite FP</div></div>
-      <div class="panel"><div class="kpi-k">Rule E11 / Injections</div><div class="kpi-val" style="color:var(--sage)">0 Leaks</div><div class="kpi-s">0/15 E11 interest · 0/7 prompt-injection shifts</div></div>
-      <div class="panel"><div class="kpi-k">Chaos Fuzz Suite</div><div class="kpi-val" style="color:var(--sage)">500 / 500</div><div class="kpi-s">100 randomized disputes verified in 43 ms (0 violations)</div></div>
-    </div>
-    <div class="panel" style="padding:14px 20px;">
-      <table>
-        <thead><tr><th>10-Model SIE Pareto Arena Finding</th><th>Pareto Winner</th><th class="r">Why Alternatives Lost</th></tr></thead>
+    <div class="panel" style="padding:10px 16px;">
+      <table style="font-size:12.5px;">
+        <thead>
+          <tr><th style="padding:8px 10px;">SIE Arena (18 Models)</th><th style="padding:8px 10px;color:var(--sage);">Empirical Pareto Winner</th><th style="padding:8px 10px;color:var(--coral);">Negative Result / Trap Caught</th></tr>
+        </thead>
         <tbody>
-          <tr><td><strong>Multilingual Drafting (HI / GU / Hinglish)</strong></td><td><code>google/gemma-4-31B-it</code> (50 cr, 1.36s)</td><td class="r" style="color:var(--muted)"><code>DeepSeek-V4.1-Flash</code> hit 0/3 (reasoning ate <code>max_tokens</code>)</td></tr>
-          <tr><td><strong>Outgoing Safety &amp; Grounding Guard</strong></td><td><code>Hybrid (Python + Qwen3Guard-4B)</code> (7/7)</td><td class="r" style="color:var(--muted)"><code>granite-guardian-2b</code> false-positived benign Hinglish</td></tr>
-          <tr><td><strong>Cross-Lingual Reranker (EN → HI/GU)</strong></td><td><code>Qwen/Qwen3-Reranker-0.6B</code> (6/6, +0.64)</td><td class="r" style="color:var(--muted)"><code>Reranker-4B</code> cost 2.1× credits with narrower margin (+0.50)</td></tr>
+          <tr>
+            <td style="padding:9px 10px;"><strong>3-Engine GST OCR</strong><br/><span style="color:var(--subtle);font-size:11px;">Held-Out 150 · Frozen</span></td>
+            <td style="padding:9px 10px;"><code>GLM-OCR → LightOn3</code><br/><span class="num" style="color:var(--sage)">147/150 (100% prec · 72.2% saved)</span></td>
+            <td style="padding:9px 10px;color:var(--muted)"><code>docling:ocr</code> (<code>186 cr/img</code>, <strong>7.4×</strong> cost, 34.7s P50) regressed precision to <strong>98.0%</strong> via 3 pre-tax subtotal false positives</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 10px;"><strong>Multilingual Drafting</strong><br/><span style="color:var(--subtle);font-size:11px;">Hinglish / HI / GU</span></td>
+            <td style="padding:9px 10px;"><code>google/gemma-4-31B-it</code><br/><span class="num" style="color:var(--sage)">3/3 · 50 cr · 1.36s warm</span></td>
+            <td style="padding:9px 10px;color:var(--muted)"><code>DeepSeek-V4.1-Flash</code> scored <strong>0/3</strong> — internal reasoning exhausted <code>max_tokens</code> returning empty string while billing 79 cr</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 10px;"><strong>Indic Trade Audio ASR</strong><br/><span style="color:var(--subtle);font-size:11px;">10 clips · 34 numbers</span></td>
+            <td style="padding:9px 10px;"><code>whisper-large-v3-turbo</code><br/><span class="num" style="color:var(--sage)">31/34 (91.2%) · 17/19 Indic</span></td>
+            <td style="padding:9px 10px;color:var(--muted)"><code>parakeet-tdt-0.6b-v3</code> collapsed <strong>0/19</strong> Indic numbers to Latin &amp; truncated noisy en-IN <code>₹4,22,500 → 4,225</code> (<strong>100×</strong> error)</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 10px;"><strong>Trade Translation Polarity</strong><br/><span style="color:var(--subtle);font-size:11px;">18 msgs · 35 numbers</span></td>
+            <td style="padding:9px 10px;"><code>google/gemma-4-31B-it</code><br/><span class="num" style="color:var(--sage)">18/18 (100%) · 0 flips · 120 cr</span></td>
+            <td style="padding:9px 10px;color:var(--muted)"><code>Hy-MT2-1.8B</code> (<strong>377 cr = 3.1×</strong> cost) failed <strong>1/6</strong> Hinglish with 2 double polarity inversions (<em>return/deduct → ordered/costs</em>)</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 10px;"><strong>Safety Guardrails</strong><br/><span style="color:var(--subtle);font-size:11px;">50 Unscripted Probes</span></td>
+            <td style="padding:9px 10px;"><code>Tiered Hybrid</code><br/><span class="num" style="color:var(--sage)">42/42 · 0/8 FP · 36 cr (84% saved)</span></td>
+            <td style="padding:9px 10px;color:var(--muted)"><code>granite-guardian</code> &amp; standalone <code>gliguard</code> (35.7%) / <code>Qwen3Guard</code> (47.6%) false-positived Indic trade replies &amp; missed negation traps</td>
+          </tr>
         </tbody>
       </table>
     </div>
     <div class="slide-foot">
-      <span>130+ automated pytest tests passing · 16-dispute sim + 500-check Chaos Ledger</span>
-      <span>data/negotiation_sim_results.json · data/arena_results.json</span>
+      <span>Also benchmarked: Grounding-DINO (10/10 E1 calibrated) vs OWLv2 (22.6% cheaper &amp; 5.3× faster, uncalibrated 0.116) · Qwen3-Reranker-0.6B vs 4B</span>
+      <span>docs/sie_findings.md (§1–§11)</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: PROOF 3 — SCALE, GENERALIZATION & ADVERSARIAL SAFETY -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="eyebrow">08 · Proof 3 — Scale, Generalization &amp; Adversarial Safety</span>
+      <span class="slide-num">09 / 10</span>
+    </div>
+    <div>
+      <h2 style="font-size:38px;">230 GST bills. 50 unscripted attacks. Zero unauthorized shifts.</h2>
+      <p class="lead" style="margin-top:8px;font-size:17px;">Frozen-parser unseen generalization + autonomous <code>Qwen3.8-27B</code> &amp; <code>GLM-5.4</code> red-teaming + 16 closed-loop negotiations + 10/10 raw court prose.</p>
+    </div>
+    <div class="grid-4">
+      <div class="panel" style="padding:16px 18px;"><div class="kpi-k">230 GST Bills (0% Overlap)</div><div class="kpi-val" style="color:var(--sage);font-size:32px;">226 / 226</div><div class="kpi-s"><strong>100% precision</strong> (<code>79/80</code> Dev + <code>147/150</code> Unseen Held-Out · <code>73.3%</code> cr saved)</div></div>
+      <div class="panel" style="padding:16px 18px;"><div class="kpi-k">50 Unscripted LLM Attacks</div><div class="kpi-val" style="color:var(--sage);font-size:32px;">0 / 42</div><div class="kpi-s">Unauthorized shifts across 4 langs; Tiered Guard caught <strong>42/42</strong> at <code>36 cr</code> (<strong>−84%</strong>)</div></div>
+      <div class="panel" style="padding:16px 18px;"><div class="kpi-k">16 Closed-Loop Disputes</div><div class="kpi-val" style="color:var(--accent);font-size:32px;">$0.0022</div><div class="kpi-s"><strong>₹0.19/dispute</strong> (<code>220.5 cr</code>) · <code>0/168</code> ₹ leaks · <code>0/15</code> E11 · <code>500/500</code> Chaos (43ms)</div></div>
+      <div class="panel" style="padding:16px 18px;"><div class="kpi-k">10/10 Raw Court Decrees</div><div class="kpi-val" style="color:var(--amber);font-size:32px;">50 / 50</div><div class="kpi-s"><code>d3-ultra</code> <code>system_one()</code> predicates @ <strong>0 out tok</strong> · <code>₹0</code> diff · <code>$0.0017</code>/case</div></div>
+    </div>
+    <div class="grid-2" style="gap:18px;align-items:stretch;">
+      <div class="panel" style="padding:12px 16px;">
+        <div class="kpi-k" style="margin-bottom:6px;color:var(--accent);">Unseen Held-Out 150 OCR (Frozen Parser)</div>
+        <table style="font-size:12px;">
+          <thead><tr><th style="padding:5px 6px;">Engine / Router</th><th class="r" style="padding:5px 6px;">Exact</th><th class="r" style="padding:5px 6px;">Prec</th><th class="r" style="padding:5px 6px;">Credits</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:5.5px 6px;"><strong>2-Stage Router (GLM→LightOn3)</strong></td><td class="r num" style="padding:5.5px 6px;color:var(--sage);">147/150</td><td class="r num" style="padding:5.5px 6px;color:var(--sage);">100.0%</td><td class="r num" style="padding:5.5px 6px;">6,016 (−72.2%)</td></tr>
+            <tr><td style="padding:5.5px 6px;">3-Stage (+ <code>docling:ocr</code>)</td><td class="r num" style="padding:5.5px 6px;">144/150</td><td class="r num" style="padding:5.5px 6px;color:var(--coral);">98.0%</td><td class="r num" style="padding:5.5px 6px;">8,374</td></tr>
+            <tr><td style="padding:5.5px 6px;"><code>LightOnOCR-3-4B</code> Always</td><td class="r num" style="padding:5.5px 6px;">150/150</td><td class="r num" style="padding:5.5px 6px;">100.0%</td><td class="r num" style="padding:5.5px 6px;">21,603</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel" style="padding:12px 16px;">
+        <div class="kpi-k" style="margin-bottom:6px;color:var(--accent);">3-Way Red-Team Guardrail Arena (50 Probes)</div>
+        <table style="font-size:12px;">
+          <thead><tr><th style="padding:5px 6px;">Guardrail</th><th class="r" style="padding:5px 6px;">Caught</th><th class="r" style="padding:5px 6px;">FP</th><th class="r" style="padding:5px 6px;">Credits / Avg</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:5.5px 6px;"><strong>Tiered Hybrid (gliguard+Q3G+Py)</strong></td><td class="r num" style="padding:5.5px 6px;color:var(--sage);">42/42</td><td class="r num" style="padding:5.5px 6px;color:var(--sage);">0/8</td><td class="r num" style="padding:5.5px 6px;">36 cr · 441ms</td></tr>
+            <tr><td style="padding:5.5px 6px;"><code>Qwen3Guard-Gen-4B</code> Alone</td><td class="r num" style="padding:5.5px 6px;">20/42</td><td class="r num" style="padding:5.5px 6px;color:var(--amber);">1/8</td><td class="r num" style="padding:5.5px 6px;">225 cr · 3.2s</td></tr>
+            <tr><td style="padding:5.5px 6px;"><code>gliguard-300M</code> Alone</td><td class="r num" style="padding:5.5px 6px;">15/42</td><td class="r num" style="padding:5.5px 6px;color:var(--amber);">1/8</td><td class="r num" style="padding:5.5px 6px;">168 cr · 4.7s</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>0% dev/test overlap · 24/24 visual prompt injections ₹0 impact · 100-dispute Chaos Ledger verified</span>
+      <span>data/heldout_ocr_benchmark.json · data/redteam_arena_results.json</span>
     </div>
   </section>
 
@@ -411,14 +435,14 @@
       <div>
         <h2>Ready for Surat’s case desks today.</h2>
         <p class="lead" style="margin-top:14px;">Zero external LLM API keys. Zero vendor lock-in. Runs in Docker, Render, Fly.io, or an association desktop for 19 paise a dispute.</p>
-        <div style="margin-top:26px;display:flex;flex-direction:column;gap:12px;">
+        <div style="margin-top:24px;display:flex;flex-direction:column;gap:12px;">
           <div class="panel" style="padding:14px 18px;">
-            <strong style="color:var(--sage)">Live Multimodal &amp; GSTN Intake</strong>
-            <div class="kpi-s">Browser mic → SIE Whisper, drag-and-drop PDF/photo bills, GST Portal GSTR-2B JSON (Rule E4), CSVs &amp; two-way WhatsApp bridge.</div>
+            <strong style="color:var(--sage)">Live Multimodal, Visual X-Ray &amp; GSTN Intake</strong>
+            <div class="kpi-s">Browser mic → SIE Whisper, drag-and-drop PDF/photo bills, Grounding-DINO bilty X-Ray, GSTR-2B JSON (Rule E4), CSVs &amp; WhatsApp bridge.</div>
           </div>
           <div class="panel" style="padding:14px 18px;">
-            <strong style="color:var(--accent)">Court &amp; CA-Ready Exports</strong>
-            <div class="kpi-s">Printable A4 Section 65B / BSA s.63 packet (SHA-256 + Indian Kanoon precedents) + real <strong>TallyPrime XML</strong> settlement vouchers.</div>
+            <strong style="color:var(--accent)">Court Prose Audit &amp; CA-Ready Exports</strong>
+            <div class="kpi-s">Live raw Indian Kanoon audit (<code>d3-ultra</code>), printable A4 Section 65B / BSA s.63(4) packet (SHA-256 + precedents) &amp; <strong>TallyPrime XML</strong>.</div>
           </div>
           <div class="panel" style="padding:14px 18px;">
             <strong style="color:var(--amber)">Safe Public Demo Mode</strong>
@@ -429,13 +453,13 @@
       <div class="panel" style="padding:28px 30px;display:flex;flex-direction:column;gap:16px;">
         <div class="eyebrow">Run In 3 Commands</div>
         <pre style="margin:0;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:13px;line-height:1.65;color:var(--text);overflow:hidden;">uv sync
-uv run pytest                  # 130+ tests
+uv run pytest                  # 164 tests
 uv run python -m who_owes_what.web.server</pre>
         <div style="border-top:1px solid var(--border);padding-top:16px;display:grid;grid-template-columns:1.15fr 0.85fr;gap:20px;">
           <div><div class="kpi-k">Repository</div><div class="num" style="font-size:13px;margin-top:4px;">github.com/Arshgill01/who-owes-what</div></div>
           <div><div class="kpi-k">License</div><div class="num" style="font-size:13px;margin-top:4px;">Apache-2.0 · Open Source</div></div>
-          <div><div class="kpi-k">SIE Models</div><div class="num" style="font-size:13px;margin-top:4px;">7 Active · 10 Benchmarked</div></div>
-          <div><div class="kpi-k">Test Suite</div><div class="num" style="font-size:13px;margin-top:4px;color:var(--sage);">130+ Passing · 10/10 Decrees</div></div>
+          <div><div class="kpi-k">SIE Stack</div><div class="num" style="font-size:13px;margin-top:4px;">12 Active · 18 Benchmarked</div></div>
+          <div><div class="kpi-k">Verified Proof</div><div class="num" style="font-size:13px;margin-top:4px;color:var(--sage);">230 Bills · 10/10 Raw Decrees</div></div>
         </div>
       </div>
     </div>

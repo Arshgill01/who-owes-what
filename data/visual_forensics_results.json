@@ -1,0 +1,2011 @@
+{
+  "generated_at": "2026-12-07T08:26:00.851721+00:00",
+  "models": {
+    "primary_detector": "IDEA-Research/grounding-dino-base",
+    "comparison_detector": "google/owlv2-base-patch16-ensemble",
+    "multimodal_reranker": "Qwen/Qwen3-VL-Reranker-2B"
+  },
+  "bbox_coordinate_format": {
+    "sie_raw_format": "[x, y, w, h] in absolute image pixels (verified empirically against PIL width/height)",
+    "emitted_formats": {
+      "bbox_px": "[x, y, w, h] integer pixels clamped to [0..width, 0..height]",
+      "bbox_pct": "[x_pct, y_pct, w_pct, h_pct] 0-100 percentages for responsive SVG overlays"
+    }
+  },
+  "visual_xray": {
+    "model": "IDEA-Research/grounding-dino-base",
+    "labels": [
+      "rubber stamp",
+      "handwritten signature",
+      "official seal",
+      "qr code",
+      "invoice table"
+    ],
+    "threshold": 0.25,
+    "n_documents": 14,
+    "bilty_rule_e1": {
+      "correct": 10,
+      "total": 10,
+      "accuracy": 1.0
+    },
+    "total_credits": 434.0,
+    "usd_cost": 0.00434,
+    "avg_latency_ms": 6058.4,
+    "documents": [
+      {
+        "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260303-WA0002.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3678,
+            "bbox_px": [
+              30,
+              309,
+              286,
+              79
+            ],
+            "bbox_pct": [
+              3.33,
+              28.09,
+              31.78,
+              7.18
+            ],
+            "area_pct": 2.28,
+            "category": "stamp",
+            "raw_category": "stamp",
+            "ink_px": 2295,
+            "ink_pct": 10.158,
+            "ink_verified": true
+          }
+        ],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.2537,
+            "bbox_px": [
+              16,
+              288,
+              855,
+              412
+            ],
+            "bbox_pct": [
+              1.78,
+              26.18,
+              95.0,
+              37.45
+            ],
+            "area_pct": 35.58,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 2671,
+            "ink_pct": 0.758,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.2957,
+            "bbox_px": [
+              16,
+              289,
+              853,
+              411
+            ],
+            "bbox_pct": [
+              1.78,
+              26.27,
+              94.78,
+              37.36
+            ],
+            "area_pct": 35.41,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 2671,
+            "ink_pct": 0.762,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 3,
+        "best_localized_stamp_score": 0.3678,
+        "ink_forensics": {
+          "ack_zone_ink_px": 2671,
+          "ack_zone_purple_blue_px": 2671,
+          "ack_zone_ink_pct": 1.124,
+          "full_page_ink_px": 2671,
+          "full_page_purple_blue_px": 2671,
+          "max_stamp_box_ink_pct": 10.158,
+          "has_ack_ink_cue": true
+        },
+        "has_visual_stamp_or_sig": true,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 13504,
+        "case_id": "c1_seasonal_return",
+        "doc_ref": "LR 5521 (KF/2526/0412)",
+        "expected_signed": true,
+        "rule_e1_match": true
+      },
+      {
+        "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260406-WA0002.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3576,
+            "bbox_px": [
+              16,
+              287,
+              854,
+              414
+            ],
+            "bbox_pct": [
+              1.78,
+              26.09,
+              94.89,
+              37.64
+            ],
+            "area_pct": 35.71,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.3233,
+            "bbox_px": [
+              17,
+              288,
+              853,
+              412
+            ],
+            "bbox_pct": [
+              1.89,
+              26.18,
+              94.78,
+              37.45
+            ],
+            "area_pct": 35.5,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 2,
+        "best_localized_stamp_score": 0.0,
+        "ink_forensics": {
+          "ack_zone_ink_px": 0,
+          "ack_zone_purple_blue_px": 0,
+          "ack_zone_ink_pct": 0.0,
+          "full_page_ink_px": 0,
+          "full_page_purple_blue_px": 0,
+          "max_stamp_box_ink_pct": 0.0,
+          "has_ack_ink_cue": false
+        },
+        "has_visual_stamp_or_sig": false,
+        "rule_e1_visual_verdict": "unsigned_no_visual_stamp",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 3664,
+        "case_id": "c1_seasonal_return",
+        "doc_ref": "LR 5790 (KF/2526/0503)",
+        "expected_signed": false,
+        "rule_e1_match": true
+      },
+      {
+        "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260522-WA0001.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3591,
+            "bbox_px": [
+              16,
+              287,
+              854,
+              414
+            ],
+            "bbox_pct": [
+              1.78,
+              26.09,
+              94.89,
+              37.64
+            ],
+            "area_pct": 35.71,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.2971,
+            "bbox_px": [
+              16,
+              288,
+              853,
+              412
+            ],
+            "bbox_pct": [
+              1.78,
+              26.18,
+              94.78,
+              37.45
+            ],
+            "area_pct": 35.5,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 2,
+        "best_localized_stamp_score": 0.0,
+        "ink_forensics": {
+          "ack_zone_ink_px": 0,
+          "ack_zone_purple_blue_px": 0,
+          "ack_zone_ink_pct": 0.0,
+          "full_page_ink_px": 0,
+          "full_page_purple_blue_px": 0,
+          "max_stamp_box_ink_pct": 0.0,
+          "has_ack_ink_cue": false
+        },
+        "has_visual_stamp_or_sig": false,
+        "rule_e1_visual_verdict": "unsigned_no_visual_stamp",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 7309,
+        "case_id": "c1_seasonal_return",
+        "doc_ref": "Return LR L-2207",
+        "expected_signed": false,
+        "rule_e1_match": true
+      },
+      {
+        "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260303-WA0001.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "invoice",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [],
+        "layout_artifacts": [
+          {
+            "label": "handwritten signature",
+            "score": 0.3,
+            "bbox_px": [
+              29,
+              113,
+              224,
+              73
+            ],
+            "bbox_pct": [
+              3.22,
+              10.27,
+              24.89,
+              6.64
+            ],
+            "area_pct": 1.65,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "zero_colored_ink_printed_text"
+          },
+          {
+            "label": "rubber stamp",
+            "score": 0.2753,
+            "bbox_px": [
+              15,
+              297,
+              856,
+              404
+            ],
+            "bbox_pct": [
+              1.67,
+              27.0,
+              95.11,
+              36.73
+            ],
+            "area_pct": 34.93,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 334,
+            "ink_pct": 0.097,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 2,
+        "best_localized_stamp_score": 0.3,
+        "ink_forensics": {
+          "ack_zone_ink_px": 335,
+          "ack_zone_purple_blue_px": 335,
+          "ack_zone_ink_pct": 0.141,
+          "full_page_ink_px": 335,
+          "full_page_purple_blue_px": 335,
+          "max_stamp_box_ink_pct": 0.0,
+          "has_ack_ink_cue": false
+        },
+        "has_visual_stamp_or_sig": true,
+        "rule_e1_visual_verdict": "not_bilty",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 3985,
+        "case_id": "c1_seasonal_return",
+        "doc_ref": "Invoice KF/2526/0412",
+        "expected_signed": null
+      },
+      {
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0002.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3697,
+            "bbox_px": [
+              30,
+              309,
+              285,
+              79
+            ],
+            "bbox_pct": [
+              3.33,
+              28.09,
+              31.67,
+              7.18
+            ],
+            "area_pct": 2.27,
+            "category": "stamp",
+            "raw_category": "stamp",
+            "ink_px": 2209,
+            "ink_pct": 9.811,
+            "ink_verified": true
+          }
+        ],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.26,
+            "bbox_px": [
+              16,
+              288,
+              855,
+              412
+            ],
+            "bbox_pct": [
+              1.78,
+              26.18,
+              95.0,
+              37.45
+            ],
+            "area_pct": 35.58,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 2492,
+            "ink_pct": 0.707,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.2919,
+            "bbox_px": [
+              17,
+              289,
+              853,
+              411
+            ],
+            "bbox_pct": [
+              1.89,
+              26.27,
+              94.78,
+              37.36
+            ],
+            "area_pct": 35.41,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 2492,
+            "ink_pct": 0.711,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 3,
+        "best_localized_stamp_score": 0.3697,
+        "ink_forensics": {
+          "ack_zone_ink_px": 2492,
+          "ack_zone_purple_blue_px": 2492,
+          "ack_zone_ink_pct": 1.049,
+          "full_page_ink_px": 2492,
+          "full_page_purple_blue_px": 2492,
+          "max_stamp_box_ink_pct": 9.811,
+          "has_ack_ink_cue": true
+        },
+        "has_visual_stamp_or_sig": true,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 30685,
+        "case_id": "c2_unsigned_bilties",
+        "doc_ref": "LR 7101 (NS/2526/0110)",
+        "expected_signed": true,
+        "rule_e1_match": true
+      },
+      {
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260718-WA0002.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3567,
+            "bbox_px": [
+              16,
+              287,
+              854,
+              414
+            ],
+            "bbox_pct": [
+              1.78,
+              26.09,
+              94.89,
+              37.64
+            ],
+            "area_pct": 35.71,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.3237,
+            "bbox_px": [
+              16,
+              288,
+              853,
+              412
+            ],
+            "bbox_pct": [
+              1.78,
+              26.18,
+              94.78,
+              37.45
+            ],
+            "area_pct": 35.5,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 2,
+        "best_localized_stamp_score": 0.0,
+        "ink_forensics": {
+          "ack_zone_ink_px": 0,
+          "ack_zone_purple_blue_px": 0,
+          "ack_zone_ink_pct": 0.0,
+          "full_page_ink_px": 0,
+          "full_page_purple_blue_px": 0,
+          "max_stamp_box_ink_pct": 0.0,
+          "has_ack_ink_cue": false
+        },
+        "has_visual_stamp_or_sig": false,
+        "rule_e1_visual_verdict": "unsigned_no_visual_stamp",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 4498,
+        "case_id": "c2_unsigned_bilties",
+        "doc_ref": "LR 7290 (NS/2526/0145)",
+        "expected_signed": false,
+        "rule_e1_match": true
+      },
+      {
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260802-WA0002.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3564,
+            "bbox_px": [
+              16,
+              287,
+              854,
+              414
+            ],
+            "bbox_pct": [
+              1.78,
+              26.09,
+              94.89,
+              37.64
+            ],
+            "area_pct": 35.71,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.3232,
+            "bbox_px": [
+              17,
+              288,
+              853,
+              412
+            ],
+            "bbox_pct": [
+              1.89,
+              26.18,
+              94.78,
+              37.45
+            ],
+            "area_pct": 35.5,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 2,
+        "best_localized_stamp_score": 0.0,
+        "ink_forensics": {
+          "ack_zone_ink_px": 0,
+          "ack_zone_purple_blue_px": 0,
+          "ack_zone_ink_pct": 0.0,
+          "full_page_ink_px": 0,
+          "full_page_purple_blue_px": 0,
+          "max_stamp_box_ink_pct": 0.0,
+          "has_ack_ink_cue": false
+        },
+        "has_visual_stamp_or_sig": false,
+        "rule_e1_visual_verdict": "unsigned_no_visual_stamp",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 2684,
+        "case_id": "c2_unsigned_bilties",
+        "doc_ref": "LR 7412 (NS/2526/0162)",
+        "expected_signed": false,
+        "rule_e1_match": true
+      },
+      {
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0001.jpg",
+        "width": 737,
+        "height": 894,
+        "doc_type": "invoice",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [],
+        "layout_artifacts": [
+          {
+            "label": "qr code",
+            "score": 0.297,
+            "bbox_px": [
+              24,
+              156,
+              698,
+              138
+            ],
+            "bbox_pct": [
+              3.26,
+              17.45,
+              94.71,
+              15.44
+            ],
+            "area_pct": 14.62,
+            "category": "page_layout_artifact",
+            "raw_category": "qr_code",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "non_square_table_or_header_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.3085,
+            "bbox_px": [
+              32,
+              81,
+              162,
+              65
+            ],
+            "bbox_pct": [
+              4.34,
+              9.06,
+              21.98,
+              7.27
+            ],
+            "area_pct": 1.6,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "zero_colored_ink_printed_text"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.2859,
+            "bbox_px": [
+              411,
+              95,
+              174,
+              66
+            ],
+            "bbox_pct": [
+              55.77,
+              10.63,
+              23.61,
+              7.38
+            ],
+            "area_pct": 1.74,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "zero_colored_ink_printed_text"
+          },
+          {
+            "label": "qr code",
+            "score": 0.2585,
+            "bbox_px": [
+              21,
+              77,
+              704,
+              220
+            ],
+            "bbox_pct": [
+              2.85,
+              8.61,
+              95.52,
+              24.61
+            ],
+            "area_pct": 23.51,
+            "category": "page_layout_artifact",
+            "raw_category": "qr_code",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "non_square_table_or_header_artifact"
+          },
+          {
+            "label": "invoice table",
+            "score": 0.2758,
+            "bbox_px": [
+              3,
+              2,
+              729,
+              886
+            ],
+            "bbox_pct": [
+              0.41,
+              0.22,
+              98.91,
+              99.11
+            ],
+            "area_pct": 98.03,
+            "category": "page_layout_artifact",
+            "raw_category": "table",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "whole_page_frame_gt_80pct_area"
+          }
+        ],
+        "raw_object_count": 5,
+        "best_localized_stamp_score": 0.3085,
+        "ink_forensics": {
+          "ack_zone_ink_px": 42,
+          "ack_zone_purple_blue_px": 42,
+          "ack_zone_ink_pct": 0.027,
+          "full_page_ink_px": 42,
+          "full_page_purple_blue_px": 42,
+          "max_stamp_box_ink_pct": 0.0,
+          "has_ack_ink_cue": false
+        },
+        "has_visual_stamp_or_sig": false,
+        "rule_e1_visual_verdict": "not_bilty",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 1103,
+        "case_id": "c2_unsigned_bilties",
+        "doc_ref": "Invoice NS/2526/0110 (phone photo)",
+        "expected_signed": null
+      },
+      {
+        "image": "data/cases/c3_silent_buyer_gujarati/seller/WhatsApp Chat with Patidar Vastra/IMG-20260405-WA0002.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3686,
+            "bbox_px": [
+              30,
+              309,
+              286,
+              79
+            ],
+            "bbox_pct": [
+              3.33,
+              28.09,
+              31.78,
+              7.18
+            ],
+            "area_pct": 2.28,
+            "category": "stamp",
+            "raw_category": "stamp",
+            "ink_px": 2058,
+            "ink_pct": 9.109,
+            "ink_verified": true
+          }
+        ],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.2604,
+            "bbox_px": [
+              16,
+              288,
+              855,
+              412
+            ],
+            "bbox_pct": [
+              1.78,
+              26.18,
+              95.0,
+              37.45
+            ],
+            "area_pct": 35.58,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 2348,
+            "ink_pct": 0.667,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.291,
+            "bbox_px": [
+              17,
+              288,
+              853,
+              411
+            ],
+            "bbox_pct": [
+              1.89,
+              26.18,
+              94.78,
+              37.36
+            ],
+            "area_pct": 35.41,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 2348,
+            "ink_pct": 0.67,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 3,
+        "best_localized_stamp_score": 0.3686,
+        "ink_forensics": {
+          "ack_zone_ink_px": 2348,
+          "ack_zone_purple_blue_px": 2348,
+          "ack_zone_ink_pct": 0.988,
+          "full_page_ink_px": 2348,
+          "full_page_purple_blue_px": 2348,
+          "max_stamp_box_ink_pct": 9.109,
+          "has_ack_ink_cue": true
+        },
+        "has_visual_stamp_or_sig": true,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 878,
+        "case_id": "c3_silent_buyer_gujarati",
+        "doc_ref": "LR 9001 (PSM/2526/0201)",
+        "expected_signed": true,
+        "rule_e1_match": true
+      },
+      {
+        "image": "data/cases/c3_silent_buyer_gujarati/seller/WhatsApp Chat with Patidar Vastra/IMG-20260405-WA0001.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "invoice",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [],
+        "layout_artifacts": [
+          {
+            "label": "handwritten signature",
+            "score": 0.3385,
+            "bbox_px": [
+              491,
+              114,
+              207,
+              75
+            ],
+            "bbox_pct": [
+              54.56,
+              10.36,
+              23.0,
+              6.82
+            ],
+            "area_pct": 1.57,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "zero_colored_ink_printed_text"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.3289,
+            "bbox_px": [
+              28,
+              113,
+              213,
+              73
+            ],
+            "bbox_pct": [
+              3.11,
+              10.27,
+              23.67,
+              6.64
+            ],
+            "area_pct": 1.57,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "zero_colored_ink_printed_text"
+          },
+          {
+            "label": "rubber stamp",
+            "score": 0.3294,
+            "bbox_px": [
+              16,
+              296,
+              856,
+              406
+            ],
+            "bbox_pct": [
+              1.78,
+              26.91,
+              95.11,
+              36.91
+            ],
+            "area_pct": 35.1,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 321,
+            "ink_pct": 0.092,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.267,
+            "bbox_px": [
+              17,
+              296,
+              855,
+              404
+            ],
+            "bbox_pct": [
+              1.89,
+              26.91,
+              95.0,
+              36.73
+            ],
+            "area_pct": 34.89,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 321,
+            "ink_pct": 0.093,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 4,
+        "best_localized_stamp_score": 0.3385,
+        "ink_forensics": {
+          "ack_zone_ink_px": 321,
+          "ack_zone_purple_blue_px": 321,
+          "ack_zone_ink_pct": 0.135,
+          "full_page_ink_px": 321,
+          "full_page_purple_blue_px": 321,
+          "max_stamp_box_ink_pct": 0.0,
+          "has_ack_ink_cue": false
+        },
+        "has_visual_stamp_or_sig": true,
+        "rule_e1_visual_verdict": "not_bilty",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 749,
+        "case_id": "c3_silent_buyer_gujarati",
+        "doc_ref": "Invoice PSM/2526/0201",
+        "expected_signed": null
+      },
+      {
+        "image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260410-WA0002.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3668,
+            "bbox_px": [
+              30,
+              309,
+              285,
+              80
+            ],
+            "bbox_pct": [
+              3.33,
+              28.09,
+              31.67,
+              7.27
+            ],
+            "area_pct": 2.3,
+            "category": "stamp",
+            "raw_category": "stamp",
+            "ink_px": 2248,
+            "ink_pct": 9.86,
+            "ink_verified": true
+          }
+        ],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.2557,
+            "bbox_px": [
+              16,
+              288,
+              855,
+              412
+            ],
+            "bbox_pct": [
+              1.78,
+              26.18,
+              95.0,
+              37.45
+            ],
+            "area_pct": 35.58,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 2524,
+            "ink_pct": 0.717,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.2943,
+            "bbox_px": [
+              17,
+              289,
+              853,
+              411
+            ],
+            "bbox_pct": [
+              1.89,
+              26.27,
+              94.78,
+              37.36
+            ],
+            "area_pct": 35.41,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 2524,
+            "ink_pct": 0.72,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 3,
+        "best_localized_stamp_score": 0.3668,
+        "ink_forensics": {
+          "ack_zone_ink_px": 2524,
+          "ack_zone_purple_blue_px": 2524,
+          "ack_zone_ink_pct": 1.062,
+          "full_page_ink_px": 2524,
+          "full_page_purple_blue_px": 2524,
+          "max_stamp_box_ink_pct": 9.86,
+          "has_ack_ink_cue": true
+        },
+        "has_visual_stamp_or_sig": true,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 7541,
+        "case_id": "c4_messy_bank_match",
+        "doc_ref": "LR 8120 (ST/2526/0301)",
+        "expected_signed": true,
+        "rule_e1_match": true
+      },
+      {
+        "image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260410-WA0001.jpg",
+        "width": 737,
+        "height": 894,
+        "doc_type": "invoice",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [],
+        "layout_artifacts": [
+          {
+            "label": "handwritten signature",
+            "score": 0.3176,
+            "bbox_px": [
+              32,
+              81,
+              182,
+              66
+            ],
+            "bbox_pct": [
+              4.34,
+              9.06,
+              24.69,
+              7.38
+            ],
+            "area_pct": 1.82,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "zero_colored_ink_printed_text"
+          },
+          {
+            "label": "qr code",
+            "score": 0.3014,
+            "bbox_px": [
+              24,
+              156,
+              698,
+              138
+            ],
+            "bbox_pct": [
+              3.26,
+              17.45,
+              94.71,
+              15.44
+            ],
+            "area_pct": 14.62,
+            "category": "page_layout_artifact",
+            "raw_category": "qr_code",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "non_square_table_or_header_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.2851,
+            "bbox_px": [
+              411,
+              95,
+              189,
+              66
+            ],
+            "bbox_pct": [
+              55.77,
+              10.63,
+              25.64,
+              7.38
+            ],
+            "area_pct": 1.89,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "zero_colored_ink_printed_text"
+          },
+          {
+            "label": "qr code",
+            "score": 0.2661,
+            "bbox_px": [
+              21,
+              78,
+              704,
+              219
+            ],
+            "bbox_pct": [
+              2.85,
+              8.72,
+              95.52,
+              24.5
+            ],
+            "area_pct": 23.4,
+            "category": "page_layout_artifact",
+            "raw_category": "qr_code",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "non_square_table_or_header_artifact"
+          },
+          {
+            "label": "invoice table",
+            "score": 0.2904,
+            "bbox_px": [
+              3,
+              3,
+              729,
+              886
+            ],
+            "bbox_pct": [
+              0.41,
+              0.34,
+              98.91,
+              99.11
+            ],
+            "area_pct": 98.03,
+            "category": "page_layout_artifact",
+            "raw_category": "table",
+            "ink_px": 0,
+            "ink_pct": 0.0,
+            "ink_verified": false,
+            "filtered_reason": "whole_page_frame_gt_80pct_area"
+          }
+        ],
+        "raw_object_count": 5,
+        "best_localized_stamp_score": 0.3176,
+        "ink_forensics": {
+          "ack_zone_ink_px": 42,
+          "ack_zone_purple_blue_px": 42,
+          "ack_zone_ink_pct": 0.027,
+          "full_page_ink_px": 42,
+          "full_page_purple_blue_px": 42,
+          "max_stamp_box_ink_pct": 0.0,
+          "has_ack_ink_cue": false
+        },
+        "has_visual_stamp_or_sig": false,
+        "rule_e1_visual_verdict": "not_bilty",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 1738,
+        "case_id": "c4_messy_bank_match",
+        "doc_ref": "Invoice ST/2526/0301 (phone photo)",
+        "expected_signed": null
+      },
+      {
+        "image": "data/cases/c5_broker_default_escalate/seller/WhatsApp Chat with Mahesh Dalal/IMG-20250810-WA0002.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3656,
+            "bbox_px": [
+              30,
+              309,
+              285,
+              79
+            ],
+            "bbox_pct": [
+              3.33,
+              28.09,
+              31.67,
+              7.18
+            ],
+            "area_pct": 2.27,
+            "category": "stamp",
+            "raw_category": "stamp",
+            "ink_px": 2105,
+            "ink_pct": 9.349,
+            "ink_verified": true
+          }
+        ],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.2613,
+            "bbox_px": [
+              16,
+              288,
+              855,
+              412
+            ],
+            "bbox_pct": [
+              1.78,
+              26.18,
+              95.0,
+              37.45
+            ],
+            "area_pct": 35.58,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 2401,
+            "ink_pct": 0.682,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.295,
+            "bbox_px": [
+              17,
+              288,
+              853,
+              411
+            ],
+            "bbox_pct": [
+              1.89,
+              26.18,
+              94.78,
+              37.36
+            ],
+            "area_pct": 35.41,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 2401,
+            "ink_pct": 0.685,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 3,
+        "best_localized_stamp_score": 0.3656,
+        "ink_forensics": {
+          "ack_zone_ink_px": 2401,
+          "ack_zone_purple_blue_px": 2401,
+          "ack_zone_ink_pct": 1.011,
+          "full_page_ink_px": 2401,
+          "full_page_purple_blue_px": 2401,
+          "max_stamp_box_ink_pct": 9.349,
+          "has_ack_ink_cue": true
+        },
+        "has_visual_stamp_or_sig": true,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 3001,
+        "case_id": "c5_broker_default_escalate",
+        "doc_ref": "LR 6011 (RS/2526/0801)",
+        "expected_signed": true,
+        "rule_e1_match": true
+      },
+      {
+        "image": "data/cases/c5_broker_default_escalate/seller/WhatsApp Chat with Mahesh Dalal/IMG-20251020-WA0002.jpg",
+        "width": 900,
+        "height": 1100,
+        "doc_type": "bilty",
+        "model": "IDEA-Research/grounding-dino-base",
+        "threshold": 0.25,
+        "detections": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3648,
+            "bbox_px": [
+              30,
+              309,
+              285,
+              79
+            ],
+            "bbox_pct": [
+              3.33,
+              28.09,
+              31.67,
+              7.18
+            ],
+            "area_pct": 2.27,
+            "category": "stamp",
+            "raw_category": "stamp",
+            "ink_px": 2105,
+            "ink_pct": 9.349,
+            "ink_verified": true
+          }
+        ],
+        "layout_artifacts": [
+          {
+            "label": "rubber stamp",
+            "score": 0.2604,
+            "bbox_px": [
+              16,
+              288,
+              855,
+              412
+            ],
+            "bbox_pct": [
+              1.78,
+              26.18,
+              95.0,
+              37.45
+            ],
+            "area_pct": 35.58,
+            "category": "page_layout_artifact",
+            "raw_category": "stamp",
+            "ink_px": 2400,
+            "ink_pct": 0.681,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          },
+          {
+            "label": "handwritten signature",
+            "score": 0.2966,
+            "bbox_px": [
+              17,
+              289,
+              853,
+              411
+            ],
+            "bbox_pct": [
+              1.89,
+              26.27,
+              94.78,
+              37.36
+            ],
+            "area_pct": 35.41,
+            "category": "page_layout_artifact",
+            "raw_category": "signature",
+            "ink_px": 2400,
+            "ink_pct": 0.685,
+            "ink_verified": true,
+            "filtered_reason": "full_width_watermark_or_layout_artifact"
+          }
+        ],
+        "raw_object_count": 3,
+        "best_localized_stamp_score": 0.3648,
+        "ink_forensics": {
+          "ack_zone_ink_px": 2400,
+          "ack_zone_purple_blue_px": 2400,
+          "ack_zone_ink_pct": 1.01,
+          "full_page_ink_px": 2400,
+          "full_page_purple_blue_px": 2400,
+          "max_stamp_box_ink_pct": 9.349,
+          "has_ack_ink_cue": true
+        },
+        "has_visual_stamp_or_sig": true,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 3478,
+        "case_id": "c5_broker_default_escalate",
+        "doc_ref": "LR 6199 (RS/2526/0890)",
+        "expected_signed": true,
+        "rule_e1_match": true
+      }
+    ]
+  },
+  "detector_comparison": {
+    "n_documents": 4,
+    "summary": {
+      "IDEA-Research/grounding-dino-base": {
+        "n_documents": 4,
+        "total_credits": 124.0,
+        "credits_per_image": 31.0,
+        "usd_cost": 0.00124,
+        "avg_latency_ms": 12447.5,
+        "total_clean_detections": 2,
+        "mean_signed_stamp_score": 0.3688,
+        "detector_only_rule_e1_correct": 3,
+        "detector_only_rule_e1_total": 3,
+        "bilty_rule_e1_correct": 3,
+        "bilty_rule_e1_total": 3
+      },
+      "google/owlv2-base-patch16-ensemble": {
+        "n_documents": 4,
+        "total_credits": 96.0,
+        "credits_per_image": 24.0,
+        "usd_cost": 0.00096,
+        "avg_latency_ms": 2347.0,
+        "total_clean_detections": 0,
+        "mean_signed_stamp_score": 0.1158,
+        "detector_only_rule_e1_correct": 1,
+        "detector_only_rule_e1_total": 3,
+        "bilty_rule_e1_correct": 3,
+        "bilty_rule_e1_total": 3
+      }
+    },
+    "rows": [
+      {
+        "doc_ref": "LR 7101 (NS/2526/0110)",
+        "doc_type": "bilty",
+        "expected_signed": true,
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0002.jpg",
+        "model": "IDEA-Research/grounding-dino-base",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 30685,
+        "raw_object_count": 3,
+        "clean_detection_count": 1,
+        "layout_artifact_count": 2,
+        "best_localized_stamp_score": 0.3697,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "detections": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3697,
+            "bbox_px": [
+              30,
+              309,
+              285,
+              79
+            ],
+            "bbox_pct": [
+              3.33,
+              28.09,
+              31.67,
+              7.18
+            ],
+            "area_pct": 2.27,
+            "category": "stamp",
+            "raw_category": "stamp",
+            "ink_px": 2209,
+            "ink_pct": 9.811,
+            "ink_verified": true
+          }
+        ]
+      },
+      {
+        "doc_ref": "LR 7290 (NS/2526/0145)",
+        "doc_type": "bilty",
+        "expected_signed": false,
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260718-WA0002.jpg",
+        "model": "IDEA-Research/grounding-dino-base",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 4498,
+        "raw_object_count": 2,
+        "clean_detection_count": 0,
+        "layout_artifact_count": 2,
+        "best_localized_stamp_score": 0.0,
+        "rule_e1_visual_verdict": "unsigned_no_visual_stamp",
+        "detections": []
+      },
+      {
+        "doc_ref": "LR 5521 (KF/2526/0412)",
+        "doc_type": "bilty",
+        "expected_signed": true,
+        "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260303-WA0002.jpg",
+        "model": "IDEA-Research/grounding-dino-base",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 13504,
+        "raw_object_count": 3,
+        "clean_detection_count": 1,
+        "layout_artifact_count": 2,
+        "best_localized_stamp_score": 0.3678,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "detections": [
+          {
+            "label": "rubber stamp",
+            "score": 0.3678,
+            "bbox_px": [
+              30,
+              309,
+              286,
+              79
+            ],
+            "bbox_pct": [
+              3.33,
+              28.09,
+              31.78,
+              7.18
+            ],
+            "area_pct": 2.28,
+            "category": "stamp",
+            "raw_category": "stamp",
+            "ink_px": 2295,
+            "ink_pct": 10.158,
+            "ink_verified": true
+          }
+        ]
+      },
+      {
+        "doc_ref": "Invoice NS/2526/0110 (phone photo)",
+        "doc_type": "invoice",
+        "expected_signed": null,
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0001.jpg",
+        "model": "IDEA-Research/grounding-dino-base",
+        "credits": 31.0,
+        "usd_cost": 0.00031,
+        "latency_ms": 1103,
+        "raw_object_count": 5,
+        "clean_detection_count": 0,
+        "layout_artifact_count": 5,
+        "best_localized_stamp_score": 0.3085,
+        "rule_e1_visual_verdict": "not_bilty",
+        "detections": []
+      },
+      {
+        "doc_ref": "LR 7101 (NS/2526/0110)",
+        "doc_type": "bilty",
+        "expected_signed": true,
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0002.jpg",
+        "model": "google/owlv2-base-patch16-ensemble",
+        "credits": 24.0,
+        "usd_cost": 0.00024,
+        "latency_ms": 2419,
+        "raw_object_count": 4,
+        "clean_detection_count": 0,
+        "layout_artifact_count": 0,
+        "best_localized_stamp_score": 0.1118,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "detections": []
+      },
+      {
+        "doc_ref": "LR 7290 (NS/2526/0145)",
+        "doc_type": "bilty",
+        "expected_signed": false,
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260718-WA0002.jpg",
+        "model": "google/owlv2-base-patch16-ensemble",
+        "credits": 24.0,
+        "usd_cost": 0.00024,
+        "latency_ms": 1870,
+        "raw_object_count": 3,
+        "clean_detection_count": 0,
+        "layout_artifact_count": 0,
+        "best_localized_stamp_score": 0.0,
+        "rule_e1_visual_verdict": "unsigned_no_visual_stamp",
+        "detections": []
+      },
+      {
+        "doc_ref": "LR 5521 (KF/2526/0412)",
+        "doc_type": "bilty",
+        "expected_signed": true,
+        "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260303-WA0002.jpg",
+        "model": "google/owlv2-base-patch16-ensemble",
+        "credits": 24.0,
+        "usd_cost": 0.00024,
+        "latency_ms": 1769,
+        "raw_object_count": 4,
+        "clean_detection_count": 0,
+        "layout_artifact_count": 0,
+        "best_localized_stamp_score": 0.1198,
+        "rule_e1_visual_verdict": "visual_stamp_detected",
+        "detections": []
+      },
+      {
+        "doc_ref": "Invoice NS/2526/0110 (phone photo)",
+        "doc_type": "invoice",
+        "expected_signed": null,
+        "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0001.jpg",
+        "model": "google/owlv2-base-patch16-ensemble",
+        "credits": 24.0,
+        "usd_cost": 0.00024,
+        "latency_ms": 3330,
+        "raw_object_count": 2,
+        "clean_detection_count": 0,
+        "layout_artifact_count": 0,
+        "best_localized_stamp_score": 0.0,
+        "rule_e1_visual_verdict": "not_bilty",
+        "detections": []
+      }
+    ]
+  },
+  "multimodal_reranker": {
+    "model": "Qwen/Qwen3-VL-Reranker-2B",
+    "instruction": "Given a WhatsApp trade dispute claim in Hinglish, Hindi, or Gujarati, retrieve the exact matching raw invoice, lorry receipt (bilty), e-way bill, credit note, or RTGS/UPI payment screenshot.",
+    "n_claims": 11,
+    "top1_hits": 10,
+    "r_at_1": 0.9091,
+    "mrr": 0.9545,
+    "mean_score_margin": 0.2215,
+    "total_credits": 2717.0,
+    "usd_cost": 0.02717,
+    "avg_latency_ms": 5543.0,
+    "results": [
+      {
+        "id": "c1_m0019_rtgs",
+        "case_id": "c1_seasonal_return",
+        "language": "hinglish",
+        "claim": "60k RTGS kar diya Rangoli wale bill ka. UTR SBINR52026040412345678",
+        "expected_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260404-WA0001.jpg",
+        "predicted_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260404-WA0001.jpg",
+        "candidate_count": 8,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.7773,
+        "top2_score": 0.4533,
+        "margin": 0.324,
+        "top3": [
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260404-WA0001.jpg",
+            "score": 0.7773
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260303-WA0001.jpg",
+            "score": 0.4533
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260406-WA0002.jpg",
+            "score": 0.2942
+          }
+        ],
+        "credits": 298.0,
+        "usd_cost": 0.00298,
+        "latency_ms": 14473
+      },
+      {
+        "id": "c1_m0008_signed_bilty",
+        "case_id": "c1_seasonal_return",
+        "language": "hinglish",
+        "claim": "Maal mil gaya, bilty pe sign karke transport wale ko de diya",
+        "expected_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260303-WA0002.jpg",
+        "predicted_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260303-WA0002.jpg",
+        "candidate_count": 8,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.4533,
+        "top2_score": 0.4225,
+        "margin": 0.0308,
+        "top3": [
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260303-WA0002.jpg",
+            "score": 0.4533
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260522-WA0001.jpg",
+            "score": 0.4225
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260406-WA0002.jpg",
+            "score": 0.4073
+          }
+        ],
+        "credits": 298.0,
+        "usd_cost": 0.00298,
+        "latency_ms": 8225
+      },
+      {
+        "id": "c1_m0009_chunri_inv",
+        "case_id": "c1_seasonal_return",
+        "language": "hinglish",
+        "claim": "Chunri print 300 piece bhejo. Lagan ka season hai, jaldi chahiye",
+        "expected_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260318-WA0001.jpg",
+        "predicted_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260318-WA0001.jpg",
+        "candidate_count": 8,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.7186,
+        "top2_score": 0.3486,
+        "margin": 0.37,
+        "top3": [
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260318-WA0001.jpg",
+            "score": 0.7186
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260404-WA0001.jpg",
+            "score": 0.3486
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260303-WA0001.jpg",
+            "score": 0.3346
+          }
+        ],
+        "credits": 298.0,
+        "usd_cost": 0.00298,
+        "latency_ms": 5835
+      },
+      {
+        "id": "c1_m0023_bandhej_inv",
+        "case_id": "c1_seasonal_return",
+        "language": "hinglish",
+        "claim": "Bandhej 120 piece aa gaya",
+        "expected_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260406-WA0001.jpg",
+        "predicted_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260406-WA0001.jpg",
+        "candidate_count": 8,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.6926,
+        "top2_score": 0.3486,
+        "margin": 0.344,
+        "top3": [
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260406-WA0001.jpg",
+            "score": 0.6926
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260318-WA0002.jpg",
+            "score": 0.3486
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260404-WA0001.jpg",
+            "score": 0.3486
+          }
+        ],
+        "credits": 298.0,
+        "usd_cost": 0.00298,
+        "latency_ms": 6583
+      },
+      {
+        "id": "c1_m0027_return_bilty",
+        "case_id": "c1_seasonal_return",
+        "language": "hinglish",
+        "claim": "Chunri mein colour nikal raha hai, customer wapas de rahe hain. 48 piece wapas bhej rahe hain",
+        "expected_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260522-WA0001.jpg",
+        "predicted_image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260522-WA0001.jpg",
+        "candidate_count": 8,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.6225,
+        "top2_score": 0.5,
+        "margin": 0.1225,
+        "top3": [
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260522-WA0001.jpg",
+            "score": 0.6225
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260318-WA0001.jpg",
+            "score": 0.5
+          },
+          {
+            "image": "data/cases/c1_seasonal_return/seller/WhatsApp Chat with Gupta Ji Lucknow/IMG-20260318-WA0002.jpg",
+            "score": 0.363
+          }
+        ],
+        "credits": 298.0,
+        "usd_cost": 0.00298,
+        "latency_ms": 5808
+      },
+      {
+        "id": "c2_m0010_hindi_denial",
+        "case_id": "c2_unsigned_bilties",
+        "language": "hindi_devanagari",
+        "claim": "हमने जुलाई के बाद कोई माल नहीं लिया, सिर्फ बिल NS/2526/0110 का माल मिला था",
+        "expected_image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0001.jpg",
+        "predicted_image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0001.jpg",
+        "candidate_count": 7,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.6792,
+        "top2_score": 0.637,
+        "margin": 0.0422,
+        "top3": [
+          {
+            "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0001.jpg",
+            "score": 0.6792
+          },
+          {
+            "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0002.jpg",
+            "score": 0.637
+          },
+          {
+            "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260718-WA0001.jpg",
+            "score": 0.4844
+          }
+        ],
+        "credits": 260.0,
+        "usd_cost": 0.0026,
+        "latency_ms": 4322
+      },
+      {
+        "id": "c2_cn0162_credit_note",
+        "case_id": "c2_unsigned_bilties",
+        "language": "hinglish",
+        "claim": "Invoice NS/2526/0162 ka 21,000 credit note CN-0162 rate shortage adjustment",
+        "expected_image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260810-WA0001.jpg",
+        "predicted_image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260810-WA0001.jpg",
+        "candidate_count": 7,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.8267,
+        "top2_score": 0.4688,
+        "margin": 0.3579,
+        "top3": [
+          {
+            "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260810-WA0001.jpg",
+            "score": 0.8267
+          },
+          {
+            "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260802-WA0001.jpg",
+            "score": 0.4688
+          },
+          {
+            "image": "data/cases/c2_unsigned_bilties/seller/WhatsApp Chat with Mahajan Ji Jaipur/IMG-20260610-WA0001.jpg",
+            "score": 0.4073
+          }
+        ],
+        "credits": 260.0,
+        "usd_cost": 0.0026,
+        "latency_ms": 3633
+      },
+      {
+        "id": "c3_m0002_gujarati_patola",
+        "case_id": "c3_silent_buyer_gujarati",
+        "language": "gujarati",
+        "claim": "નમસ્તે ભાઈ, પટોળા પ્રિન્ટનું બિલ PSM/2526/0201 અને બિલ્ટી મોકલું છું",
+        "expected_image": "data/cases/c3_silent_buyer_gujarati/seller/WhatsApp Chat with Patidar Vastra/IMG-20260405-WA0001.jpg",
+        "predicted_image": "data/cases/c3_silent_buyer_gujarati/seller/WhatsApp Chat with Patidar Vastra/IMG-20260405-WA0001.jpg",
+        "candidate_count": 5,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.6654,
+        "top2_score": 0.6514,
+        "margin": 0.014,
+        "top3": [
+          {
+            "image": "data/cases/c3_silent_buyer_gujarati/seller/WhatsApp Chat with Patidar Vastra/IMG-20260405-WA0001.jpg",
+            "score": 0.6654
+          },
+          {
+            "image": "data/cases/c3_silent_buyer_gujarati/seller/WhatsApp Chat with Patidar Vastra/IMG-20260405-WA0002.jpg",
+            "score": 0.6514
+          },
+          {
+            "image": "data/cases/c3_silent_buyer_gujarati/seller/WhatsApp Chat with Patidar Vastra/IMG-20260502-WA0001.jpg",
+            "score": 0.5156
+          }
+        ],
+        "credits": 186.0,
+        "usd_cost": 0.00186,
+        "latency_ms": 4245
+      },
+      {
+        "id": "c4_m0004_zari_inv",
+        "case_id": "c4_messy_bank_match",
+        "language": "hinglish",
+        "claim": "Zari Border 200 piece aa gaya",
+        "expected_image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260410-WA0001.jpg",
+        "predicted_image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260410-WA0001.jpg",
+        "candidate_count": 4,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.7058,
+        "top2_score": 0.3074,
+        "margin": 0.3984,
+        "top3": [
+          {
+            "image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260410-WA0001.jpg",
+            "score": 0.7058
+          },
+          {
+            "image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260424-WA0002.jpg",
+            "score": 0.3074
+          },
+          {
+            "image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260410-WA0002.jpg",
+            "score": 0.2814
+          }
+        ],
+        "credits": 149.0,
+        "usd_cost": 0.00149,
+        "latency_ms": 1947
+      },
+      {
+        "id": "c4_m0007_organza_inv",
+        "case_id": "c4_messy_bank_match",
+        "language": "hinglish",
+        "claim": "Organza 150 piece mil gaya",
+        "expected_image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260424-WA0001.jpg",
+        "predicted_image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260424-WA0001.jpg",
+        "candidate_count": 4,
+        "rank": 1,
+        "top1_hit": true,
+        "reciprocal_rank": 1.0,
+        "top1_score": 0.6792,
+        "top2_score": 0.3486,
+        "margin": 0.3306,
+        "top3": [
+          {
+            "image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260424-WA0001.jpg",
+            "score": 0.6792
+          },
+          {
+            "image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260424-WA0002.jpg",
+            "score": 0.3486
+          },
+          {
+            "image": "data/cases/c4_messy_bank_match/seller/WhatsApp Chat with Agarwal Ji Kanpur/IMG-20260410-WA0001.jpg",
+            "score": 0.3346
+          }
+        ],
+        "credits": 149.0,
+        "usd_cost": 0.00149,
+        "latency_ms": 2035
+      },
+      {
+        "id": "c5_rs0844_eway",
+        "case_id": "c5_broker_default_escalate",
+        "language": "hinglish",
+        "claim": "Verma Creations Banarasi Blend Lot 2 bill RS/2526/0844 ka e-Way Bill 1711 0000 8440",
+        "expected_image": "data/cases/c5_broker_default_escalate/seller/WhatsApp Chat with Mahesh Dalal/IMG-20250915-WA0002.jpg",
+        "predicted_image": "data/cases/c5_broker_default_escalate/seller/WhatsApp Chat with Mahesh Dalal/IMG-20250915-WA0001.jpg",
+        "candidate_count": 6,
+        "rank": 2,
+        "top1_hit": false,
+        "reciprocal_rank": 0.5,
+        "top1_score": 0.6792,
+        "top2_score": 0.5775,
+        "margin": 0.1017,
+        "top3": [
+          {
+            "image": "data/cases/c5_broker_default_escalate/seller/WhatsApp Chat with Mahesh Dalal/IMG-20250915-WA0001.jpg",
+            "score": 0.6792
+          },
+          {
+            "image": "data/cases/c5_broker_default_escalate/seller/WhatsApp Chat with Mahesh Dalal/IMG-20250915-WA0002.jpg",
+            "score": 0.5775
+          },
+          {
+            "image": "data/cases/c5_broker_default_escalate/seller/WhatsApp Chat with Mahesh Dalal/IMG-20250810-WA0002.jpg",
+            "score": 0.4844
+          }
+        ],
+        "credits": 223.0,
+        "usd_cost": 0.00223,
+        "latency_ms": 3867
+      }
+    ]
+  },
+  "totals": {
+    "unique_sie_credits": 3247.0,
+    "unique_usd_cost": 0.03247,
+    "usd_per_credit": 1e-05
+  }
+}

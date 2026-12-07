@@ -1,0 +1,26 @@
+IN THE COURT OF DISTRICT JUDGE (COMMERCIAL COURT)-11,
+CENTRAL DISTRICT, TIS HAZARI COURTS, DELHI
+
+CS (COMM) No. 1313/2024
+Date of Institution: 28.11.2024
+Date of Decision: 07.05.2025
+
+Ravi Kumar Aggarwal (Proprietor, M/s Calcutta Sarees)
+... Plaintiff
+VERSUS
+Taruna Bansal (Proprietor, M/s Taruna Textiles)
+... Defendant
+
+JUDGMENT (EXCERPT — PLEADINGS, EVIDENCE & FINDINGS)
+
+1. The plaintiff, proprietor of M/s Calcutta Sarees, a wholesale saree supplier in Delhi, has filed this commercial recovery suit against the defendant, proprietor of M/s Taruna Textiles, claiming an aggregate suit amount of Rs. 24,12,443/-.
+
+2. The claim comprises two distinct components:
+   (a) Principal invoice value of Rs. 21,10,742/- across five GST tax invoices raised between 11.01.2024 and 13.02.2024 (Ex.PW1/D colly) for wholesale supply of sarees; and
+   (b) Pre-suit interest of Rs. 3,01,701/- calculated unilaterally at 24% per annum up to filing of the suit (Ex.PW1/C), founded solely on a printed footnote clause on the invoices.
+
+3. Despite service of summons, the defendant failed to file her Written Statement within the statutory period prescribed under the Commercial Courts Act, and her right to file defence was struck off. No part payment or credit note was made or pleaded on account of these five invoices, nor was any defective-goods claim raised.
+
+4. Evidentiary Findings on Delivery: The plaintiff examined himself as PW1 and also summoned the GST Inspector as PW2. The evidence establishes that the goods under all five invoices (Ex.PW1/D colly) were collected directly in the defendant's own vehicle, and every invoice bears the defendant's rubber stamp reading "Received, Taruna Textiles" together with signature. Further, e-way bills generated for the consignments were never rejected within 72 hours, resulting in deemed acceptance under CGST Rule 138(12). Crucially, PW2 proved from official GST portal records (Ex.PW2/2 to Ex.PW2/6) that all five invoices appeared in the defendant's GSTR-2A/2B returns and the defendant availed Input Tax Credit thereon. Delivery of goods worth Rs. 21,10,742/- is conclusively proved.
+
+5. Evidentiary Findings on Interest & Limitation: The suit instituted in November 2024 for January–February 2024 supplies is well within the three-year limitation period. However, regarding the pre-suit interest claim of Rs. 3,01,701/- @ 24% p.a., the plaintiff failed to prove any bilateral signed written contract agreeing to 24% interest; a unilateral rate printed on an invoice cannot bind the buyer. Under Section 34 CPC and RBI deposit-rate advisories, the unilateral 24% pre-suit interest claim is disallowed, and pendente lite/future interest shall be moderated to 9% p.a. on the proved principal.

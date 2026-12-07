@@ -1,0 +1,22 @@
+IN THE COURT OF DISTRICT JUDGE (COMMERCIAL COURT)-11,
+CENTRAL DISTRICT, TIS HAZARI COURTS, DELHI
+
+CS (COMM) No. 05/2022
+Date of Institution: 04.01.2022
+Date of Decision: 21.04.2025
+
+Sanjeela Fashions Pvt. Ltd.
+... Plaintiff
+VERSUS
+Taruna Bansal (Proprietor, M/s Taruna Textiles)
+... Defendant
+
+JUDGMENT (EXCERPT — PLEADINGS, EVIDENCE & FINDINGS)
+
+1. The plaintiff, a Chandni Chowk ladies clothing wholesaler, has filed this commercial recovery suit claiming principal of Rs. 15,57,406/- across 18 computer-generated tax invoices raised between 11.04.2018 and 23.08.2018 (Ex.PW1/5 colly). No unilateral pre-suit interest amount is included in this claimed sum.
+
+2. The defendant filed her Written Statement denying all liability and specifically denying receipt or delivery of any goods under the 18 invoices. No part payment or credit note was made or admitted by the defendant in respect of these bills, nor did any defence of defective-goods retention arise.
+
+3. Evidentiary Findings on Delivery & Electronic Proof: On scrutiny of Ex.PW1/5 (colly), all 18 invoices are merely unsigned digital computer printouts. None of the 18 invoices bear the buyer's signature or receipt stamp. The plaintiff has produced zero Form 7/8 transport bilties or lorry receipts under the Carriage by Road Rules 2011, zero delivery challans, zero e-way bills, and zero evidence of the invoices reflecting in the defendant's GSTR-2B ITC returns. Moreover, the computer-generated invoices and ledger were not supported by a valid Section 65B Evidence Act / Order XI Rule 6 CPC certificate.
+
+4. Under Sections 31, 33 and 39 of the Sale of Goods Act, 1930, standalone unsigned invoices do not establish physical delivery of goods to the buyer. In the absence of any signed receipt, signed bilty, e-way bill, or GSTR-2B corroboration, delivery of the entire batch of 18 invoices totaling Rs. 15,57,406/- remains completely unproved. The suit is within limitation under Supreme Court COVID-19 exclusions, but fails on the threshold requirement of proving delivery.

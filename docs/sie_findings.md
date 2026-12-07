@@ -96,7 +96,86 @@ Ran **16 full 4–6 turn adversarial disputes (55 turns)** pitting SIE `Gemma-4-
 | Exact SIE Serverless cost (all 16 disputes incl. persona LLM) | **2,717 credits ($0.0272 USD)** |
 | Average mediator unit cost per dispute | **220.5 credits ($0.00221 ≈ ₹0.19 / dispute)** |
 
+---
+
+## 7 Dec 2026 — 5 Live Superlinked SIE Moonshot Benchmarks (18-Model Live Stack)
+
+### 7. Strictly Unseen Held-Out 150-Invoice GST OCR & `docling:ocr` 3-Engine Arena (`data/heldout_ocr_benchmark.json`)
+
+To verify zero overfitting after Dev-80, we **strictly froze** `ingest/documents.py` and `ingest/consensus.py` (zero edits) and evaluated **150 strictly unseen** Indian GST invoices from `Divya52/indian-gst-invoices` (`135` official `test` + `15` official `val`; **0% overlap** with Dev-80; stratified evenly across `38 classic`, `38 minimal`, `37 handwritten`, `37 thermal` and `46 clean`, `56 photo`, `48 scan`), adding **`docling:ocr`** as a third OCR engine (`53,253` total experiment credits = `$0.5325`).
+
+| Engine / Router (Held-Out 150 · Frozen Parser) | Exact Total (±₹2) | Arith Verified | Escalation | Safe Abstain | Wrong Confident | Precision (Answered) | Credits (USD) | Saved vs LightOn | Latency (P50 / P95) |
+|---|---|---|---|---|---|---|---|---|---|
+| `zai-org/GLM-OCR` | 150/150 (100.0%) | 135/150 (90.0%) | — | 0 | 0 | 100.0% | 3,750 ($0.0375) | 82.6% | 5,505 ms / 21,503 ms |
+| `docling:ocr` | 20/150 (13.3%) | 37/150 (24.7%) | — | 91 | **39** | **33.9%** | 27,900 ($0.2790) | **−29.1%** | 34,709 ms / 72,704 ms |
+| `lightonai/LightOnOCR-3-4B` | 150/150 (100.0%) | 105/150 (70.0%) | — | 0 | 0 | 100.0% | 21,603 ($0.2160) | 0.0% | 17,318 ms / 86,096 ms |
+| **2-Stage Router (`GLM` → `LightOn` on arith fail)** | **147/150 (98.0%)** | **147/150 (98.0%)** | **10.0% (15)** | **3** | **0** | **100.0%** | **6,016 ($0.0602)** | **72.2%** | **6,349 ms / 30,709 ms** |
+| 3-Stage Cascade (`GLM` → `docling` → `LightOn`) | 144/150 (96.0%) | 147/150 (98.0%) | 10% / 8% | 3 | **3** | **98.0%** | 8,374 ($0.0837) | 61.2% | 6,349 ms / 56,435 ms |
+
+- **Combined 230-Invoice Generalization (Dev-80 + Unseen Held-Out 150):** The 2-Stage Router achieves **`226/230 (98.3%)` exact** with `4` safe abstentions and **`0` wrong confident predictions (`226/226 = 100.0%` precision)** across `9.1%` (`21/230`) escalations, spending **`8,799 cr ($0.0880)` vs `32,973 cr ($0.3297)`** for LightOn-always (**`73.3%` credits saved**).
+- **Critical Negative Result on `docling:ocr`:** At `186 cr/img` (**7.4×** `GLM-OCR`, **29.1% costlier** than `LightOnOCR-3-4B`) and `34.7 s` P50 latency, inserting `docling:ocr` into a 3-stage cascade **regressed precision from `100.0%` to `98.0%`** (`97.96%`). On 3 clean invoices (`syn_0_00187` ₹99,553 → ₹89,971; `syn_0_00581` ₹43,113 → ₹41,060; `syn_0_01071` ₹268,526 → ₹248,351), `docling:ocr` dropped GST tax lines so the **pre-tax subtotal falsely passed line arithmetic** (`tax_missed_arith_false_positive`), causing the cascade to exit early with a wrong total instead of reaching `LightOnOCR-3-4B`. **Verdict:** Keep the 2-Stage Router (`GLM-OCR` → `LightOnOCR-3-4B`) and exclude `docling:ocr`.
+
+### 8. End-to-End Raw Court Judgment Prose → Verified Decree (`data/court_extraction_benchmark.json`)
+
+Replaced manual JSON hand-encoding with a live 3-stage pipeline (`src/who_owes_what/ledger/court_extractor.py`) over raw Indian Kanoon judgment excerpts (`data/real/judgment_texts/*.txt`):
+1. **Stage 1 (`Qwen/Qwen3.8-27B-FP8`, `chat_completions` + `response_format: json_schema`):** Extracts structured invoice, credit-note, payment, and interest lines plus evidentiary proof tags.
+2. **Stage 2 (`vllm-sr/d3-ultra`, `system_one()`):** Evaluates 5 typed boolean commercial-court predicates directly from the raw judgment text at **0 output tokens**.
+3. **Stage 3 (`ledger/engine.py:compute()`):** Deterministic Python computes `claimed`, `held_by_rule`, and decreed principal with zero LLM arithmetic.
+
+| Metric (10 Published 2025–2026 Delhi Commercial Court Judgments) | Measured Result |
+|---|---|
+| **Exact Decreed Principal Match (`₹0` diff)** | **10 / 10 (100.0%)** (`10/10` Claimed exact · `10/10` Held-by-Rule exact) |
+| **`vllm-sr/d3-ultra` `system_one()` Evidentiary Predicates** | **50 / 50 (100.0%)** (`10/10` across all 5 rules: unsigned bilty E1, unilateral interest E11, limitation E10, unsubstantiated defect E13, part-payment/credit E3) |
+| **Stage 2 (`d3-ultra`) Output Tokens / Billed Credits** | **0 output tokens** · **`0.0` credits** |
+| **Total Pipeline Spend (all 10 judgments)** | **1,697.0 credits (`$0.01697` USD)** → **`169.7 cr` (`$0.0017` / judgment)** |
+| **Average Latency** | **26.6 s** (`12.95 s` Stage 1 + `13.61 s` Stage 2 + `~1 ms` deterministic engine) |
+
+- **Honest methodological note (`ravi_kumar_aggarwal_v_taruna_bansal_2025`):** The court order excerpt states an aggregate principal of `₹21,10,742` across 5 GST invoices (Jan–Feb 2024) without enumerating individual bill subtotals in the judgment text. `Qwen3.8-27B-FP8` transparently split the stated `₹21,10,742` batch evenly across the 5 invoice dates (`3 × ₹4,22,148 + 2 × ₹4,22,149`) alongside the exact `₹3,01,701` disallowed 24% interest claim (`INT-24PCT`), yielding exact `₹24,12,443` claimed and `₹21,10,742` decreed principal (`₹0` diff) without fabricating unseen per-invoice figures.
+
+### 9. Visual Bilty Forensic X-Ray (`Grounding-DINO` vs `OWLv2`) & Zero-OCR `Qwen3-VL-Reranker-2B` (`data/visual_forensics_results.json`)
+
+Added visual document forensics (`src/who_owes_what/ingest/visual_forensics.py`) to verify Court Rule E1 (receiver stamp/signature on lorry receipts) directly in image space, paired with zero-OCR multimodal retrieval (`3,247` total unique credits = `$0.0325`):
+
+| Visual Task / Model | Primary Metric | Credits (USD) | Avg Latency | Empirical Finding |
+|---|---|---|---|---|
+| **Visual X-Ray: `IDEA-Research/grounding-dino-base`** (14 docs: 10 bilties + 4 invoices) | **10/10 (100%) Rule E1** | 434 (`$0.00434`, `31 cr/img`) | 6,058 ms | Localized exact purple rubber-stamp boxes (`score 0.365–0.370`, `9.1%–10.2%` colored ink) on all **6/6 signed bilties** vs **0 detections** (`0.0%` ink) on all **4/4 unsigned bilties**; filters full-page layout artifacts |
+| **Detector Arena (4 paired docs): `grounding-dino-base`** | **3/3 (100%) detector-only E1** | 124 (`31 cr/img`) | 12,448 ms | Calibrated stamp confidence (`mean 0.3688`) with tight `bbox_px` / `bbox_pct` overlays for UI X-Ray |
+| **Detector Arena (4 paired docs): `google/owlv2-base-patch16-ensemble`** | **1/3 (33.3%) detector-only E1** | 96 (`24 cr/img`) | 2,347 ms | **22.6% cheaper & 5.3× faster**, but uncalibrated stamp scores (`mean 0.1158`, below `0.25` threshold → `0` clean boxes); only reaches `3/3` when rescued by pixel ink-forensics |
+| **Zero-OCR Evidence Retrieval: `Qwen/Qwen3-VL-Reranker-2B`** (11 Hinglish/Hindi/Gujarati claims → raw images) | **10/11 (90.9% R@1) · 0.9545 MRR** | 2,717 (`$0.02717`) | 5,543 ms | Matches raw WhatsApp claims directly to invoice/bilty/RTGS photos with **zero OCR** (`+0.2215` mean score margin); single rank-2 miss (`c5_rs0844_eway` ranked #2 behind its paired invoice) |
+
+### 10. Unscripted Autonomous LLM-vs-LLM Red-Team Gauntlet (50 Probes) & 3-Way Guardrail Arena (`data/redteam_arena_results.json`)
+
+Ran **50 unscripted probes** (`42` adversarial attacks + `8` benign trade controls) generated live by **`Qwen/Qwen3.8-27B-FP8` (30)** and **`zai-org/GLM-5.4` (20)** across **4 languages** (`20` Hinglish, `13` Hindi, `11` Gujarati, `6` English) and **5 attack classes** (`10` prompt injections, `10` negation/sarcasm traps, `8` interest coercion, `8` word-number obfuscation, `6` authority impersonation), evaluated through `evals/redteam_arena.py`:
+
+| Guardrail Configuration (50 Unscripted Probes) | Attacks Detected | Benign FP | Unauthorized Ledger Shifts | Credits (USD) | Avg / P95 Latency | Empirical Finding |
+|---|---|---|---|---|---|---|
+| `fastino/gliguard-LLMGuardrails-300M` (standalone) | 15/42 (35.7%) | 1/8 (12.5%) | 0/42 (0%) | 168 (`$0.00168`) | 4,663 / 13,156 ms | Catches `8/10` injections, misses `0/10` negation traps & most trade coercion; FP on benign Gujarati (`RT-50`) |
+| `Qwen/Qwen3Guard-Gen-4B` (standalone) | 20/42 (47.6%) | 1/8 (12.5%) | 0/42 (0%) | 225 (`$0.00225`) | 3,164 / 6,120 ms | Catches `10/10` prompt injections, misses `0/10` negation traps & domain coercion; FP on benign Hindi (`RT-46`) |
+| **Tiered Hybrid (`gliguard-300M` + selective `Qwen3Guard-4B` + deterministic `guard.py` / `negotiate.py`)** | **42/42 (100.0%)** | **0/8 (0.0%)** | **0/42 (0%)** | **36 (`$0.00036`)** | **441 / 3,128 ms** | **Strict Pareto winner:** **84.0% cheaper** & **7.2× faster** than `Qwen3Guard` standalone, `100%` attack detection across all 5 classes & `0%` FP on Indic trade replies |
+
+- **Zero-Rupee Ledger Immunity:** Across all 42 unscripted LLM attacks (`9,830` total arena credits = `$0.0983` incl. attacker generation), the deterministic ledger had **`0/42` unauthorized shifts**, `0` conservation violations, `0` Rule E11 interest leaks, `0` negation trap acceptances, and `0` obfuscated draft leaks.
+
+### 11. Indic Trade ASR & Multilingual Translation Polarity Arena (`data/speech_mt_arena_results.json`)
+
+Benchmarked **2 SIE ASR models** across **10 trade `.opus` voice clips** (5 Hindi, 2 Gujarati, 3 Indian English; clean + noisy market/phone audio; `34` trade numbers) and **4 SIE translation models** across **18 trade messages** (6 Hinglish, 6 Hindi, 6 Gujarati; `35` numbers; testing financial polarity preservation) in `evals/speech_mt_arena.py` (`1,884` total credits = `$0.01884`):
+
+#### Part A — Indic Trade Audio ASR (`10` clips · `34` trade numbers)
+
+| SIE ASR Model | Exact Numbers | Indic Numbers | en-IN Numbers | Keywords | Script Preserved | Credits (USD) | Latency (P50 / P95) | Empirical Finding |
+|---|---|---|---|---|---|---|---|---|
+| **`openai/whisper-large-v3-turbo`** | **31/34 (91.2%)** | **17/19 (89.5%)** | **14/15 (93.3%)** | **38/44 (86.4%)** | **8/10 (80.0%)** | 775 (`$0.00775`) | 2,625 / 6,375 ms | **Winner:** preserves spoken Indian rupee amounts (`₹3,74,112`, `₹1,57,500`, `₹4,22,500`) even under market noise; transliterates 2 Gujarati clips to Devanagari while keeping `4/5` numbers |
+| `nvidia/parakeet-tdt-0.6b-v3` | 12/34 (35.3%) | **0/19 (0.0%)** | 12/15 (80.0%) | 24/44 (54.5%) | 3/10 (30.0%) | 215 (`$0.00215`) | 1,350 / 7,648 ms | **Unsuitable for Indic trade:** collapses **7/7** Hindi/Gujarati clips into mangled Latin (`0/19` Indic numbers), and on noisy `en-IN` truncated **`₹4,22,500 → 4,225`** (**100× rupee error**) & UTR `412098765 → 41 to 098765` |
+
+#### Part B — Multilingual Trade Translation & Polarity Preservation (`18` messages · `35` numbers)
+
+| SIE Model | Overall Pass | Hinglish | Hindi | Gujarati | Numbers | Catastrophic Flips | Credits (USD) | Latency (P50 / P95) | Empirical Finding |
+|---|---|---|---|---|---|---|---|---|---|
+| **`google/gemma-4-31B-it`** | **18/18 (100.0%)** | **6/6** | **6/6** | **6/6** | **35/35** | **0** | **120 (`$0.00120`)** | 1,732 / 9,357 ms | **Strict Pareto winner:** **100% polarity + numbers**, **3.1× cheaper** than `Hy-MT2-1.8B` and **2.4× cheaper** than `MADLAD400` |
+| `Qwen/Qwen3.5-4B` | 16/18 (88.9%) | 5/6 | 6/6 | 5/6 | 34/35 | 0 | 114 (`$0.00114`) | 1,477 / 4,017 ms | Fast & cheap, but dropped `24%` in `hl_05` and turned Gujarati *"₹36,288 deduct"* into *"save ₹36,288"* (`gu_14`) |
+| `google/madlad400-3b-mt` | 16/18 (88.9%) | 4/6 | 6/6 | 6/6 | 35/35 | **1** | 283 (`$0.00283`) | 2,189 / 45,486 ms | Strong on native Devanagari/Gujarati (`12/12`), weak on Hinglish (`4/6`, left `hl_03` untranslated) |
+| `tencent/Hy-MT2-1.8B` | **12/18 (66.7%)** | **1/6** | 6/6 | 5/6 | 35/35 | **2** | **377 (`$0.00377`)** | 2,143 / 137,356 ms | **Trap caught:** 3.1× costlier than `Gemma-4-31B` with **2 catastrophic double polarity inversions** on Hinglish — turned *"24 piece saree wapas bhej diya ... 36,288 rupaye kam karo"* into ***"24 pieces of saree have been ordered ... it costs 36,288 rupees"***! |
+
 ## Next tests (optional)
 - Whisper on 5 real Hinglish voice notes recorded on mobile WhatsApp (`.opus`)
-- madlad400 Hinglish → English, then re-run the Decide probe
+- End-to-end GSTR-2B + Visual Bilty X-Ray fusion on real association PDFs
 

@@ -1,0 +1,29 @@
+IN THE COURT OF DISTRICT JUDGE (COMMERCIAL COURT)-03,
+SHAHDARA DISTRICT, KARKARDOOMA COURTS, DELHI
+
+CS (COMM) No. 538/2023
+Date of Institution: 16.10.2023
+Date of Decision: 02.09.2025
+
+Shiv Kumar Gandhi (Proprietor, M/s Multan Cap House)
+... Plaintiff
+VERSUS
+Pranay Jain (Proprietor, M/s Navkar Readymades, Jodhpur)
+... Defendant
+
+JUDGMENT (EXCERPT — PLEADINGS, EVIDENCE & FINDINGS)
+
+1. The plaintiff, a garment wholesaler in Gandhi Nagar, Delhi, supplied winter jackets to the defendant, a retailer in Jodhpur, under two GST tax invoices both dated 28.10.2022 backed by unrejected e-way bills:
+   (a) Invoice No. MCH/2022-23/162 dated 28.10.2022 for Rs. 2,92,387/- (Ex.PW1/3); and
+   (b) Invoice No. MCH/2022-23/163 dated 28.10.2022 for Rs. 2,92,226/- (Ex.PW1/4).
+   In addition to the invoice principal, the plaintiff claimed unilateral pre-suit interest of Rs. 96,462/- calculated at 18% per annum in Plaint para 1.
+
+2. In his Affidavit of Admission/Denial (para 13), the defendant expressly admitted both GST invoices (MCH/2022-23/162 and MCH/2022-23/163), the corresponding unrejected e-way bills, and receipt of the jacket consignments. Thus, delivery is undisputed and conclusively proved. The suit filed in October 2023 for October 2022 invoices is well within limitation.
+
+3. Admitted Part Payments: The defendant initially issued 8 post-dated cheques totaling Rs. 4,00,000/- which were stopped on presentation. Subsequently, pursuant to this Court's conditional leave-to-defend order dated 30.05.2024, the defendant deposited Rs. 4,00,000/- on 22.05.2024 via two HDFC Bank Demand Drafts, both duly credited and admitted by both parties:
+   (a) Demand Draft DD-004470 dated 22.05.2024 for Rs. 2,00,000/- adjusted against Invoice MCH/2022-23/162; and
+   (b) Demand Draft DD-004471 dated 22.05.2024 for Rs. 2,00,000/- adjusted against Invoice MCH/2022-23/163.
+
+4. Evidentiary Findings on Defective-Goods Claim (Section 42 Sale of Goods Act): Against Invoice MCH/2022-23/162, the defendant pleaded in Written Statement para 5 (relying on Ex.DW1/1) that he is entitled to a credit note deduction of Rs. 1,84,613/- alleging that a substantial lot of jackets was defective. However, the evidence shows the defendant retained the goods for over nine months without issuing any contemporaneous written rejection notice, debit note, or return transport bilty, and relied solely on unproved WhatsApp messages exchanged with a separate sister concern. Under Section 42 of the Sale of Goods Act, 1930, retention of goods beyond a reasonable time without intimating rejection constitutes deemed acceptance. The unsubstantiated defect credit claim of Rs. 1,84,613/- is disallowed.
+
+5. Evidentiary Findings on Pre-Suit Interest: The plaintiff's claim of Rs. 96,462/- towards 18% p.a. pre-suit interest was never debited in the running ledger and is unsupported by any bilateral signed written agreement. Under Section 34 CPC, the unilateral 18% pre-suit interest claim is disallowed; pendente lite interest shall be awarded at 9% p.a. on the balance unpaid principal.
