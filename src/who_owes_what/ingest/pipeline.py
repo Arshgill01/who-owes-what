@@ -23,6 +23,7 @@ from .normalize import amount, count
 from .whatsapp import load_export
 
 OCR, OCR_FALLBACK = "zai-org/GLM-OCR", "lightonai/LightOnOCR-3-4B"
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp")
 ASR, EXTRACT = "openai/whisper-large-v3-turbo", "fastino/gliner2-large-v1"
 
 TRADE_WORDS = re.compile(
@@ -232,6 +233,25 @@ def ingest(case_dir: str | Path) -> list[Evidence]:
                         e.flags.append("extract_failed")
                     e.values = _values(e.fields)
                 out.append(e)
+        # bills/bilties/receipts sent on their own (not inside a chat export), e.g. forwarded to the desk number
+        for path in sorted(p for p in root.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXT):
+            out.append(_doc(Evidence(f"file:{party}/{path.name}", party, "document", None, None, ""), path))
+        # voice notes sent straight to the desk (rule 5: numbers in them still need a document)
+        for path in sorted(p for p in root.iterdir() if p.is_file() and p.suffix.lower() in (".opus", ".ogg", ".m4a", ".mp3", ".aac", ".wav")):
+            r = cache.extract(ASR, {"audio": path})
+            out.append(Evidence(f"file:{party}/{path.name}", party, "voice", None, None,
+                                (r.get("data") or {}).get("text", "").strip(), flags=["from_voice"], model=[ASR]))
+        for path in sorted(root.glob("*.pdf")):
+            from .pdf import render_pdf_pages
+
+            try:
+                pages = render_pdf_pages(path, root / ".pdf_pages")
+            except Exception:  # noqa: BLE001 - an unreadable PDF is flagged, never guessed
+                pages = []
+            if not pages:
+                out.append(Evidence(f"file:{party}/{path.name}", party, "document", None, None, "", flags=["ocr_unreadable"]))
+            for n, page in enumerate(pages, start=1):
+                out.append(_doc(Evidence(f"file:{party}/{path.name}#p{n}", party, "document", None, None, ""), page))
         for i, path in enumerate(sorted(root.glob("*.csv"))):
             with open(path, newline="") as f:
                 for n, row in enumerate(csv.DictReader(f), start=1):

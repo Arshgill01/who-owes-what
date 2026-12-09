@@ -56,7 +56,11 @@ from ..agent import (
     run_agent,
     send_action_via_whatsapp,
 )
+from ..agent.docket import build_docket, docket_payload, simulate_week
+from ..agent.followup import BridgeTransport, Contact, FollowUpRun, SimTransport
+from ..agent.intake import IntakeDesk
 from ..agent.loop import _template_message
+from ..agent.whatsapp_live import DEFAULT_API as WA_API, DEFAULT_DB as WA_DB
 from ..agent.tally import render_tally_xml
 from ..evals import run_offline_benchmarks
 from ..evals.chaos import run_chaos_suite
@@ -77,6 +81,38 @@ from ..sie.client import client as sie_client
 
 ROOT = Path(__file__).resolve().parents[3]
 CASES_DIR = ROOT / "data" / "cases"
+# Files a demo visitor can "forward" to the simulated desk number: byte-identical to the demo cases' own
+# files, so reading them is served from the warm SIE cache (no credits, works in demo mode).
+DESK_PRESETS: dict[str, tuple[str, str, str]] = {  # id -> (case folder, path inside it, label)
+    "c1_chat": ("c1_seasonal_return", "seller/WhatsApp Chat with Gupta Ji Lucknow", "Chat with Gupta Ji Lucknow (.zip, with media)"),
+    "c1_bank": ("c1_seasonal_return", "seller/bank_statement_hdfc_mar-jun26.csv", "HDFC statement Mar–Jun (.csv)"),
+    "c1_buyer": ("c1_seasonal_return", "buyer/statement_to_panel.txt", "Buyer's written statement (Hindi)"),
+    "c2_chat": ("c2_unsigned_bilties", "seller/WhatsApp Chat with Mahajan Ji Jaipur", "Chat with Mahajan Ji Jaipur (.zip)"),
+    "c3_chat": ("c3_silent_buyer_gujarati", "seller/WhatsApp Chat with Patidar Vastra", "Chat with Patidar Vastra (.zip, Gujarati)"),
+    "c4_chat": ("c4_messy_bank_match", "seller/WhatsApp Chat with Agarwal Ji Kanpur", "Chat with Agarwal Ji Kanpur (.zip)"),
+    "c4_bank": ("c4_messy_bank_match", "seller/bank_statement_may26.csv", "Bank statement May (.csv)"),
+}
+DESK_PRESETS_PUBLIC = {k: v[2] for k, v in DESK_PRESETS.items()}
+
+
+def _desk_preset(key: str) -> tuple[Path, str]:
+    """A preset as the file a phone would send: chat folders are zipped like WhatsApp's "Export chat"."""
+    import zipfile
+
+    if key not in DESK_PRESETS:
+        raise ValueError("unknown preset")
+    case, rel, _ = DESK_PRESETS[key]
+    src = CASES_DIR / case / rel
+    if src.is_file():
+        return src, src.name
+    out = ROOT / ".cache" / "desk_presets" / f"{src.name}.zip"
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(out, "w") as z:
+            for f in sorted(src.iterdir()):
+                if f.is_file():
+                    z.write(f, f.name)
+    return out, out.name
 REAL_CASES_DIR = ROOT / "data" / "real" / "cases"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -217,6 +253,10 @@ class CaseStore:
         self._custom_seq = 0
         self._redrafts: dict[str, dict[str, tuple[str, str]]] = {}  # case -> action -> (model, message)
         self._cost_events: list[dict[str, Any]] = []
+        self._followups: dict[str, FollowUpRun] = {}
+        self._ticker: threading.Thread | None = None
+        self._case_dirs: dict[str, Path] = {}       # cases that live outside data/cases (desk-number intake)
+        self._desks: dict[str, IntakeDesk] = {}    # one per browser session (desk_id), so visitors don't collide
 
     def _next_custom_id(self) -> tuple[str, int]:
         with self._lock:
@@ -263,8 +303,11 @@ class CaseStore:
             "recent": list(reversed(events[-10:])),
         }
 
+    def case_dir(self, case_id: str) -> Path:
+        return self._case_dirs.get(case_id) or (CASES_DIR / case_id)
+
     def _build_media_map(self, case_id: str) -> dict[str, str]:
-        case_dir = CASES_DIR / case_id
+        case_dir = self.case_dir(case_id)
         mapping: dict[str, str] = {}
         if not case_dir.exists():
             return mapping
@@ -289,7 +332,7 @@ class CaseStore:
         with self._lock:
             if not force_reset and case_id in self._states:
                 return self._states[case_id], self._records[case_id]
-            case_dir = CASES_DIR / case_id
+            case_dir = self.case_dir(case_id)
             ev_path = case_dir / "evidence.jsonl"
             if not ev_path.exists():
                 raise FileNotFoundError(f"Case not found: {case_id}")
@@ -775,6 +818,256 @@ class CaseStore:
             cached=bool(res.get("cached", False)),
         )
         return {"probe": res, "ticker": self.get_cost_ticker()}
+
+    # ── follow-up agent (WhatsApp or simulated) ─────────────────────────────────────────────
+    def start_followup(self, case_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        transport_name = str(body.get("transport") or "sim")
+        if transport_name == "whatsapp":
+            if self.demo_mode:
+                raise PermissionError("Real WhatsApp follow-up is disabled in demo mode; use the simulator.")
+            if not bridge_status()["reachable"]:
+                raise ValueError("WhatsApp bridge is not running on " + WA_API)
+            transport: Any = BridgeTransport(WA_API, WA_DB)
+        else:
+            transport = SimTransport()
+        contacts: dict[str, Contact] = {}
+        for party in ("seller", "buyer"):
+            c = body.get(party) or {}
+            addr = str(c.get("address") or ("sim-" + party)).strip()
+            if transport_name == "whatsapp" and not re.fullmatch(r"\+?\d{10,15}|[\w.-]+@(s\.whatsapp\.net|lid)", addr):
+                raise ValueError(f"{party}: give a phone number with country code (e.g. 9198xxxxxxxx)")
+            contacts[party] = Contact(party, str(c.get("name") or party.title())[:40], addr, str(c.get("language") or "hinglish"))
+        if not body.get("keep_state"):
+            self.reset(case_id)
+        return self._launch_followup(
+            case_id, contacts, transport,
+            voice=bool(body.get("voice")) and not self.demo_mode,
+            desk_name=str(body.get("desk_name") or "Surat Mercantile Association case desk")[:80],
+            reminder_after_s=float(body.get("reminder_after_s") or 90),
+            max_reminders=int(body.get("max_reminders") or 2),
+        )
+
+    def _launch_followup(self, case_id: str, contacts: dict[str, Contact], transport: Any, *, voice: bool, desk_name: str,
+                         reminder_after_s: float, max_reminders: int = 2, intro_sent: set[str] | None = None) -> dict[str, Any]:
+        voice_out = None
+        if voice:
+            from ..agent.voice import voice_note
+            voice_out = voice_note
+        run = FollowUpRun(
+            case_id=case_id,
+            desk_name=desk_name,
+            contacts=contacts,
+            transport=transport,
+            get_state=lambda: self._load_case(case_id)[0],
+            apply_reply=lambda aid, party, text: self.submit_reply(case_id, action_id=aid, sender_party=party, reply_text=text),
+            transcribe=self._transcribe_path,
+            voice_out=voice_out,
+            translate=self._gloss_english if self.use_sie else None,
+            reminder_after_s=reminder_after_s,
+            max_reminders=max_reminders,
+        )
+        run._intro_sent |= set(intro_sent or ())
+        with self._lock:
+            old = self._followups.get(case_id)
+            self._followups[case_id] = run
+        if old:
+            # Stop outside the store lock: stop() logs a timeline entry, which reads the ledger through
+            # _load_case() and so needs this same (non-reentrant) lock. Holding it here deadlocked the server.
+            old.stop()
+        self._ensure_ticker()
+        run.tick()
+        return run.to_dict()
+
+    # ── the desk number (WhatsApp intake) ──────────────────────────────────────────────────────────
+    @staticmethod
+    def _desk_id(body_or_q: Any) -> str:
+        raw = str((body_or_q or {}).get("desk_id") or "default")
+        return re.sub(r"[^A-Za-z0-9_-]", "", raw)[:40] or "default"
+
+    def start_desk(self, body: dict[str, Any]) -> dict[str, Any]:
+        did = self._desk_id(body)
+        transport_name = str(body.get("transport") or "sim")
+        allow: set[str] | None = None
+        if transport_name == "whatsapp":
+            if self.demo_mode:
+                raise PermissionError("Real WhatsApp intake is disabled in demo mode; use the simulator.")
+            if not bridge_status()["reachable"]:
+                raise ValueError("WhatsApp bridge is not running on " + WA_API)
+            allow = {re.sub(r"\D", "", str(a)) for a in (body.get("allow") or []) if re.sub(r"\D", "", str(a))}
+            if not allow:
+                raise ValueError("List the consenting test numbers (allow); the desk answers no one else.")
+            transport: Any = BridgeTransport(WA_API, WA_DB)
+        else:
+            transport = SimTransport()
+        with self._lock:
+            old = self._desks.pop(did, None)
+            if old:
+                old.active = False
+            while len(self._desks) >= 20:
+                self._desks.pop(next(iter(self._desks))).active = False
+        desk_name = str(body.get("desk_name") or "Surat Mercantile Association")[:60]
+
+        def read(case_dir: Path) -> list[dict[str, Any]]:
+            from ..ingest.pipeline import ingest
+            return [asdict(e) for e in ingest(case_dir)]
+
+        desk = IntakeDesk(
+            transport, desk_name=desk_name, workdir=ROOT / "data" / "intake", ingest=read,
+            compile_records=compile_evidence, on_ready=self._desk_ready, allowlist=allow, demo=self.demo_mode,
+            transcribe=self._transcribe_path, idle_s=float(body.get("idle_s") or 40),
+            buyer_wait_s=float(body.get("buyer_wait_s") or 240),
+        )
+        desk.reminder_after_s = float(body.get("reminder_after_s") or (45 if transport_name == "sim" else 120))  # type: ignore[attr-defined]
+        desk.on_ready = lambda f, r, c, _d=desk: self._desk_ready(f, r, c, _d)
+        with self._lock:
+            self._desks[did] = desk
+        self._ensure_ticker()
+        return self.desk_state(did)
+
+    def _desk_ready(self, filing: Any, records: list[dict[str, Any]], compiled: Any, desk: IntakeDesk | None = None) -> str:
+        case_id = filing.id
+        self._case_dirs[case_id] = filing.case_dir
+        try:
+            state = run_agent(case_id, records, compiled=compiled, use_sie_draft=self.use_sie, use_sie_guard=self.use_sie)
+        except Exception:
+            state = run_agent(case_id, records, compiled=compiled, use_sie_draft=False, use_sie_guard=False)
+        seller = filing.seller_firm or filing.seller.name or "Seller"
+        buyer = filing.buyer_firm or (filing.buyer.name if filing.buyer else "Buyer")
+        with self._lock:
+            self._evict_custom_locked()
+            self._records[case_id] = records
+            self._states[case_id] = state
+            self._media_map[case_id] = {}
+            self._custom_meta[case_id] = {
+                "code": "D" + case_id.rsplit("_", 1)[-1],
+                "title": f"{seller} → {buyer}",
+                "parties": f"{seller} vs {buyer}",
+                "tag": "Filed on WhatsApp",
+                "languages": sorted({filing.seller.language.title(), (filing.buyer.language if filing.buyer else "hinglish").title()}),
+                "formats": ["WhatsApp"],
+            }
+        self._media_map[case_id] = self._build_media_map(case_id)
+        contacts = {"seller": Contact("seller", seller[:40], filing.seller.address, filing.seller.language)}
+        if filing.buyer:
+            contacts["buyer"] = Contact("buyer", buyer[:40], filing.buyer.address, filing.buyer.language)
+        self._launch_followup(case_id, contacts, desk.transport if desk else SimTransport(), voice=False,
+                              desk_name=desk.desk if desk else "case desk",
+                              reminder_after_s=getattr(desk, "reminder_after_s", 60), intro_sent=set(contacts))
+        return case_id
+
+    def desk_state(self, did: str = "default") -> dict[str, Any]:
+        d = self._desks.get(did)
+        if not d:
+            return {"active": False, "filings": [], "presets": DESK_PRESETS_PUBLIC}
+        real = d.transport.name == "whatsapp"
+        out = d.to_dict(mask=(lambda a: "•••• " + re.sub(r"\D", "", a)[-4:]) if real else (lambda a: a))
+        for f in out["filings"]:
+            if f["case_id"] and f["case_id"] in self._followups:
+                f["followup"] = self._followups[f["case_id"]].to_dict()
+        out["presets"] = DESK_PRESETS_PUBLIC
+        return out
+
+    def desk_sim(self, body: dict[str, Any]) -> dict[str, Any]:
+        did = self._desk_id(body)
+        d = self._desks.get(did)
+        if not d or not isinstance(d.transport, SimTransport):
+            raise ValueError("Start the simulated desk first")
+        role = str(body.get("role") or "seller")
+        text = str(body.get("text") or "")[:MAX_REPLY_CHARS]
+        filing = next(reversed(d.filings.values()), None) if d.filings else None
+        if filing and filing.stage == "handed_over" and filing.case_id:
+            self.followup_sim_reply(filing.case_id, party=role, text=text, voice=bool(body.get("voice")))
+            return self.desk_state(did)
+        if role == "seller":
+            addr = filing.seller.address if filing else "sim-seller"
+        else:
+            if not filing or not filing.buyer:
+                raise ValueError("The buyer has not been contacted yet")
+            addr = filing.buyer.address
+        preset = str(body.get("preset") or "")
+        if preset:
+            path, name = _desk_preset(preset)
+            d.transport.deliver(addr, text, media_path=str(path), filename=name)
+        elif text.strip():
+            d.transport.deliver(addr, text)
+        d.tick()
+        return self.desk_state(did)
+
+    def _gloss_english(self, text: str) -> str | None:
+        """Display-only English line under a Hinglish/Hindi/Gujarati bubble (Gemma-4 won our MT polarity arena, 18/18).
+        Never feeds the ledger. Cache-only in demo mode."""
+        if not text.strip() or not re.search(r"[A-Za-z\u0900-\u0AFF]", text):
+            return None
+        msgs = [
+            {"role": "system", "content": "Translate the user's trade message into plain English in at most two short sentences. Keep every number, invoice id and rupee amount exactly as written. Keep yes/no and accept/refuse meaning exact. Output only the translation."},
+            {"role": "user", "content": text[:1200]},
+        ]
+        try:
+            out = sie_cache.chat(DRAFT_MODEL, msgs, max_tokens=160, temperature=0.0)
+        except Exception:
+            return None
+        out = (out or "").strip().strip('"')
+        return out or None
+
+    def _transcribe_path(self, path: str) -> str:
+        if self.demo_mode:
+            return ""
+        res = sie_cache.extract(ASR, {"audio": Path(path)})
+        return str((res.get("data") or {}).get("text", "")).strip()
+
+    def _ensure_ticker(self) -> None:
+        if self._ticker and self._ticker.is_alive():
+            return
+
+        def loop() -> None:
+            while True:
+                time.sleep(2.0)
+                for desk in list(self._desks.values()):
+                    if not desk.active:
+                        continue
+                    try:
+                        desk.tick()
+                    except Exception as exc:  # keep ticking; surface it on the console
+                        print("desk tick error:", exc)
+                for run in list(self._followups.values()):
+                    if run.status not in ("running", "awaiting_approval"):
+                        continue
+                    try:
+                        run.tick()
+                    except Exception as exc:  # keep the desk alive; show the error on the timeline
+                        run.events.append({"ts": time.time(), "kind": "error", "party": None, "direction": "system", "text": str(exc)[:300], "ledger": run._ledger()})
+
+        self._ticker = threading.Thread(target=loop, name="followup-ticker", daemon=True)
+        self._ticker.start()
+
+    def get_followup(self, case_id: str) -> dict[str, Any]:
+        run = self._followups.get(case_id)
+        return run.to_dict() if run else {"case_id": case_id, "status": "not_started", "events": []}
+
+    def followup_sim_reply(self, case_id: str, *, party: str, text: str, voice: bool = False) -> dict[str, Any]:
+        run = self._followups.get(case_id)
+        if not run or not isinstance(run.transport, SimTransport):
+            raise ValueError("No simulated follow-up running for this case")
+        if party not in run.contacts:
+            raise ValueError("party must be seller or buyer")
+        if len(text) > MAX_REPLY_CHARS:
+            raise ValueError(f"Reply exceeds {MAX_REPLY_CHARS} characters")
+        run.transport.deliver(run.contacts[party].address, text, from_voice=voice)
+        run.tick()
+        return run.to_dict()
+
+    def followup_approve(self, case_id: str, approver: str) -> dict[str, Any]:
+        run = self._followups.get(case_id)
+        if not run:
+            raise ValueError("No follow-up running for this case")
+        run.approve_settlement(approver.strip()[:60] or "Case Officer", lambda aid, who: self.approve(case_id, action_id=aid, approver=who))
+        return run.to_dict()
+
+    def followup_stop(self, case_id: str) -> dict[str, Any]:
+        run = self._followups.get(case_id)
+        if run:
+            run.stop()
+        return self.get_followup(case_id)
 
     def send_whatsapp_action(self, case_id: str, *, action_id: str, recipient: str) -> dict[str, Any]:
         state, _ = self._load_case(case_id)
@@ -1967,6 +2260,12 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     "/v8": "v8_workbench.html",
                     "/v8/": "v8_workbench.html",
                     "/v8_workbench.html": "v8_workbench.html",
+                    "/followup": "followup.html",
+                    "/desk": "desk.html",
+                    "/desk/": "desk.html",
+                    "/docket": "docket.html",
+                    "/docket/": "docket.html",
+                    "/followup/": "followup.html",
                 }
                 if path in static_pages:
                     html_bytes = (STATIC_DIR / static_pages[path]).read_bytes()
@@ -2052,6 +2351,9 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     return
 
                 if path == "/api/whatsapp/status":
+                    if store.demo_mode:
+                        self._send_json({"reachable": False, "disabled_in_demo_mode": True, "recent_chats": []})
+                        return
                     st = bridge_status()
                     st["recent_chats"] = list_recent_chats(limit=12) if st["db_exists"] else []
                     self._send_json(st)
@@ -2091,6 +2393,56 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                     self._send_json(store.get_case_precedents(pr.group(1)))
                     return
 
+                if path == "/api/field-test":
+                    out_ft: dict[str, Any] = {}
+                    for split in ("dev", "test"):
+                        fp = ROOT / "data" / f"field_test_{split}.json"
+                        if fp.exists():
+                            out_ft[split] = json.loads(fp.read_text(encoding="utf-8"))
+                    self._send_json(out_ft)
+                    return
+
+                if path == "/api/court-exam":
+                    out: dict[str, Any] = {}
+                    for key, fname in (("blind", "court_exam_blind_condensed.json"), ("baseline", "court_exam_blind_whole.json"), ("dev", "court_exam_dev_condensed.json")):
+                        fp = ROOT / "data" / fname
+                        if fp.exists():
+                            d = json.loads(fp.read_text(encoding="utf-8"))
+                            out[key] = {k: v for k, v in d.items() if k != "rows"}
+                            out[key]["rows"] = [{k: r.get(k) for k in ("id", "case", "source_url", "outcome", "expected_decree", "got_decree", "decree_exact", "status", "text_chars")} for r in d.get("rows", [])]
+                    self._send_json(out)
+                    return
+
+                if path == "/api/docket":
+                    sim = parse_qs(parsed.query).get("simulate", ["0"])[0] == "1"
+                    apps = build_docket(store)
+                    self._send_json(docket_payload(simulate_week(apps) if sim else apps, simulated=sim))
+                    return
+
+                if path == "/api/desk":
+                    q = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+                    self._send_json(store.desk_state(store._desk_id(q)))
+                    return
+                if path.startswith("/api/desk/card/"):
+                    name = path.rsplit("/", 1)[-1]
+                    target = ROOT / ".cache" / "cards" / name
+                    if not re.fullmatch(r"[0-9a-f]{20}\.png", name) or not target.is_file():
+                        self._send_json({"error": "not found"}, 404)
+                        return
+                    data = target.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/png")
+                    self.send_header("Content-Length", str(len(data)))
+                    self.send_header("Cache-Control", "max-age=3600")
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+
+                fm = re.fullmatch(r"/api/cases/([^/]+)/followup", path)
+                if fm:
+                    self._send_json(store.get_followup(fm.group(1)))
+                    return
+
                 if path.startswith("/api/cases/"):
                     case_id = path.split("/", 3)[3].strip("/")
                     self._send_json(store.get_case_payload(case_id))
@@ -2125,9 +2477,9 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                         self._send_json({"error": "invalid media path"}, 400)
                         return
                     case_id, rel = parts[3], parts[4]
-                    base = (CASES_DIR / case_id).resolve()
-                    target = (base / rel).resolve()
-                    if not str(target).startswith(str(base)) or not target.is_file():
+                    base = store.case_dir(case_id).resolve()
+                    target = (base / unquote(rel)).resolve()
+                    if not target.is_relative_to(base) or not target.is_file():
                         self._send_json({"error": "media not found"}, 404)
                         return
                     mime, _ = mimetypes.guess_type(target.name)
@@ -2275,6 +2627,45 @@ def _make_handler(store: CaseStore) -> type[BaseHTTPRequestHandler]:
                             case_name=str(body.get("case_name") or ""),
                         )
                     )
+                    return
+
+                dm = re.fullmatch(r"/api/desk/(start|send|approve|stop)", path)
+                if dm:
+                    try:
+                        if dm.group(1) == "start":
+                            self._send_json(store.start_desk(body))
+                        elif dm.group(1) == "send":
+                            self._send_json(store.desk_sim(body))
+                        elif dm.group(1) == "approve":
+                            did = store._desk_id(body)
+                            desk = store._desks.get(did)
+                            cid = str(body.get("case_id") or "")
+                            if not desk or cid not in {f.case_id for f in desk.filings.values()}:
+                                raise ValueError("That case is not on this desk")
+                            store.followup_approve(cid, str(body.get("approver") or ""))
+                            self._send_json(store.desk_state(did))
+                        else:
+                            did = store._desk_id(body)
+                            if did in store._desks:
+                                store._desks[did].active = False
+                            self._send_json(store.desk_state(did))
+                    except PermissionError as e:
+                        self._send_json({"error": str(e)}, 403)
+                    except ValueError as e:
+                        self._send_json({"error": str(e)}, 400)
+                    return
+
+                fp = re.fullmatch(r"/api/cases/([^/]+)/followup/(start|reply|approve|stop)", path)
+                if fp:
+                    case_id, verb = fp.group(1), fp.group(2)
+                    if verb == "start":
+                        self._send_json(store.start_followup(case_id, body))
+                    elif verb == "reply":
+                        self._send_json(store.followup_sim_reply(case_id, party=str(body.get("party") or ""), text=str(body.get("text") or ""), voice=bool(body.get("voice"))))
+                    elif verb == "approve":
+                        self._send_json(store.followup_approve(case_id, str(body.get("approver") or "")))
+                    else:
+                        self._send_json(store.followup_stop(case_id))
                     return
 
                 wm = re.fullmatch(r"/api/cases/([^/]+)/whatsapp/(send|poll)", path)
