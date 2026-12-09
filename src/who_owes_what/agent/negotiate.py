@@ -191,7 +191,7 @@ def apply_negotiation_turn(
                         f"Counter-offer: seller offers {counter_pcs} pcs × ₹{inv_rate} + GST = ₹{inr(counter_amt)} "
                         f"(buyer originally claimed ₹{inr(abs(target.buyer_amount or 0))})"
                     )
-                    effects.append(f"seller counter-offered {counter_pcs} pcs return (₹{inr(counter_amt)}); pivoting to buyer")
+                    effects.append(f"seller counter-offered {counter_pcs} pcs return (₹{inr(counter_amt)}); asking the buyer")
                 else:
                     target.buyer_amount = -counter_amt
                     target.note = f"Buyer revised return claim to {counter_pcs} pcs × ₹{inv_rate} + GST = ₹{inr(counter_amt)}"
@@ -215,7 +215,7 @@ def apply_negotiation_turn(
                         f"Counter-offer: seller offers ₹{inr(partial_rupee)} partial return credit "
                         f"(buyer originally claimed ₹{inr(orig_abs)})"
                     )
-                    effects.append(f"seller counter-offered ₹{inr(partial_rupee)} partial return; pivoting to buyer")
+                    effects.append(f"seller counter-offered ₹{inr(partial_rupee)} partial return; asking the buyer")
                     new_flags = [f for f in new_flags if not (f.line_id == target.id and f.code == "return_consent_contradiction")]
                     handled_custom = True
 
@@ -240,11 +240,11 @@ def apply_negotiation_turn(
                 if sender_party == "seller":
                     target.seller_amount = -comp_amt
                     target.note = f"Seller counter-offered rate ₹{comp_rate} (credit ₹{inr(comp_amt)} vs buyer ₹{inr(abs(target.buyer_amount or 0))})"
-                    effects.append(f"seller offered rate ₹{comp_rate} (credit ₹{inr(comp_amt)}); pivoting to buyer")
+                    effects.append(f"seller offered rate ₹{comp_rate} (credit ₹{inr(comp_amt)}); asking the buyer")
                 else:
                     target.buyer_amount = -comp_amt
                     target.note = f"Buyer revised rate offer to ₹{comp_rate} (credit ₹{inr(comp_amt)})"
-                    effects.append(f"buyer offered rate ₹{comp_rate} (credit ₹{inr(comp_amt)}); pivoting to seller")
+                    effects.append(f"buyer offered rate ₹{comp_rate} (credit ₹{inr(comp_amt)}); asking the seller")
                 new_flags = [f for f in new_flags if not (f.line_id == target.id and f.code == "rate_term_ambiguous")]
                 handled_custom = True
 

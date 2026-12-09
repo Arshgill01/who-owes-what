@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Owes What · This week's docket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script>/* theme shared by every page: set before first paint */
+try{var t=localStorage.getItem('wow-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}
+</script>
+<style>
+:root{
+  --on-accent:#1a0f0a;--on-sage:#0b1a11;
+  --s3:#1a1a1d;--serif:'Newsreader',Georgia,serif;--sans:'Inter',-apple-system,sans-serif;--mono:'JetBrains Mono',monospace;
+--shell:#0E0E10;--canvas:#151517;--s1:#1C1C1F;--s2:#242428;--line:rgba(255,255,255,.065);--line2:rgba(255,255,255,.12);
+--t1:#ECEAE4;--t2:#A8A59E;--t3:#A09C94;--accent:#D97757;--accent-soft:rgba(217,119,87,.12);--accent-b:rgba(217,119,87,.32);
+--sage:#67B98A;--amber:#DFA354;--coral:#E06C65;--slate:#8A95A5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--shell);color:var(--t1);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;height:100vh;overflow:hidden}
+button{font:inherit;color:inherit}
+.app{height:100vh;display:grid;grid-template-rows:56px auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.top{display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;color:inherit;text-decoration:none}
+.top .sep{color:var(--t3)} .top .crumb{color:var(--t2);white-space:nowrap} .top .brand{white-space:nowrap;flex-shrink:0}
+.toplink{color:var(--t2);font-size:13.5px;text-decoration:none;padding:4px 2px;white-space:nowrap} .toplink:hover{color:var(--t1)}
+.mark{width:26px;height:26px;border-radius:7px;background:var(--accent-soft);border:1px solid var(--accent-b);display:grid;place-items:center;font-size:14px}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--t2);text-decoration:none;white-space:nowrap}
+.sp{flex:1}
+.seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--t2);padding:6px 12px;font-size:13.5px;cursor:pointer}
+.seg button.on{background:var(--s2);color:var(--t1)}
+.hero{display:flex;min-width:0;align-items:flex-end;gap:36px;padding:22px 24px 14px;background:radial-gradient(900px 300px at 20% -40%,rgba(217,119,87,.08),transparent 70%),var(--canvas);border-bottom:1px solid var(--line)}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:34px;letter-spacing:-.015em;line-height:1.1}
+.hero h1 em{color:var(--accent);font-style:italic}
+.hero p{color:var(--t2);font-size:14.5px;margin-top:6px;max-width:620px}
+.stats{display:flex;gap:26px;margin-left:auto;flex:none}
+.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:28px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--t3)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:16px 20px 18px;min-height:0;background:var(--canvas)}
+.col{display:flex;flex-direction:column;min-height:0;background:var(--s1);border:1px solid var(--line);border-radius:16px}
+.col header{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.col header .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px}
+.col header .t i{width:9px;height:9px;border-radius:50%}
+.col header .t b{margin-left:auto;font-family:var(--serif);font-size:24px;font-weight:500}
+.col header .s{font-size:12.5px;color:var(--t3);margin-top:2px}
+.list{overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.list::-webkit-scrollbar{width:6px}.list::-webkit-scrollbar-thumb{background:var(--s2);border-radius:3px}
+.c{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;animation:in .35s both}
+.c.demo{border-color:var(--accent-b)}
+.c .h{display:flex;gap:8px;align-items:baseline}
+.c .h .id{font-family:var(--mono);font-size:12px;color:var(--t3)}
+.c .h .amt{margin-left:auto;font-family:var(--serif);font-size:17px;font-variant-numeric:tabular-nums}
+.c .who{font-size:13.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .who span{color:var(--t3)}
+.c .why{font-size:12.5px;color:var(--t2);margin-top:4px}
+.mini{display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:8px;background:var(--s3)}
+.c .f{display:flex;gap:6px;margin-top:7px;align-items:center}
+.tag{font-size:12px;padding:1px 7px;border-radius:6px;background:var(--s3);color:var(--t3)}
+.tag.syn{color:var(--slate)}
+.c a{margin-left:auto;font-size:12px;color:var(--accent);text-decoration:none}
+.c .log{font-size:12px;color:var(--t3);margin-top:6px;border-top:1px dashed var(--line2);padding-top:5px}
+.note{font-size:12px;color:var(--t3);padding:0 24px 10px;background:var(--canvas)}
+@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* a11y: visible keyboard focus everywhere, calmer motion on request */
+:where(a,button,input,select,textarea,summary,[role=button],[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.theme-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--t2);display:grid;place-items:center;cursor:pointer;flex-shrink:0} .theme-btn:hover{color:var(--t1);background:var(--s2)}
+html[data-theme="light"]{
+  --shell:#F1EFE9;--canvas:#FAF9F5;--s1:#FFFFFF;--s2:#F4F2EC;--s3:#EAE6DE;
+  --line:rgba(24,22,19,.08);--line2:rgba(24,22,19,.15);
+  --t1:#1A1816;--t2:#5D5953;--t3:#625D56;
+  --accent:#A9472A;--accent-soft:rgba(169,71,42,.09);--accent-b:rgba(169,71,42,.32);
+  --sage:#246A46;--sage-soft:rgba(36,106,70,.10);--amber:#8C5A12;--amber-soft:rgba(140,90,18,.10);
+  --coral:#A3342E;--coral-soft:rgba(163,52,46,.09);--slate:#55606F;--slate-soft:rgba(85,96,111,.10);
+  --on-accent:#FFFFFF;--on-sage:#FFFFFF;
+}
+html[data-theme="light"] body{color-scheme:light}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="/"><div class="mark">⚖︎</div>Who Owes What</a><span class="sep">/</span><span class="crumb">This week's docket</span>
+    <div class="sp"></div>
+    <a class="toplink" href="/">Workbench</a><a class="toplink" href="/desk">Desk</a><a class="toplink" href="/followup">Follow-up</a>
+    <div class="seg"><button id="t-mon" class="on" onclick="load(false)">Monday morning</button><button id="t-sun" onclick="load(true)">By Sunday (simulated)</button></div>
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Switch light / dark theme" title="Switch light / dark theme"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" id="theme-svg"></svg></button>
+  </header>
+  <section class="hero">
+    <div>
+      <h1 id="title">36 applications. <em>Sorted before anyone reads one.</em></h1>
+      <p id="lede">Each application goes through the same rules engine as a single case. The agent sends its questions on WhatsApp in each party's language. The panel only sees what truly needs people.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="s-claimed">—</b><span>claimed this week</span></div>
+      <div class="stat"><b id="s-q">—</b><span>questions out on WhatsApp</span></div>
+      <div class="stat"><b id="s-panel">—</b><span>need the panel</span></div>
+    </div>
+  </section>
+  <main class="board" id="board"></main>
+</div>
+<script>
+const LANE_COLOR={ready:'var(--sage)',ask:'var(--accent)',proof:'var(--amber)',panel:'var(--coral)'};
+const LANE_SUB={ready:'Both sides agree. Officer signs.',ask:'Questions sent; waiting for replies.',proof:'Held by a court rule until a signed bilty, e-way bill or GSTR-2B arrives.',panel:'Over 6 months unpaid, escalated, or a party went silent.'};
+const LANG={hinglish:'Hinglish',hindi:'Hindi',gujarati:'Gujarati'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lakh=n=>n>=1e7?'₹'+(n/1e7).toFixed(2)+' Cr':n>=1e5?'₹'+(n/1e5).toFixed(2)+'L':'₹'+n.toLocaleString('en-IN');
+async function load(sim){
+  document.getElementById('t-mon').classList.toggle('on',!sim);document.getElementById('t-sun').classList.toggle('on',sim);
+  const d=await (await fetch('/api/docket'+(sim?'?simulate=1':''))).json();
+  document.getElementById('s-claimed').textContent=lakh(d.totals.claimed);
+  document.getElementById('s-q').textContent=d.questions_out;
+  document.getElementById('s-panel').textContent=`${d.lanes.panel.count} of ${d.n}`;
+  document.getElementById('title').innerHTML = sim ? `By Sunday: <em>${d.lanes.ready.count} ready to sign, ${d.lanes.panel.count} for the panel.</em>` : `${d.n} applications. <em>Sorted before anyone reads one.</em>`;
+  document.getElementById('lede').textContent = sim
+    ? `Simulated replies, not measured: ${Math.round(d.assumptions.agree*100)}% of parties agree, ${Math.round(d.assumptions.counter*100)}% meet halfway, ${Math.round(d.assumptions.silent*100)}% go silent after two reminders, and proof arrives for ${Math.round(d.assumptions.proof_arrives*100)}% of held bills. Every rupee still moves through the rules engine.`
+    : `Each application goes through the same rules engine as a single case. The agent sends its questions on WhatsApp in each party's language. The panel only sees what truly needs people.`;
+  const b=document.getElementById('board'); b.innerHTML='';
+  for (const k of ['ready','ask','proof','panel']){
+    const L=d.lanes[k];
+    const items=L.items.map((r,i)=>{
+      const l=r.ledger, tot=Math.max(1,l.agreed+l.in_dispute+l.held_by_rule+l.unanswered);
+      const seg=[['agreed','var(--sage)'],['in_dispute','var(--coral)'],['held_by_rule','var(--amber)'],['unanswered','var(--slate)']].map(([x,c])=>`<span style="flex:${l[x]/tot};background:${c}"></span>`).join('');
+      const link=r.case_id?`<a href="${['c2_unsigned_bilties','c5_broker_default_escalate'].includes(r.case_id)?'/':'/followup?case='+r.case_id}">Open live →</a>`:'';
+      const log=r.log&&r.log.length?`<div class="log">${esc(r.log.slice(-2).join(' · '))}</div>`:'';
+      return `<div class="c ${r.synthetic?'':'demo'}" style="animation-delay:${i*25}ms"><div class="h"><span class="id">${esc(r.id)}</span><span class="amt">${lakh(l.claimed)}</span></div>
+        <div class="who">${esc(r.seller)} <span>→</span> ${esc(r.buyer)} <span>· ${esc(r.city)}</span></div>
+        <div class="why">${esc(r.why)}</div><div class="mini">${seg}</div>
+        <div class="f"><span class="tag">${LANG[r.language]||r.language}</span><span class="tag">${r.days_overdue} days</span>${r.synthetic?'<span class="tag syn">synthetic</span>':'<span class="tag" style="color:var(--accent)">demo case</span>'}${link}</div>${log}</div>`;
+    }).join('');
+    b.insertAdjacentHTML('beforeend',`<section class="col"><header><div class="t"><i style="background:${LANE_COLOR[k]}"></i>${esc(L.label)}<b>${L.count}</b></div><div class="s">${LANE_SUB[k]} · ${lakh(L.claimed)}</div></header><div class="list">${items}</div></section>`);
+  }
+}
+load(new URLSearchParams(location.search).get('simulate')==='1');
+</script>
+<script>
+const THEME_SVG = {dark: '<circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.8V3M8 13V14.2M1.8 8H3M13 8H14.2M3.6 3.6L4.5 4.5M11.5 11.5L12.4 12.4M12.4 3.6L11.5 4.5M4.5 11.5L3.6 12.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>', light: '<path d="M12.9 10.1A5.2 5.2 0 0 1 5.9 3.1a5.4 5.4 0 1 0 7 7Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>'};
+function applyTheme(t){ document.documentElement.setAttribute('data-theme', t); const s=document.getElementById('theme-svg'); if(s) s.innerHTML = t==='light' ? THEME_SVG.light : THEME_SVG.dark; }
+function toggleTheme(){ const t = document.documentElement.getAttribute('data-theme')==='light' ? 'dark' : 'light'; try{ localStorage.setItem('wow-theme', t); }catch(e){} applyTheme(t); }
+window.addEventListener('storage', e => { if (e.key==='wow-theme' && (e.newValue==='light'||e.newValue==='dark')) applyTheme(e.newValue); });
+applyTheme(document.documentElement.getAttribute('data-theme')==='light' ? 'light' : 'dark');
+</script>
+</body>
+</html>

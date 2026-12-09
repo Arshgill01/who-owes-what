@@ -149,6 +149,17 @@ def _template_message(action: OutgoingAction) -> str:
     return f"Namaste ji, {action.fact_brief} Kripya confirm karein. (Ref: {', '.join(action.sources)})"
 
 
+def _what(dl) -> str:
+    """How a person would name a ledger line: never an internal id like RET-L-2207."""
+    kind = getattr(dl.kind, "value", str(dl.kind))
+    if dl.id.startswith("RATE-"):
+        return "rate"
+    if kind == "return":
+        tail = dl.id[4:] if dl.id.startswith("RET-") else ""
+        return f"return (bilty {tail})" if tail and not tail.startswith("CHAT") else "return"
+    return {"credit_note": "credit note", "rate": "rate", "payment": "payment", "discount": "discount"}.get(kind, "item")
+
+
 def _draft_with_sie(action: OutgoingAction, *, model: str = DRAFT_MODEL) -> str:
     """Draft a concise, polite message in the party's language grounded strictly in `fact_brief`."""
     lang_hint = {
@@ -313,8 +324,8 @@ def plan_actions(
                             sources=list(dict.fromkeys(fl.sources + dl.sources)),
                             allowed_numbers=sorted(nums),
                             fact_brief=(
-                                f"Invoice {item.id} ke return {dl.id} ({dl.note}) par aapne refusal diya ({fl.sources[1]}), "
-                                f"lekin aapke pehle voice note ({fl.sources[0]}) mein kaha tha ki jo maal pasand na aaye wapas bhej dena. "
+                                f"Invoice {item.id} ke {_what(dl)} ({dl.note}) par aapne refusal diya, "
+                                f"lekin aapke pehle voice note mein kaha tha ki jo maal pasand na aaye wapas bhej dena. "
                                 f"Kya aap ₹{inr(diff)} ka return credit accept karenge?"
                             ),
                         )
@@ -363,13 +374,13 @@ def plan_actions(
                     lang = b_lang if recipient == "buyer" else s_lang
                     if seller_offered_partial:
                         brief = (
-                            f"Invoice {item.id} ke {dl.id} par seller ne ₹{inr(abs(dl.seller_amount or 0))} ka compromise offer kiya hai "
+                            f"Invoice {item.id} ke {_what(dl)} par seller ne ₹{inr(abs(dl.seller_amount or 0))} ka compromise offer kiya hai "
                             f"(aapke ₹{inr(abs(dl.buyer_amount or 0))} claim ke mukable, farq ₹{inr(diff)}). "
                             f"Kya aap ₹{inr(abs(dl.seller_amount or 0))} par sahmat hain?"
                         )
                     else:
                         brief = (
-                            f"Item {dl.id} (against {item.id}) par ₹{inr(diff)} ka farq hai "
+                            f"Invoice {item.id} ke {_what(dl)} par ₹{inr(diff)} ka farq hai "
                             f"(seller ₹{inr(abs(dl.seller_amount or 0))}, buyer ₹{inr(abs(dl.buyer_amount or 0))}). Kripya clarity dein."
                         )
                     actions.append(
@@ -552,7 +563,9 @@ def apply_reply(
             if accepts(reply_text):
                 target.seller_amount = target.buyer_amount
                 new_flags = [f for f in new_flags if f.line_id != target.id]
-                resolved_note = f"seller accepted {target.id} (₹{inr(abs(target.buyer_amount or 0))})"
+                what = "return" if target.kind is Kind.RETURN else "credit note"
+                on = f" on {target.against[0]}" if target.against else ""
+                resolved_note = f"seller accepted the {what}{on} (₹{inr(abs(target.buyer_amount or 0))})"
 
         # Case 2: Buyer supplies UTR for an unconfirmed payment → re-verify against bank rows!
         elif sender_party == "buyer" and target.kind is Kind.PAYMENT:
