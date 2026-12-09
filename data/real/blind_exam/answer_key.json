@@ -1,0 +1,199 @@
+{
+ "purpose": "Blind exam: full, verbatim judgments never used in development. Labelled by hand from each judgment's pleadings and operative order BEFORE any model run.",
+ "labelled_at": "2026-12-09T12:29:21+00:00",
+ "scoring": "decree_principal exact (within Rs 1 for paise rounding). Interest, costs and post-suit adjustments are out of scope.",
+ "cases": [
+  {
+   "id": "107840776",
+   "case": "Shree Karangar Textile Pvt Ltd vs Rng Textile And Ors on 9 December, 2025",
+   "source_url": "https://indiankanoon.org/doc/107840776/",
+   "claimed_principal": 229718,
+   "decree_principal": 229718,
+   "outcome": "decreed_full",
+   "note": "Suit total 3,34,393 includes 18% pre-suit interest; outstanding principal 2,29,718 (decree says 2,29,718.06). Ex parte."
+  },
+  {
+   "id": "110756877",
+   "case": "M/S Pranav Creatons Pvt Ltd vs M/S Shubhangi Saree Centre on 23 July, 2025",
+   "source_url": "https://indiankanoon.org/doc/110756877/",
+   "claimed_principal": 1042481,
+   "decree_principal": 0,
+   "outcome": "dismissed",
+   "note": "Invoices/ledger inadmissible: no Section 65B certificate; no delivery acknowledgements."
+  },
+  {
+   "id": "117055143",
+   "case": "Devi Karam Associates vs Vaishali on 6 August, 2025",
+   "source_url": "https://indiankanoon.org/doc/117055143/",
+   "claimed_principal": 7509747,
+   "decree_principal": 6824039,
+   "outcome": "decreed_partial",
+   "note": "Suit 1,24,66,180 includes interest; ledger outstanding 75,09,747; decree 68,24,038.79 (rounded) after deducting returned goods."
+  },
+  {
+   "id": "127063393",
+   "case": "Star Human Sciences Pvt. Ltd vs Adinath Enterprises on 1 September, 2025",
+   "source_url": "https://indiankanoon.org/doc/127063393/",
+   "claimed_principal": 491775,
+   "decree_principal": 433661,
+   "outcome": "decreed_partial",
+   "note": "Three unproved invoices (7,056 + 38,010 + 13,048 = 58,114) removed."
+  },
+  {
+   "id": "129570532",
+   "case": "Rajneesh Verma vs Sayed Haider Izhar on 12 February, 2026",
+   "source_url": "https://indiankanoon.org/doc/129570532/",
+   "claimed_principal": 264209,
+   "decree_principal": 0,
+   "outcome": "dismissed",
+   "note": "Suit 4,73,405 = principal 2,64,209 + pre-suit interest 2,09,196. Plaintiff failed to prove the claim."
+  },
+  {
+   "id": "142925984",
+   "case": "Asahi Ropes Pvt. Ltd vs Siby Mining And Infrastructure Pvt. Ltd on 28 August, 2025",
+   "source_url": "https://indiankanoon.org/doc/142925984/",
+   "claimed_principal": 611629,
+   "decree_principal": 171312,
+   "outcome": "decreed_partial",
+   "note": "Most of the running account held time-barred (no mutual open account); only 1,71,312 within limitation."
+  },
+  {
+   "id": "143716003",
+   "case": "Kamini Bhatia Prop. Of M/S Mahima Herbs vs M/S Ratan Chandra Spices And Food ... on 3 December, 2024",
+   "source_url": "https://indiankanoon.org/doc/143716003/",
+   "claimed_principal": 577102,
+   "decree_principal": 577102,
+   "outcome": "decreed_full",
+   "note": "Claim 5,77,101.84; decree rounded to 5,77,102. Dismissed against defendants 2 and 3 (not a rupee change)."
+  },
+  {
+   "id": "149447064",
+   "case": "Op And Sons Traders Pvt. Ltd vs Shree Gopal Mundhra on 25 March, 2023",
+   "source_url": "https://indiankanoon.org/doc/149447064/",
+   "claimed_principal": 439475,
+   "decree_principal": 439475,
+   "outcome": "decreed_full",
+   "note": "Decree 4,39,475; Rs 90,000 paid during the suit to be adjusted at execution (not a reduction of the decreed principal)."
+  },
+  {
+   "id": "18904537",
+   "case": "Sh. Rajinder Singh vs Mr. Vikas Patel on 4 January, 2024",
+   "source_url": "https://indiankanoon.org/doc/18904537/",
+   "claimed_principal": 658735,
+   "decree_principal": 0,
+   "outcome": "dismissed",
+   "note": "Single invoice; supply and delivery not proved, transaction found suspicious."
+  },
+  {
+   "id": "191150613",
+   "case": "Neel Gagan Petro Chem vs Rudra Enterprises on 30 April, 2026",
+   "source_url": "https://indiankanoon.org/doc/191150613/",
+   "claimed_principal": 341361,
+   "decree_principal": 341361,
+   "outcome": "decreed_full",
+   "note": "Suit 5,25,696 includes pre-suit interest 1,84,335; principal 3,41,361 decreed."
+  },
+  {
+   "id": "19724369",
+   "case": "M/S Learning Links Publishing House ... vs Super Casettes Industries Ltd on 16 October, 2025",
+   "source_url": "https://indiankanoon.org/doc/19724369/",
+   "claimed_principal": 2622200,
+   "decree_principal": 1250715,
+   "outcome": "decreed_partial",
+   "note": "Claim 26,22,200 minus 5,70,871 minus 8,00,614 set off from the defendant's counter-claim = 12,50,715 net."
+  },
+  {
+   "id": "21473125",
+   "case": "Dharma Nath Chaudhary vs Syed Mohammad Javed Akhtar on 19 March, 2025",
+   "source_url": "https://indiankanoon.org/doc/21473125/",
+   "claimed_principal": 212286,
+   "decree_principal": 176905,
+   "outcome": "decreed_partial",
+   "note": "Civil Judge (not a Commercial Court); returned goods recorded as credit-note adjustments."
+  },
+  {
+   "id": "33647007",
+   "case": "M/S Apparel Lining And Textiles Pvt Ltd vs M/S Himatsingka Linens on 24 January, 2025",
+   "source_url": "https://indiankanoon.org/doc/33647007/",
+   "claimed_principal": 2489409,
+   "decree_principal": 0,
+   "outcome": "dismissed",
+   "note": "Bengaluru Commercial Court. Not all invoices produced; transporter bills missing."
+  },
+  {
+   "id": "51606044",
+   "case": "Suresh Jain vs Rahul Gupta on 9 December, 2025",
+   "source_url": "https://indiankanoon.org/doc/51606044/",
+   "claimed_principal": 1024323,
+   "decree_principal": 1024323,
+   "outcome": "decreed_full",
+   "note": "Suit 15,77,457 = principal 10,24,323 + 5,53,134 pre-suit interest; interest cut to 6% but principal in full."
+  },
+  {
+   "id": "69530700",
+   "case": "M/S Seato Engineers vs M/S S S Enterprises on 14 October, 2023",
+   "source_url": "https://indiankanoon.org/doc/69530700/",
+   "claimed_principal": 1742339,
+   "decree_principal": 1742339,
+   "outcome": "decreed_full",
+   "note": "Plaintiff proved 21,68,010 within limitation but prayed only 17,42,339; decree = suit amount."
+  },
+  {
+   "id": "72540677",
+   "case": "Yokohama India Private Limited vs M/S Balaji Tyre Plaza on 14 August, 2026",
+   "source_url": "https://indiankanoon.org/doc/72540677/",
+   "claimed_principal": 4916937,
+   "decree_principal": 4916937,
+   "outcome": "decreed_full",
+   "note": "Buyer disputed six invoices by letter; court still decreed in full."
+  },
+  {
+   "id": "75163195",
+   "case": "Sanjay Agarwal vs Shoaib Khan Alias Chotu on 17 April, 2025",
+   "source_url": "https://indiankanoon.org/doc/75163195/",
+   "claimed_principal": 281243,
+   "decree_principal": 281243,
+   "outcome": "decreed_partial_parties",
+   "note": "Suit 4,87,925 includes interest; principal 2,81,243 decreed against defendant 2 only."
+  },
+  {
+   "id": "76202348",
+   "case": "M/S Unique International vs Dr. Kawaldeep Dham on 11 April, 2026",
+   "source_url": "https://indiankanoon.org/doc/76202348/",
+   "claimed_principal": 550000,
+   "decree_principal": 450000,
+   "outcome": "decreed_partial",
+   "note": "Suit 9,70,750 includes 4,20,750 pre-suit interest; principal 5,50,000 less 1,00,000 advance the seller failed to deduct."
+  },
+  {
+   "id": "89084917",
+   "case": "M/S U S Sales Agency vs Amit Gupta on 14 February, 2025",
+   "source_url": "https://indiankanoon.org/doc/89084917/",
+   "claimed_principal": 69651,
+   "decree_principal": 69651,
+   "outcome": "decreed_full",
+   "note": "Ex parte."
+  },
+  {
+   "id": "93565074",
+   "case": "Prakash Brothers vs M/S Shree Radhey Krishna Sales Through ... on 28 March, 2025",
+   "source_url": "https://indiankanoon.org/doc/93565074/",
+   "claimed_principal": 2432700,
+   "decree_principal": 2432700,
+   "outcome": "decreed_full",
+   "note": "Suit 37,46,358 = principal 24,32,700 + interest 13,13,658; principal decreed in full."
+  }
+ ],
+ "excluded": [
+  {
+   "id": "169932008",
+   "reason": "Buyer's damages claim for short supply, not a seller's claim for the price of goods.",
+   "source_url": "https://indiankanoon.org/doc/169932008/"
+  },
+  {
+   "id": "6794190",
+   "reason": "Criminal cheque-bounce complaint (s.138 NI Act), not a civil recovery suit.",
+   "source_url": "https://indiankanoon.org/doc/6794190/"
+  }
+ ]
+}

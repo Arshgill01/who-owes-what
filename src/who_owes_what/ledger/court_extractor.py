@@ -510,6 +510,10 @@ def _build_ledger_lines(
                     )
 
         against = _resolve_against(list(rl.get("against") or []), all_ids)
+        if kind == Kind.UNILATERAL_INTEREST and against:
+            # Rule E11 isolates interest from principal: never group it under an invoice.
+            cross_log.append(f"Rule E11: detached interest line {line_id} from {against} (kept separate from principal)")
+            against = []
         lines.append(
             Line(
                 id=line_id,
@@ -534,6 +538,48 @@ def _build_ledger_lines(
         )
 
     return lines, cross_log
+
+
+_SUIT_AMOUNT_RX = re.compile(
+    r"recovery\s+of\s+(?:money\s+of\s+|an\s+amount\s+of\s+|a\s+sum\s+of\s+|the\s+sum\s+of\s+)?(?:Rs\.?|₹)\s*([\d,]+)",
+    re.I,
+)
+
+
+def suit_amount(text: str) -> int | None:
+    """The suit amount stated in the judgment's opening, read by regex (never by a model)."""
+    m = _SUIT_AMOUNT_RX.search(re.sub(r"\s+", " ", text[:6000]))
+    if not m:
+        return None
+    digits = m.group(1).replace(",", "")
+    return int(digits) if digits.isdigit() else None
+
+
+def reconcile_with_suit_amount(lines: list[Line], suit_total: int | None) -> list[str]:
+    """Conservation check: the lines may not claim more than the suit.
+
+    If one running/opening balance equals the suit amount and the other positive lines push the total
+    above it by exactly their own sum, the balance already contains them (a double count). Net them out
+    of the balance. Anything else is left alone and only logged.
+    """
+    if not suit_total:
+        return []
+    positive = [l for l in lines if (l.seller_amount or 0) > 0]
+    total = sum(l.seller_amount or 0 for l in positive)
+    if total <= suit_total:
+        return []
+    balances = [l for l in positive if l.kind == Kind.OPENING_BALANCE and l.seller_amount == suit_total]
+    if len(balances) != 1:
+        return [f"Conservation: lines claim {total} > suit amount {suit_total}; left unchanged (no unique balance to net)"]
+    bal = balances[0]
+    others = [l for l in positive if l is not bal and l.kind != Kind.UNILATERAL_INTEREST]
+    inside = sum(l.seller_amount or 0 for l in others)
+    if total - suit_total != inside or inside >= bal.seller_amount:
+        return [f"Conservation: lines claim {total} > suit amount {suit_total}; left unchanged"]
+    bal.seller_amount -= inside
+    if bal.buyer_amount not in (None, 0):
+        bal.buyer_amount -= min(inside, bal.buyer_amount)
+    return [f"Conservation: balance {bal.id} already included {[l.id for l in others]} (Rs {inside}); netted to avoid a double count"]
 
 
 def _fallback_from_benchmark(raw_text: str, case_name: str = "") -> dict[str, Any] | None:
@@ -639,6 +685,7 @@ def extract_and_verify_judgment(raw_text: str, *, case_name: str = "") -> dict[s
     # Stage 3: Deterministic cross-verification + ledger.engine.compute()
     t3 = time.perf_counter()
     lines, cross_log = _build_ledger_lines(extracted, verdicts)
+    cross_log += reconcile_with_suit_amount(lines, suit_amount(text))
     hisaab = compute(lines, require_delivery_proof=True)
     ms3 = max(1, round((time.perf_counter() - t3) * 1000))
 

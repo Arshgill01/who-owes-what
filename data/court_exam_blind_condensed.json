@@ -1,0 +1,2177 @@
+{
+ "split": "blind",
+ "reader": "condensed",
+ "generated_at": "2026-12-09T12:41:29+00:00",
+ "answer_key_sha256": "cc45877873363ad12e5dc1b0c99d38cbf291ef12aff68b80c1ae4166f71b799b",
+ "answer_key_labelled_at": "2026-12-09T12:29:21+00:00",
+ "n_cases": 20,
+ "n_errors": 0,
+ "decree_exact": 13,
+ "claimed_exact": 5,
+ "by_outcome": {
+  "decreed_full": {
+   "n": 9,
+   "exact": 5
+  },
+  "dismissed": {
+   "n": 4,
+   "exact": 4
+  },
+  "decreed_partial": {
+   "n": 6,
+   "exact": 3
+  },
+  "decreed_partial_parties": {
+   "n": 1,
+   "exact": 1
+  }
+ },
+ "total_usd": 0.0345,
+ "rows": [
+  {
+   "id": "107840776",
+   "case": "Shree Karangar Textile Pvt Ltd vs Rng Textile And Ors on 9 December, 2025",
+   "source_url": "https://indiankanoon.org/doc/107840776/",
+   "outcome": "decreed_full",
+   "text_chars": 6649,
+   "expected_claimed": 229718,
+   "expected_decree": 229718,
+   "status": "ok",
+   "got_claimed": 229718,
+   "got_decree": 229718,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 95.0,
+   "usd": 0.00095,
+   "latency_ms": 24627,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "OUTSTANDING-300922",
+     "kind": "opening_balance",
+     "seller_amount": 229718,
+     "buyer_amount": null,
+     "date": "2022-09-30",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Unrebutted ex-parte evidence establishes outstanding balance of Rs. 2,29,718/- as on 30.09.2022 based on running ledger and invoices."
+    }
+   ],
+   "reader": {
+    "kept": "all",
+    "orig_chars": 6649,
+    "chars": 5901,
+    "rerank_calls": 0
+   }
+  },
+  {
+   "id": "110756877",
+   "case": "M/S Pranav Creatons Pvt Ltd vs M/S Shubhangi Saree Centre on 23 July, 2025",
+   "source_url": "https://indiankanoon.org/doc/110756877/",
+   "outcome": "dismissed",
+   "text_chars": 26974,
+   "expected_claimed": 1042481,
+   "expected_decree": 0,
+   "status": "ok",
+   "got_claimed": 0,
+   "got_decree": 0,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 107.0,
+   "usd": 0.00107,
+   "latency_ms": 22111,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": true,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [],
+   "reader": {
+    "kept": "16/36 passages",
+    "orig_chars": 26974,
+    "chars": 12359,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 17,
+      "score": 0.624
+     },
+     {
+      "idx": 5,
+      "score": 0.6953
+     },
+     {
+      "idx": 11,
+      "score": 0.0621
+     },
+     {
+      "idx": 6,
+      "score": 0.0397
+     },
+     {
+      "idx": 8,
+      "score": 0.0294
+     },
+     {
+      "idx": 31,
+      "score": 0.0112
+     },
+     {
+      "idx": 32,
+      "score": 0.0111
+     },
+     {
+      "idx": 4,
+      "score": 0.0104
+     },
+     {
+      "idx": 26,
+      "score": 0.0095
+     },
+     {
+      "idx": 10,
+      "score": 0.0093
+     }
+    ]
+   }
+  },
+  {
+   "id": "117055143",
+   "case": "Devi Karam Associates vs Vaishali on 6 August, 2025",
+   "source_url": "https://indiankanoon.org/doc/117055143/",
+   "outcome": "decreed_partial",
+   "text_chars": 46158,
+   "expected_claimed": 7509747,
+   "expected_decree": 6824039,
+   "status": "ok",
+   "got_claimed": 6824039,
+   "got_decree": 6824039,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 166.0,
+   "usd": 0.00166,
+   "latency_ms": 29884,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": true,
+    "unilateral_invoice_interest": true,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "OPENING-BALANCE",
+     "kind": "opening_balance",
+     "seller_amount": 7509747,
+     "buyer_amount": 7509747,
+     "date": null,
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Outstanding principal amount as per Statement of Account Ex.PW2/4, admitted by defendant in cross examination."
+    },
+    {
+     "id": "RET-ADJ",
+     "kind": "return",
+     "seller_amount": -685708,
+     "buyer_amount": -685708,
+     "date": null,
+     "against": [
+      "OPENING-BALANCE"
+     ],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Deduction for price of returned goods, short supplied goods, and non-receipt of goods (Rs.84,010.15 + Rs.50,894.06 + Rs.5,50,804) as proved on record."
+    }
+   ],
+   "reader": {
+    "kept": "18/61 passages",
+    "orig_chars": 46158,
+    "chars": 12484,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 23,
+      "score": 0.9963
+     },
+     {
+      "idx": 52,
+      "score": 0.9956
+     },
+     {
+      "idx": 29,
+      "score": 0.8743
+     },
+     {
+      "idx": 40,
+      "score": 0.8818
+     },
+     {
+      "idx": 14,
+      "score": 0.8585
+     },
+     {
+      "idx": 51,
+      "score": 0.8022
+     },
+     {
+      "idx": 3,
+      "score": 0.2516
+     },
+     {
+      "idx": 6,
+      "score": 0.2276
+     },
+     {
+      "idx": 49,
+      "score": 0.3767
+     },
+     {
+      "idx": 35,
+      "score": 0.1917
+     },
+     {
+      "idx": 22,
+      "score": 0.336
+     }
+    ]
+   }
+  },
+  {
+   "id": "127063393",
+   "case": "Star Human Sciences Pvt. Ltd vs Adinath Enterprises on 1 September, 2025",
+   "source_url": "https://indiankanoon.org/doc/127063393/",
+   "outcome": "decreed_partial",
+   "text_chars": 25427,
+   "expected_claimed": 491775,
+   "expected_decree": 433661,
+   "status": "ok",
+   "got_claimed": 0,
+   "got_decree": 0,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": -433661,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 109.0,
+   "usd": 0.00109,
+   "latency_ms": 6899,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": true,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [],
+   "reader": {
+    "kept": "20/34 passages",
+    "orig_chars": 25427,
+    "chars": 12504,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 5,
+      "score": 0.1682
+     },
+     {
+      "idx": 9,
+      "score": 0.2091
+     },
+     {
+      "idx": 4,
+      "score": 0.0364
+     },
+     {
+      "idx": 8,
+      "score": 0.0078
+     },
+     {
+      "idx": 3,
+      "score": 0.0007
+     },
+     {
+      "idx": 7,
+      "score": 0.0786
+     },
+     {
+      "idx": 23,
+      "score": 0.0663
+     },
+     {
+      "idx": 13,
+      "score": 0.0628
+     },
+     {
+      "idx": 22,
+      "score": 0.0583
+     },
+     {
+      "idx": 10,
+      "score": 0.0101
+     },
+     {
+      "idx": 29,
+      "score": 0.0042
+     },
+     {
+      "idx": 6,
+      "score": 0.0032
+     },
+     {
+      "idx": 17,
+      "score": 0.0002
+     }
+    ]
+   }
+  },
+  {
+   "id": "129570532",
+   "case": "Rajneesh Verma vs Sayed Haider Izhar on 12 February, 2026",
+   "source_url": "https://indiankanoon.org/doc/129570532/",
+   "outcome": "dismissed",
+   "text_chars": 52080,
+   "expected_claimed": 264209,
+   "expected_decree": 0,
+   "status": "ok",
+   "got_claimed": 0,
+   "got_decree": 0,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 113.0,
+   "usd": 0.00113,
+   "latency_ms": 21280,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": true,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [],
+   "reader": {
+    "kept": "17/66 passages",
+    "orig_chars": 52080,
+    "chars": 12556,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 56,
+      "score": 0.8034
+     },
+     {
+      "idx": 8,
+      "score": 0.1528
+     },
+     {
+      "idx": 17,
+      "score": 0.295
+     },
+     {
+      "idx": 45,
+      "score": 0.1375
+     },
+     {
+      "idx": 37,
+      "score": 0.1268
+     },
+     {
+      "idx": 40,
+      "score": 0.0922
+     },
+     {
+      "idx": 61,
+      "score": 0.0519
+     },
+     {
+      "idx": 30,
+      "score": 0.0468
+     },
+     {
+      "idx": 31,
+      "score": 0.0033
+     },
+     {
+      "idx": 33,
+      "score": 0.0015
+     }
+    ]
+   }
+  },
+  {
+   "id": "142925984",
+   "case": "Asahi Ropes Pvt. Ltd vs Siby Mining And Infrastructure Pvt. Ltd on 28 August, 2025",
+   "source_url": "https://indiankanoon.org/doc/142925984/",
+   "outcome": "decreed_partial",
+   "text_chars": 134772,
+   "expected_claimed": 611629,
+   "expected_decree": 171312,
+   "status": "ok",
+   "got_claimed": 0,
+   "got_decree": 0,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": -171312,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 110.0,
+   "usd": 0.0011,
+   "latency_ms": 12681,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": true,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [],
+   "reader": {
+    "kept": "20/162 passages",
+    "orig_chars": 134772,
+    "chars": 12574,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 145,
+      "score": 0.9591
+     },
+     {
+      "idx": 108,
+      "score": 0.9363
+     },
+     {
+      "idx": 152,
+      "score": 0.8549
+     },
+     {
+      "idx": 105,
+      "score": 0.8427
+     },
+     {
+      "idx": 150,
+      "score": 0.8029
+     },
+     {
+      "idx": 151,
+      "score": 0.7724
+     },
+     {
+      "idx": 154,
+      "score": 0.7665
+     },
+     {
+      "idx": 89,
+      "score": 0.7052
+     },
+     {
+      "idx": 78,
+      "score": 0.6854
+     },
+     {
+      "idx": 79,
+      "score": 0.6647
+     },
+     {
+      "idx": 14,
+      "score": 0.6433
+     },
+     {
+      "idx": 90,
+      "score": 0.5927
+     },
+     {
+      "idx": 48,
+      "score": 0.2822
+     },
+     {
+      "idx": 3,
+      "score": 0.0421
+     }
+    ]
+   }
+  },
+  {
+   "id": "143716003",
+   "case": "Kamini Bhatia Prop. Of M/S Mahima Herbs vs M/S Ratan Chandra Spices And Food ... on 3 December, 2024",
+   "source_url": "https://indiankanoon.org/doc/143716003/",
+   "outcome": "decreed_full",
+   "text_chars": 54235,
+   "expected_claimed": 577102,
+   "expected_decree": 577102,
+   "status": "ok",
+   "got_claimed": 577100,
+   "got_decree": 577100,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": -2,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 291.0,
+   "usd": 0.00291,
+   "latency_ms": 22086,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": true,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "INV-37",
+     "kind": "invoice",
+     "seller_amount": 70524,
+     "buyer_amount": 70524,
+     "date": "2019-06-03",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice no. 37 dated 03.06.2019 for Rs. 70,524/-, admitted by defendants."
+    },
+    {
+     "id": "INV-38",
+     "kind": "invoice",
+     "seller_amount": 174915,
+     "buyer_amount": 174915,
+     "date": "2019-06-04",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice no. 38 dated 04.06.2019 for Rs. 1,74,915/-, admitted by defendants."
+    },
+    {
+     "id": "INV-42",
+     "kind": "invoice",
+     "seller_amount": 181182,
+     "buyer_amount": 181182,
+     "date": "2019-06-15",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice no. 42 dated 15.06.2019 for Rs. 1,81,182/-, admitted by defendants."
+    },
+    {
+     "id": "INV-46",
+     "kind": "invoice",
+     "seller_amount": 567752,
+     "buyer_amount": 567752,
+     "date": "2019-07-04",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice no. 46 dated 04.07.2019 for Rs. 5,67,752/-, admitted by defendants."
+    },
+    {
+     "id": "RET-37-38",
+     "kind": "return",
+     "seller_amount": -117273,
+     "buyer_amount": -117273,
+     "date": "2019-06-06",
+     "against": [
+      "INV-37",
+      "INV-38"
+     ],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Return of goods worth Rs. 1,17,273/- against invoices 37 and 38 vide debit note dated 06.06.2019, admitted by defendants."
+    },
+    {
+     "id": "PAY-RTGS",
+     "kind": "payment",
+     "seller_amount": -300000,
+     "buyer_amount": -300000,
+     "date": null,
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Payment of Rs. 3,00,000/- made by defendants via RTGS, admitted by defendants."
+    }
+   ],
+   "reader": {
+    "kept": "21/70 passages",
+    "orig_chars": 54235,
+    "chars": 12440,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 60,
+      "score": 0.9731
+     },
+     {
+      "idx": 63,
+      "score": 0.9487
+     },
+     {
+      "idx": 38,
+      "score": 0.8686
+     },
+     {
+      "idx": 62,
+      "score": 0.8294
+     },
+     {
+      "idx": 19,
+      "score": 0.9279
+     },
+     {
+      "idx": 22,
+      "score": 0.9214
+     },
+     {
+      "idx": 21,
+      "score": 0.8517
+     },
+     {
+      "idx": 8,
+      "score": 0.6813
+     },
+     {
+      "idx": 24,
+      "score": 0.7742
+     },
+     {
+      "idx": 20,
+      "score": 0.7631
+     },
+     {
+      "idx": 23,
+      "score": 0.7588
+     },
+     {
+      "idx": 57,
+      "score": 0.4993
+     },
+     {
+      "idx": 64,
+      "score": 0.4279
+     },
+     {
+      "idx": 10,
+      "score": 0.0046
+     }
+    ]
+   }
+  },
+  {
+   "id": "149447064",
+   "case": "Op And Sons Traders Pvt. Ltd vs Shree Gopal Mundhra on 25 March, 2023",
+   "source_url": "https://indiankanoon.org/doc/149447064/",
+   "outcome": "decreed_full",
+   "text_chars": 29883,
+   "expected_claimed": 439475,
+   "expected_decree": 439475,
+   "status": "ok",
+   "got_claimed": 349475,
+   "got_decree": 212880,
+   "held_by_rule": 136595,
+   "in_dispute": 0,
+   "diff": -226595,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 312.0,
+   "usd": 0.00312,
+   "latency_ms": 25744,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "INV-2018-BATCH",
+     "kind": "invoice",
+     "seller_amount": 602880,
+     "buyer_amount": 602880,
+     "date": "2018-11-01..2018-11-15",
+     "against": [],
+     "proof": [
+      "buyer_admission",
+      "eway_bill_unrejected"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Total value of goods supplied against 9 invoices. Defendant admitted in cross-examination that goods worth Rs. 6,02,880/- were supplied. E-way bills and GRs exhibited."
+    },
+    {
+     "id": "PAY-2018-19",
+     "kind": "payment",
+     "seller_amount": -200000,
+     "buyer_amount": -200000,
+     "date": "2018-11-01..2019-04-22",
+     "against": [
+      "INV-2018-BATCH"
+     ],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Part payments received during 2018-19. Plaintiff stated Rs. 2 lacs paid. Defendant admitted business relations and part payments, though claimed higher cash payment which was rejected due to lack of proof."
+    },
+    {
+     "id": "PAY-2019-20",
+     "kind": "payment",
+     "seller_amount": -100000,
+     "buyer_amount": -100000,
+     "date": "2019-04-22..2020-12-31",
+     "against": [
+      "INV-2018-BATCH"
+     ],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Part payments received during 2019-20. Plaintiff stated Rs. 1 lakh paid. This includes the Rs. 50,000 NEFT on 22.04.2019 admitted by both parties."
+    },
+    {
+     "id": "INT-18PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 136595,
+     "buyer_amount": 0,
+     "date": "2019-05-01..2021-10-25",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest claimed to reach total decree of Rs. 4,39,475/- (Principal 3,02,880 + Interest 1,36,595). Court allowed 18% interest under Section 80 NI Act on the dishonoured cheque amount."
+    },
+    {
+     "id": "PAY-INTERREGNUM",
+     "kind": "payment",
+     "seller_amount": -90000,
+     "buyer_amount": -90000,
+     "date": "2021-11-27..2023-03-25",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Payments made during the pendency of the suit (Rs. 25,000 on 17.01.2023 and Rs. 50,000 by NEFT, plus potentially the earlier Rs. 15,000 or adjustment of the claimed Rs. 50,000 NEFT date discrepancy). Court ordered adjustment of Rs. 90,000/- paid during the interregnum."
+    }
+   ],
+   "reader": {
+    "kept": "15/37 passages",
+    "orig_chars": 29883,
+    "chars": 12495,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 6,
+      "score": 0.274
+     },
+     {
+      "idx": 3,
+      "score": 0.1192
+     },
+     {
+      "idx": 27,
+      "score": 0.0771
+     },
+     {
+      "idx": 33,
+      "score": 0.0497
+     },
+     {
+      "idx": 5,
+      "score": 0.0489
+     },
+     {
+      "idx": 4,
+      "score": 0.0324
+     },
+     {
+      "idx": 25,
+      "score": 0.0226
+     },
+     {
+      "idx": 23,
+      "score": 0.0193
+     },
+     {
+      "idx": 26,
+      "score": 0.0175
+     },
+     {
+      "idx": 20,
+      "score": 0.0002
+     }
+    ]
+   }
+  },
+  {
+   "id": "18904537",
+   "case": "Sh. Rajinder Singh vs Mr. Vikas Patel on 4 January, 2024",
+   "source_url": "https://indiankanoon.org/doc/18904537/",
+   "outcome": "dismissed",
+   "text_chars": 24203,
+   "expected_claimed": 658735,
+   "expected_decree": 0,
+   "status": "ok",
+   "got_claimed": 0,
+   "got_decree": 0,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 105.0,
+   "usd": 0.00105,
+   "latency_ms": 10789,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": true,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [],
+   "reader": {
+    "kept": "18/32 passages",
+    "orig_chars": 24203,
+    "chars": 12523,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 7,
+      "score": 0.0523
+     },
+     {
+      "idx": 5,
+      "score": 0.0263
+     },
+     {
+      "idx": 9,
+      "score": 0.0071
+     },
+     {
+      "idx": 15,
+      "score": 0.1413
+     },
+     {
+      "idx": 8,
+      "score": 0.1363
+     },
+     {
+      "idx": 6,
+      "score": 0.0418
+     },
+     {
+      "idx": 20,
+      "score": 0.0165
+     },
+     {
+      "idx": 16,
+      "score": 0.0118
+     },
+     {
+      "idx": 21,
+      "score": 0.0118
+     },
+     {
+      "idx": 18,
+      "score": 0.0104
+     },
+     {
+      "idx": 10,
+      "score": 0.005
+     },
+     {
+      "idx": 17,
+      "score": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "191150613",
+   "case": "Neel Gagan Petro Chem vs Rudra Enterprises on 30 April, 2026",
+   "source_url": "https://indiankanoon.org/doc/191150613/",
+   "outcome": "decreed_full",
+   "text_chars": 17006,
+   "expected_claimed": 341361,
+   "expected_decree": 341361,
+   "status": "ok",
+   "got_claimed": 341361,
+   "got_decree": 341361,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 142.0,
+   "usd": 0.00142,
+   "latency_ms": 13898,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "OPENING-BALANCE",
+     "kind": "opening_balance",
+     "seller_amount": 341361,
+     "buyer_amount": null,
+     "date": "2024-06-06",
+     "against": [],
+     "proof": [
+      "eway_bill_unrejected"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Net undisputed principal balance as per Ledger Account Ex.PW1/2, corroborated by tax invoices and e-way bills. The judgment notes that the underlying invoices (e.g., dated 2020-2021) are time-barred, but the court decreed the net balance based on the unchallenged ledger and corroborating evidence."
+    }
+   ],
+   "reader": {
+    "kept": "15/21 passages",
+    "orig_chars": 17006,
+    "chars": 12202,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 4,
+      "score": 0.3827
+     },
+     {
+      "idx": 10,
+      "score": 0.182
+     },
+     {
+      "idx": 16,
+      "score": 0.1108
+     },
+     {
+      "idx": 17,
+      "score": 0.0986
+     },
+     {
+      "idx": 15,
+      "score": 0.0315
+     },
+     {
+      "idx": 7,
+      "score": 0.0176
+     },
+     {
+      "idx": 3,
+      "score": 0.003
+     },
+     {
+      "idx": 14,
+      "score": 0.0023
+     },
+     {
+      "idx": 9,
+      "score": 0.0006
+     }
+    ]
+   }
+  },
+  {
+   "id": "19724369",
+   "case": "M/S Learning Links Publishing House ... vs Super Casettes Industries Ltd on 16 October, 2025",
+   "source_url": "https://indiankanoon.org/doc/19724369/",
+   "outcome": "decreed_partial",
+   "text_chars": 80969,
+   "expected_claimed": 2622200,
+   "expected_decree": 1250715,
+   "status": "ok",
+   "got_claimed": 0,
+   "got_decree": 0,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": -1250715,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 110.0,
+   "usd": 0.0011,
+   "latency_ms": 12076,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": true,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [],
+   "reader": {
+    "kept": "19/104 passages",
+    "orig_chars": 80969,
+    "chars": 12527,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 17,
+      "score": 0.5197
+     },
+     {
+      "idx": 65,
+      "score": 0.5072
+     },
+     {
+      "idx": 37,
+      "score": 0.4267
+     },
+     {
+      "idx": 26,
+      "score": 0.3976
+     },
+     {
+      "idx": 18,
+      "score": 0.2919
+     },
+     {
+      "idx": 11,
+      "score": 0.286
+     },
+     {
+      "idx": 7,
+      "score": 0.2556
+     },
+     {
+      "idx": 21,
+      "score": 0.2195
+     },
+     {
+      "idx": 10,
+      "score": 0.1856
+     },
+     {
+      "idx": 31,
+      "score": 0.092
+     },
+     {
+      "idx": 66,
+      "score": 0.0479
+     }
+    ]
+   }
+  },
+  {
+   "id": "21473125",
+   "case": "Dharma Nath Chaudhary vs Syed Mohammad Javed Akhtar on 19 March, 2025",
+   "source_url": "https://indiankanoon.org/doc/21473125/",
+   "outcome": "decreed_partial",
+   "text_chars": 18997,
+   "expected_claimed": 212286,
+   "expected_decree": 176905,
+   "status": "ok",
+   "got_claimed": 212286,
+   "got_decree": 176905,
+   "held_by_rule": 35381,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 167.0,
+   "usd": 0.00167,
+   "latency_ms": 15546,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": true,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "BALANCE-176905",
+     "kind": "opening_balance",
+     "seller_amount": 176905,
+     "buyer_amount": 176905,
+     "date": null,
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Net outstanding balance after adjustments for returned goods. Defendant admitted the amount in cross-examination and failed to prove the return of goods."
+    },
+    {
+     "id": "INT-24PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 35381,
+     "buyer_amount": 0,
+     "date": "2019-04-25..2020-01-24",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest claimed at 24% per annum. Defendant denied liability for interest, and the court found the rate excessive, awarding only 9% from the date of the suit."
+    }
+   ],
+   "reader": {
+    "kept": "17/25 passages",
+    "orig_chars": 18997,
+    "chars": 12374,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 20,
+      "score": 0.9871
+     },
+     {
+      "idx": 12,
+      "score": 0.9479
+     },
+     {
+      "idx": 7,
+      "score": 0.9929
+     },
+     {
+      "idx": 18,
+      "score": 0.9879
+     },
+     {
+      "idx": 5,
+      "score": 0.5909
+     },
+     {
+      "idx": 13,
+      "score": 0.5607
+     },
+     {
+      "idx": 6,
+      "score": 0.2356
+     },
+     {
+      "idx": 15,
+      "score": 0.194
+     },
+     {
+      "idx": 19,
+      "score": 0.1283
+     },
+     {
+      "idx": 4,
+      "score": 0.0035
+     }
+    ]
+   }
+  },
+  {
+   "id": "33647007",
+   "case": "M/S Apparel Lining And Textiles Pvt Ltd vs M/S Himatsingka Linens on 24 January, 2025",
+   "source_url": "https://indiankanoon.org/doc/33647007/",
+   "outcome": "dismissed",
+   "text_chars": 30089,
+   "expected_claimed": 2489409,
+   "expected_decree": 0,
+   "status": "ok",
+   "got_claimed": 0,
+   "got_decree": 0,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 106.0,
+   "usd": 0.00106,
+   "latency_ms": 8648,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": true,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [],
+   "reader": {
+    "kept": "23/50 passages",
+    "orig_chars": 30089,
+    "chars": 12422,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 21,
+      "score": 0.9628
+     },
+     {
+      "idx": 4,
+      "score": 0.8416
+     },
+     {
+      "idx": 34,
+      "score": 0.6567
+     },
+     {
+      "idx": 11,
+      "score": 0.5836
+     },
+     {
+      "idx": 44,
+      "score": 0.5736
+     },
+     {
+      "idx": 7,
+      "score": 0.438
+     },
+     {
+      "idx": 33,
+      "score": 0.1984
+     },
+     {
+      "idx": 3,
+      "score": 0.1418
+     },
+     {
+      "idx": 12,
+      "score": 0.1261
+     },
+     {
+      "idx": 29,
+      "score": 0.1104
+     },
+     {
+      "idx": 6,
+      "score": 0.0317
+     },
+     {
+      "idx": 27,
+      "score": 0.021
+     },
+     {
+      "idx": 15,
+      "score": 0.0117
+     },
+     {
+      "idx": 14,
+      "score": 0.0049
+     },
+     {
+      "idx": 43,
+      "score": 0.003
+     },
+     {
+      "idx": 45,
+      "score": 0.0004
+     }
+    ]
+   }
+  },
+  {
+   "id": "51606044",
+   "case": "Suresh Jain vs Rahul Gupta on 9 December, 2025",
+   "source_url": "https://indiankanoon.org/doc/51606044/",
+   "outcome": "decreed_full",
+   "text_chars": 64534,
+   "expected_claimed": 1024323,
+   "expected_decree": 1024323,
+   "status": "ok",
+   "got_claimed": 1577457,
+   "got_decree": 1024323,
+   "held_by_rule": 553134,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 415.0,
+   "usd": 0.00415,
+   "latency_ms": 53031,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": true,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "INV-GST63-2021-22",
+     "kind": "invoice",
+     "seller_amount": 109715,
+     "buyer_amount": 109715,
+     "date": "2021-09-06",
+     "against": [],
+     "proof": [
+      "buyer_gst_return"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Tax invoice for Rayon 140GM Dyed. Proved by GSTR-2B ITC availed by defendant."
+    },
+    {
+     "id": "INV-GST64-2021-22",
+     "kind": "invoice",
+     "seller_amount": 153936,
+     "buyer_amount": 153936,
+     "date": "2021-09-08",
+     "against": [],
+     "proof": [
+      "buyer_gst_return"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Tax invoice for Rayon 140GM Dyed. Proved by GSTR-2B ITC availed by defendant."
+    },
+    {
+     "id": "INV-GST67-2021-22",
+     "kind": "invoice",
+     "seller_amount": 158110,
+     "buyer_amount": 158110,
+     "date": "2021-09-11",
+     "against": [],
+     "proof": [
+      "buyer_gst_return"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Tax invoice for Rayon 140GM Dyed. Proved by GSTR-2B ITC availed by defendant."
+    },
+    {
+     "id": "INV-GST71-2021-22",
+     "kind": "invoice",
+     "seller_amount": 135086,
+     "buyer_amount": 135086,
+     "date": "2021-09-14",
+     "against": [],
+     "proof": [
+      "buyer_gst_return"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Tax invoice for Rayon 140GM Dyed. Proved by GSTR-2B ITC availed by defendant."
+    },
+    {
+     "id": "INV-GST73-2021-22",
+     "kind": "invoice",
+     "seller_amount": 137432,
+     "buyer_amount": 137432,
+     "date": "2021-09-16",
+     "against": [],
+     "proof": [
+      "buyer_gst_return"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Tax invoice for Rayon 140GM Dyed. Proved by GSTR-2B ITC availed by defendant."
+    },
+    {
+     "id": "INV-GST77-2021-22",
+     "kind": "invoice",
+     "seller_amount": 86379,
+     "buyer_amount": 86379,
+     "date": "2021-09-18",
+     "against": [],
+     "proof": [
+      "buyer_gst_return"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Tax invoice for Rayon 140GM Dyed. Proved by GSTR-2B ITC availed by defendant."
+    },
+    {
+     "id": "INV-GST80-2021-22",
+     "kind": "invoice",
+     "seller_amount": 153495,
+     "buyer_amount": 153495,
+     "date": "2021-09-22",
+     "against": [],
+     "proof": [
+      "buyer_gst_return"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Tax invoice for Rayon 140GM Dyed. Proved by GSTR-2B ITC availed by defendant."
+    },
+    {
+     "id": "INV-GST82-2021-22",
+     "kind": "invoice",
+     "seller_amount": 115170,
+     "buyer_amount": 115170,
+     "date": "2021-09-25",
+     "against": [],
+     "proof": [
+      "buyer_gst_return"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Tax invoice for Rayon 140GM Dyed. Proved by GSTR-2B ITC availed by defendant."
+    },
+    {
+     "id": "PAY-25000-2021",
+     "kind": "payment",
+     "seller_amount": -25000,
+     "buyer_amount": -25000,
+     "date": "2021-11-25",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Bank transfer of Rs. 25,000 to plaintiff's son. Admitted by defendant in reply-notice as part payment."
+    },
+    {
+     "id": "INT-18PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 553134,
+     "buyer_amount": 0,
+     "date": "2021-11-26..2024-11-25",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest claimed at 18% p.a. Disallowed by court due to lack of bilateral agreement; unilateral invoice stipulation rejected."
+    }
+   ],
+   "reader": {
+    "kept": "18/86 passages",
+    "orig_chars": 64534,
+    "chars": 11133,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 66,
+      "score": 0.9542
+     },
+     {
+      "idx": 71,
+      "score": 0.9541
+     },
+     {
+      "idx": 65,
+      "score": 0.5594
+     },
+     {
+      "idx": 26,
+      "score": 0.5332
+     },
+     {
+      "idx": 36,
+      "score": 0.5023
+     },
+     {
+      "idx": 70,
+      "score": 0.4383
+     },
+     {
+      "idx": 77,
+      "score": 0.4175
+     },
+     {
+      "idx": 11,
+      "score": 0.3607
+     },
+     {
+      "idx": 19,
+      "score": 0.3323
+     },
+     {
+      "idx": 79,
+      "score": 0.2547
+     },
+     {
+      "idx": 20,
+      "score": 0.0005
+     }
+    ],
+    "retried_for_context": true
+   }
+  },
+  {
+   "id": "69530700",
+   "case": "M/S Seato Engineers vs M/S S S Enterprises on 14 October, 2023",
+   "source_url": "https://indiankanoon.org/doc/69530700/",
+   "outcome": "decreed_full",
+   "text_chars": 10907,
+   "expected_claimed": 1742339,
+   "expected_decree": 1742339,
+   "status": "ok",
+   "got_claimed": 3156829,
+   "got_decree": 0,
+   "held_by_rule": 3156829,
+   "in_dispute": 0,
+   "diff": -1742339,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 234.0,
+   "usd": 0.00234,
+   "latency_ms": 41159,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": true,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "INV-381",
+     "kind": "invoice",
+     "seller_amount": 157590,
+     "buyer_amount": null,
+     "date": "2016-08-17",
+     "against": [],
+     "proof": [],
+     "time_barred": true,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 381 for LPG Gas Stoves. Held time-barred as limitation expired on 17.08.2019, prior to suit filing on 18.12.2020."
+    },
+    {
+     "id": "INV-385",
+     "kind": "invoice",
+     "seller_amount": 831229,
+     "buyer_amount": null,
+     "date": "2016-09-10",
+     "against": [],
+     "proof": [],
+     "time_barred": true,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 385 for LPG Gas Stoves. Held time-barred as limitation expired on 10.09.2019, prior to suit filing on 18.12.2020."
+    },
+    {
+     "id": "INV-392",
+     "kind": "invoice",
+     "seller_amount": 627300,
+     "buyer_amount": null,
+     "date": "2017-01-24",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 392 for LPG Gas Stoves. Held within limitation due to extension for pre-litigation mediation and suspension of limitation period."
+    },
+    {
+     "id": "INV-394",
+     "kind": "invoice",
+     "seller_amount": 913410,
+     "buyer_amount": null,
+     "date": "2017-02-21",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 394 for LPG Gas Stoves. Held within limitation due to extension for pre-litigation mediation and suspension of limitation period."
+    },
+    {
+     "id": "INV-395",
+     "kind": "invoice",
+     "seller_amount": 627300,
+     "buyer_amount": null,
+     "date": "2017-03-11",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 395 for LPG Gas Stoves. Held within limitation due to extension for pre-litigation mediation and suspension of limitation period."
+    }
+   ],
+   "reader": {
+    "kept": "all",
+    "orig_chars": 10907,
+    "chars": 9914,
+    "rerank_calls": 0
+   }
+  },
+  {
+   "id": "72540677",
+   "case": "Yokohama India Private Limited vs M/S Balaji Tyre Plaza on 14 August, 2026",
+   "source_url": "https://indiankanoon.org/doc/72540677/",
+   "outcome": "decreed_full",
+   "text_chars": 68184,
+   "expected_claimed": 4916937,
+   "expected_decree": 4916937,
+   "status": "ok",
+   "got_claimed": 4916937,
+   "got_decree": 4916937,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 180.0,
+   "usd": 0.0018,
+   "latency_ms": 33621,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": true,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "INVOICES-43-ADMITTED",
+     "kind": "invoice",
+     "seller_amount": 4916937,
+     "buyer_amount": 4916937,
+     "date": null,
+     "against": [],
+     "proof": [
+      "buyer_admission",
+      "eway_bill_unrejected"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "43 invoices admitted by defendant during cross-examination; supported by E-Way Bills and ledger."
+    },
+    {
+     "id": "INVOICES-11-DISPUTED",
+     "kind": "invoice",
+     "seller_amount": 0,
+     "buyer_amount": 0,
+     "date": null,
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "11 invoices disputed by defendant; court found plaintiff's claim for total Rs. 49,16,937/- proved, implying these are included in the admitted total or the dispute was rejected without separate quantification in the decree."
+    },
+    {
+     "id": "INT-18PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 0,
+     "buyer_amount": 0,
+     "date": null,
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest @18% claimed by plaintiff; court awarded only 9% from date of suit, so pre-suit interest is not part of the principal recovery ledger."
+    }
+   ],
+   "reader": {
+    "kept": "18/92 passages",
+    "orig_chars": 68184,
+    "chars": 12564,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 86,
+      "score": 0.8115
+     },
+     {
+      "idx": 71,
+      "score": 0.6354
+     },
+     {
+      "idx": 75,
+      "score": 0.7809
+     },
+     {
+      "idx": 74,
+      "score": 0.4436
+     },
+     {
+      "idx": 35,
+      "score": 0.3549
+     },
+     {
+      "idx": 36,
+      "score": 0.3819
+     },
+     {
+      "idx": 3,
+      "score": 0.1919
+     },
+     {
+      "idx": 39,
+      "score": 0.146
+     },
+     {
+      "idx": 63,
+      "score": 0.2486
+     },
+     {
+      "idx": 6,
+      "score": 0.2376
+     },
+     {
+      "idx": 13,
+      "score": 0.0044
+     },
+     {
+      "idx": 8,
+      "score": 0.0001
+     }
+    ]
+   }
+  },
+  {
+   "id": "75163195",
+   "case": "Sanjay Agarwal vs Shoaib Khan Alias Chotu on 17 April, 2025",
+   "source_url": "https://indiankanoon.org/doc/75163195/",
+   "outcome": "decreed_partial_parties",
+   "text_chars": 19466,
+   "expected_claimed": 281243,
+   "expected_decree": 281243,
+   "status": "ok",
+   "got_claimed": 281243,
+   "got_decree": 281243,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 128.0,
+   "usd": 0.00128,
+   "latency_ms": 13150,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "OUTSTANDING-BALANCE",
+     "kind": "opening_balance",
+     "seller_amount": 281243,
+     "buyer_amount": 281243,
+     "date": null,
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Statement of account showing outstanding amount of Rs. 2,81,243. Defendant admitted supply of goods against invoices in Written Statement, and the running account nature of the transaction was not denied."
+    }
+   ],
+   "reader": {
+    "kept": "18/25 passages",
+    "orig_chars": 19466,
+    "chars": 12300,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 13,
+      "score": 0.554
+     },
+     {
+      "idx": 15,
+      "score": 0.4426
+     },
+     {
+      "idx": 3,
+      "score": 0.0186
+     },
+     {
+      "idx": 4,
+      "score": 0.0015
+     },
+     {
+      "idx": 9,
+      "score": 0.0011
+     },
+     {
+      "idx": 14,
+      "score": 0.0513
+     },
+     {
+      "idx": 2,
+      "score": 0.0025
+     },
+     {
+      "idx": 12,
+      "score": 0.0012
+     },
+     {
+      "idx": 16,
+      "score": 0.0004
+     },
+     {
+      "idx": 19,
+      "score": 0.0004
+     },
+     {
+      "idx": 6,
+      "score": 0.0002
+     },
+     {
+      "idx": 5,
+      "score": 0.0001
+     }
+    ]
+   }
+  },
+  {
+   "id": "76202348",
+   "case": "M/S Unique International vs Dr. Kawaldeep Dham on 11 April, 2026",
+   "source_url": "https://indiankanoon.org/doc/76202348/",
+   "outcome": "decreed_partial",
+   "text_chars": 41200,
+   "expected_claimed": 550000,
+   "expected_decree": 450000,
+   "status": "ok",
+   "got_claimed": 870750,
+   "got_decree": 450000,
+   "held_by_rule": 420750,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 211.0,
+   "usd": 0.00211,
+   "latency_ms": 32902,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": true,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "INV-UI/20-21/2078",
+     "kind": "invoice",
+     "seller_amount": 1500000,
+     "buyer_amount": 1500000,
+     "date": "2020-10-10",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice for HF X-ray Machine with DR table. Defendant admitted delivery of all goods in cross-examination."
+    },
+    {
+     "id": "PAY-950K",
+     "kind": "payment",
+     "seller_amount": -950000,
+     "buyer_amount": -950000,
+     "date": null,
+     "against": [
+      "INV-UI/20-21/2078"
+     ],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Staggered payments made by defendant as reflected in the ledger account."
+    },
+    {
+     "id": "ADV-100K",
+     "kind": "payment",
+     "seller_amount": -100000,
+     "buyer_amount": -100000,
+     "date": null,
+     "against": [
+      "INV-UI/20-21/2078"
+     ],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Advance payment of Rs. 1,00,000/- which the court held ought to be deducted from the outstanding amount."
+    },
+    {
+     "id": "INT-18PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 420750,
+     "buyer_amount": 0,
+     "date": null,
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest claimed by plaintiff at 18% per annum. Court awarded interest at 7.5% per annum instead."
+    }
+   ],
+   "reader": {
+    "kept": "15/50 passages",
+    "orig_chars": 41200,
+    "chars": 12521,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 44,
+      "score": 0.7914
+     },
+     {
+      "idx": 26,
+      "score": 0.7136
+     },
+     {
+      "idx": 39,
+      "score": 0.346
+     },
+     {
+      "idx": 43,
+      "score": 0.2504
+     },
+     {
+      "idx": 41,
+      "score": 0.2334
+     },
+     {
+      "idx": 4,
+      "score": 0.1725
+     },
+     {
+      "idx": 18,
+      "score": 0.1061
+     },
+     {
+      "idx": 45,
+      "score": 0.0748
+     },
+     {
+      "idx": 33,
+      "score": 0.1785
+     }
+    ]
+   }
+  },
+  {
+   "id": "89084917",
+   "case": "M/S U S Sales Agency vs Amit Gupta on 14 February, 2025",
+   "source_url": "https://indiankanoon.org/doc/89084917/",
+   "outcome": "decreed_full",
+   "text_chars": 8731,
+   "expected_claimed": 69651,
+   "expected_decree": 69651,
+   "status": "ok",
+   "got_claimed": 151351,
+   "got_decree": 63900,
+   "held_by_rule": 87451,
+   "in_dispute": 0,
+   "diff": -5751,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 175.0,
+   "usd": 0.00175,
+   "latency_ms": 33176,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "INV-6660",
+     "kind": "invoice",
+     "seller_amount": 81700,
+     "buyer_amount": null,
+     "date": "2018-03-03",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice no. 6660 dated 03.03.2018 for Rs. 81,700/- cited as an example of supply; part of the running account."
+    },
+    {
+     "id": "OPENING-BALANCE",
+     "kind": "opening_balance",
+     "seller_amount": 63900,
+     "buyer_amount": null,
+     "date": "2023-07-31",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Outstanding balance of Rs. 63,900/- as per statement of account till 31.07.2023. Liability acknowledged by defendant (Ex.PW1/5 Receipt) and uncontroverted in ex-parte proceedings."
+    },
+    {
+     "id": "INT-12PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 5751,
+     "buyer_amount": null,
+     "date": "2022-12-28..2023-09-28",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest @ 12% p.a. from 28.12.2022 to 28.09.2023 claimed as Rs. 5,751/-."
+    }
+   ],
+   "reader": {
+    "kept": "all",
+    "orig_chars": 8731,
+    "chars": 8190,
+    "rerank_calls": 0
+   }
+  },
+  {
+   "id": "93565074",
+   "case": "Prakash Brothers vs M/S Shree Radhey Krishna Sales Through ... on 28 March, 2025",
+   "source_url": "https://indiankanoon.org/doc/93565074/",
+   "outcome": "decreed_full",
+   "text_chars": 58159,
+   "expected_claimed": 2432700,
+   "expected_decree": 2432700,
+   "status": "ok",
+   "got_claimed": 3746358,
+   "got_decree": 2432700,
+   "held_by_rule": 1313658,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 171.0,
+   "usd": 0.00171,
+   "latency_ms": 31946,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "OPENING-BALANCE",
+     "kind": "opening_balance",
+     "seller_amount": 2432700,
+     "buyer_amount": 2432700,
+     "date": "2018-03-31",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Admitted outstanding principal balance as on 31.03.2018, net of prior part payments including Rs. 50,000 paid on 29.05.2017."
+    },
+    {
+     "id": "INT-18PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 1313658,
+     "buyer_amount": 0,
+     "date": null,
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest claimed at 18% per annum. The court noted the invoices contained a unilateral 24% interest clause which was held invalid, and the buyer did not admit this specific interest amount."
+    }
+   ],
+   "reader": {
+    "kept": "16/77 passages",
+    "orig_chars": 58159,
+    "chars": 12536,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 72,
+      "score": 0.9978
+     },
+     {
+      "idx": 73,
+      "score": 0.554
+     },
+     {
+      "idx": 6,
+      "score": 0.0943
+     },
+     {
+      "idx": 7,
+      "score": 0.0641
+     },
+     {
+      "idx": 64,
+      "score": 0.0125
+     },
+     {
+      "idx": 24,
+      "score": 0.01
+     },
+     {
+      "idx": 5,
+      "score": 0.0042
+     },
+     {
+      "idx": 63,
+      "score": 0.0024
+     },
+     {
+      "idx": 29,
+      "score": 0.0002
+     },
+     {
+      "idx": 23,
+      "score": 0.0001
+     },
+     {
+      "idx": 25,
+      "score": 0.0
+     }
+    ]
+   }
+  }
+ ]
+}

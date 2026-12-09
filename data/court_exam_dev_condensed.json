@@ -1,0 +1,1171 @@
+{
+ "split": "dev",
+ "reader": "condensed",
+ "generated_at": "2026-12-09T12:39:11+00:00",
+ "answer_key_sha256": "1f5f55db8183a3e001b08cb7d94c7ea2a5d2e728648abc554128ba28cee3149b",
+ "answer_key_labelled_at": "dev set (labels from data/real/cases)",
+ "n_cases": 10,
+ "n_errors": 0,
+ "decree_exact": 9,
+ "claimed_exact": 6,
+ "by_outcome": {
+  "dev": {
+   "n": 10,
+   "exact": 9
+  }
+ },
+ "total_usd": 0.0201,
+ "rows": [
+  {
+   "id": "hnh_escorts_garments_v_half_shadow_films_2026",
+   "case": "M/s H.N.H. Escorts Garments v. M/s Half Shadow Films",
+   "source_url": "https://indiankanoon.org/doc/65808375/",
+   "outcome": "dev",
+   "text_chars": 21471,
+   "expected_claimed": 3240000,
+   "expected_decree": 0,
+   "status": "ok",
+   "got_claimed": 0,
+   "got_decree": 0,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 137.0,
+   "usd": 0.00137,
+   "latency_ms": 17620,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": true,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [],
+   "reader": {
+    "kept": "16/25 passages",
+    "orig_chars": 21471,
+    "chars": 12507,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 14,
+      "score": 0.7546
+     },
+     {
+      "idx": 19,
+      "score": 0.1783
+     },
+     {
+      "idx": 11,
+      "score": 0.1028
+     },
+     {
+      "idx": 16,
+      "score": 0.1002
+     },
+     {
+      "idx": 6,
+      "score": 0.099
+     },
+     {
+      "idx": 17,
+      "score": 0.0499
+     },
+     {
+      "idx": 13,
+      "score": 0.0346
+     },
+     {
+      "idx": 15,
+      "score": 0.0316
+     },
+     {
+      "idx": 3,
+      "score": 0.0259
+     },
+     {
+      "idx": 18,
+      "score": 0.0085
+     }
+    ]
+   }
+  },
+  {
+   "id": "rani_sarees_v_prem_kumar_2025",
+   "case": "Rani Sarees Pvt Ltd v. Prem Kumar (prop. Punam Suit Mahal, Patna)",
+   "source_url": "https://indiankanoon.org/doc/163267754/",
+   "outcome": "dev",
+   "text_chars": 30643,
+   "expected_claimed": 448871,
+   "expected_decree": 282191,
+   "status": "ok",
+   "got_claimed": 282191,
+   "got_decree": 282191,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 145.0,
+   "usd": 0.00145,
+   "latency_ms": 50475,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": true,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "OPENING-BALANCE",
+     "kind": "opening_balance",
+     "seller_amount": 282191,
+     "buyer_amount": null,
+     "date": null,
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Net undisputed opening balance of Rs. 2,82,191/- after accounting for prior payments and credit notes, as determined by the court."
+    }
+   ],
+   "reader": {
+    "kept": "16/39 passages",
+    "orig_chars": 30643,
+    "chars": 12335,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 34,
+      "score": 0.9983
+     },
+     {
+      "idx": 7,
+      "score": 0.9737
+     },
+     {
+      "idx": 2,
+      "score": 0.9532
+     },
+     {
+      "idx": 3,
+      "score": 0.4272
+     },
+     {
+      "idx": 16,
+      "score": 0.4164
+     },
+     {
+      "idx": 17,
+      "score": 0.3586
+     },
+     {
+      "idx": 24,
+      "score": 0.1778
+     },
+     {
+      "idx": 23,
+      "score": 0.2811
+     },
+     {
+      "idx": 11,
+      "score": 0.0413
+     },
+     {
+      "idx": 8,
+      "score": 0.0077
+     }
+    ]
+   }
+  },
+  {
+   "id": "ravi_kumar_aggarwal_v_taruna_bansal_2025",
+   "case": "Ravi Kumar Aggarwal (prop. M/s Calcutta Sarees) v. Taruna Bansal (prop. M/s Taruna Textiles)",
+   "source_url": "https://indiankanoon.org/doc/15734334/",
+   "outcome": "dev",
+   "text_chars": 20111,
+   "expected_claimed": 2412443,
+   "expected_decree": 2110742,
+   "status": "ok",
+   "got_claimed": 2412443,
+   "got_decree": 2110742,
+   "held_by_rule": 301701,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 232.0,
+   "usd": 0.00232,
+   "latency_ms": 50856,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": true,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "INV-2024-01",
+     "kind": "invoice",
+     "seller_amount": 2110742,
+     "buyer_amount": null,
+     "date": "2024-01-11..2024-02-13",
+     "against": [],
+     "proof": [
+      "buyer_gst_return",
+      "buyer_signed_receipt",
+      "eway_bill_unrejected"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Five invoices issued between 11.01.2024 and 13.02.2024 totaling Rs. 21,10,742/-. Invoices bear 'Received, Taruna Textiles' stamp and signature. E-way bills and GSTR-2B/2A returns prove the transaction."
+    },
+    {
+     "id": "INT-24PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 301701,
+     "buyer_amount": null,
+     "date": null,
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest claimed by plaintiff @24% p.a. calculated to reach the total claim of Rs. 24,12,443/- (Rs. 21,10,742 principal + Rs. 3,01,701 interest). Court awarded interest @9% w.e.f. 01.04.2024 instead."
+    }
+   ],
+   "reader": {
+    "kept": "21/30 passages",
+    "orig_chars": 20111,
+    "chars": 12518,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 21,
+      "score": 0.4055
+     },
+     {
+      "idx": 4,
+      "score": 0.18
+     },
+     {
+      "idx": 8,
+      "score": 0.0515
+     },
+     {
+      "idx": 15,
+      "score": 0.0043
+     },
+     {
+      "idx": 3,
+      "score": 0.0015
+     },
+     {
+      "idx": 19,
+      "score": 0.1087
+     },
+     {
+      "idx": 12,
+      "score": 0.0427
+     },
+     {
+      "idx": 17,
+      "score": 0.022
+     },
+     {
+      "idx": 24,
+      "score": 0.0102
+     },
+     {
+      "idx": 10,
+      "score": 0.0058
+     },
+     {
+      "idx": 9,
+      "score": 0.0044
+     },
+     {
+      "idx": 14,
+      "score": 0.002
+     },
+     {
+      "idx": 6,
+      "score": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "reeta_agarwal_v_jatinder_gupta_2025",
+   "case": "Reeta Agarwal (prop. M/s Rachna Sarees) v. Jatinder Gupta (prop. M/s Royal Exports)",
+   "source_url": "https://indiankanoon.org/doc/184185757/",
+   "outcome": "dev",
+   "text_chars": 42385,
+   "expected_claimed": 414889,
+   "expected_decree": 118559,
+   "status": "ok",
+   "got_claimed": 588002,
+   "got_decree": 0,
+   "held_by_rule": 118559,
+   "in_dispute": 469443,
+   "diff": -118559,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 225.0,
+   "usd": 0.00225,
+   "latency_ms": 49918,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": true,
+    "limitation_time_barred": true,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "OPENING-BALANCE",
+     "kind": "opening_balance",
+     "seller_amount": 469443,
+     "buyer_amount": 0,
+     "date": "2018-04-01",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Opening balance as on 01.04.2018. Defendant specifically denied the execution of the balance confirmation dated 31.03.2018 in his written statement."
+    },
+    {
+     "id": "INV-TIME-BARRED",
+     "kind": "invoice",
+     "seller_amount": 151759,
+     "buyer_amount": 0,
+     "date": null,
+     "against": [],
+     "proof": [],
+     "time_barred": true,
+     "unsubstantiated_defect": false,
+     "note": "Aggregate amount of invoices falling within the limitation period, as determined by the court after excluding time-barred claims."
+    },
+    {
+     "id": "RET-13200",
+     "kind": "return",
+     "seller_amount": -13200,
+     "buyer_amount": -13200,
+     "date": "2016-03-22",
+     "against": [
+      "INV-TIME-BARRED"
+     ],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Credit entry for returned goods dated 22.03.2016. The corresponding invoice dated 24.05.2014 was not produced and was held time-barred, so the return credit is deducted from the recoverable amount."
+    },
+    {
+     "id": "S138-PAYMENT",
+     "kind": "payment",
+     "seller_amount": -20000,
+     "buyer_amount": -20000,
+     "date": null,
+     "against": [
+      "INV-TIME-BARRED"
+     ],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Principal portion of Rs. 20,000 paid via two cheques (Nos. 155086 & 155087) in the Section 138 NI Act proceedings. The additional Rs. 5,000 was treated as litigation costs and not deducted."
+    }
+   ],
+   "reader": {
+    "kept": "16/55 passages",
+    "orig_chars": 42385,
+    "chars": 12524,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 49,
+      "score": 0.9947
+     },
+     {
+      "idx": 47,
+      "score": 0.9762
+     },
+     {
+      "idx": 42,
+      "score": 0.9727
+     },
+     {
+      "idx": 52,
+      "score": 0.9008
+     },
+     {
+      "idx": 43,
+      "score": 0.6445
+     },
+     {
+      "idx": 50,
+      "score": 0.6102
+     },
+     {
+      "idx": 18,
+      "score": 0.4206
+     },
+     {
+      "idx": 8,
+      "score": 0.3969
+     },
+     {
+      "idx": 38,
+      "score": 0.3777
+     },
+     {
+      "idx": 48,
+      "score": 0.2108
+     },
+     {
+      "idx": 3,
+      "score": 0.0483
+     }
+    ]
+   }
+  },
+  {
+   "id": "samunder_saree_v_jannat_2025",
+   "case": "Samunder Saree Centre v. M/s Jannat (The Wedding Mall)",
+   "source_url": "https://indiankanoon.org/doc/86671684/",
+   "outcome": "dev",
+   "text_chars": 20792,
+   "expected_claimed": 484752,
+   "expected_decree": 398238,
+   "status": "ok",
+   "got_claimed": 484752,
+   "got_decree": 398238,
+   "held_by_rule": 86514,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 159.0,
+   "usd": 0.00159,
+   "latency_ms": 36037,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": true,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "OPENING-BALANCE",
+     "kind": "opening_balance",
+     "seller_amount": 398238,
+     "buyer_amount": null,
+     "date": "2021-03-20",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Debit balance as on 20.03.2021. Deemed admitted as defendant did not file Written Statement and pleadings remained uncontroverted."
+    },
+    {
+     "id": "DDH14002",
+     "kind": "invoice",
+     "seller_amount": 86514,
+     "buyer_amount": null,
+     "date": "2018-07-19",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice not proved. No delivery proof (bilty/receipt) established. Deducted from total claim in relief."
+    }
+   ],
+   "reader": {
+    "kept": "20/30 passages",
+    "orig_chars": 20792,
+    "chars": 12547,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 22,
+      "score": 0.8725
+     },
+     {
+      "idx": 9,
+      "score": 0.8667
+     },
+     {
+      "idx": 4,
+      "score": 0.4006
+     },
+     {
+      "idx": 7,
+      "score": 0.4097
+     },
+     {
+      "idx": 5,
+      "score": 0.0144
+     },
+     {
+      "idx": 3,
+      "score": 0.0072
+     },
+     {
+      "idx": 13,
+      "score": 0.0539
+     },
+     {
+      "idx": 6,
+      "score": 0.0145
+     },
+     {
+      "idx": 11,
+      "score": 0.011
+     },
+     {
+      "idx": 23,
+      "score": 0.0037
+     },
+     {
+      "idx": 24,
+      "score": 0.0019
+     },
+     {
+      "idx": 10,
+      "score": 0.0016
+     },
+     {
+      "idx": 25,
+      "score": 0.0002
+     }
+    ]
+   }
+  },
+  {
+   "id": "sanjeela_fashions_v_taruna_bansal_2025",
+   "case": "Sanjeela Fashions Pvt Ltd v. Taruna Bansal (prop. M/s Taruna Textiles)",
+   "source_url": "https://indiankanoon.org/doc/83279807/",
+   "outcome": "dev",
+   "text_chars": 39804,
+   "expected_claimed": 1557406,
+   "expected_decree": 0,
+   "status": "ok",
+   "got_claimed": 0,
+   "got_decree": 0,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 101.0,
+   "usd": 0.00101,
+   "latency_ms": 5742,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": true,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [],
+   "reader": {
+    "kept": "16/48 passages",
+    "orig_chars": 39804,
+    "chars": 12441,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 10,
+      "score": 0.3111
+     },
+     {
+      "idx": 29,
+      "score": 0.2267
+     },
+     {
+      "idx": 6,
+      "score": 0.1202
+     },
+     {
+      "idx": 26,
+      "score": 0.1158
+     },
+     {
+      "idx": 28,
+      "score": 0.0566
+     },
+     {
+      "idx": 27,
+      "score": 0.0382
+     },
+     {
+      "idx": 7,
+      "score": 0.0213
+     },
+     {
+      "idx": 8,
+      "score": 0.0148
+     },
+     {
+      "idx": 3,
+      "score": 0.0057
+     }
+    ]
+   }
+  },
+  {
+   "id": "shiv_kumar_gandhi_v_pranay_jain_2025",
+   "case": "Shiv Kumar Gandhi (prop. M/s Multan Cap House) v. Pranay Jain (prop. Navkar Readymades)",
+   "source_url": "https://indiankanoon.org/doc/62268061/",
+   "outcome": "dev",
+   "text_chars": 35643,
+   "expected_claimed": 281075,
+   "expected_decree": 184613,
+   "status": "ok",
+   "got_claimed": 281075,
+   "got_decree": 184613,
+   "held_by_rule": 96462,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 296.0,
+   "usd": 0.00296,
+   "latency_ms": 22737,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": true,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": true,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "MCH/2022-23/162",
+     "kind": "invoice",
+     "seller_amount": 292387,
+     "buyer_amount": 292387,
+     "date": "2022-10-28",
+     "against": [],
+     "proof": [
+      "buyer_admission",
+      "eway_bill_unrejected"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice for jackets supplied to defendant. Admitted by defendant in Affidavit of Admission/Denial and Written Statement. E-way bills admitted."
+    },
+    {
+     "id": "MCH/2022-23/163",
+     "kind": "invoice",
+     "seller_amount": 292226,
+     "buyer_amount": 292226,
+     "date": "2022-10-28",
+     "against": [],
+     "proof": [
+      "buyer_admission",
+      "eway_bill_unrejected"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice for jackets supplied to defendant. Admitted by defendant in Affidavit of Admission/Denial and Written Statement. E-way bills admitted."
+    },
+    {
+     "id": "CN-184613",
+     "kind": "credit_note",
+     "seller_amount": 0,
+     "buyer_amount": -184613,
+     "date": null,
+     "against": [
+      "MCH/2022-23/162",
+      "MCH/2022-23/163"
+     ],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": true,
+     "note": "Defendant claimed credit note of Rs. 1,84,613/- for defective/inferior quality goods based on alleged assurance by plaintiff's AR. Court held defendant failed to prove defect/rejection under Section 42 Sale of Goods Act; claim rejected."
+    },
+    {
+     "id": "PAY-400000",
+     "kind": "payment",
+     "seller_amount": -400000,
+     "buyer_amount": -400000,
+     "date": "2024-05-30",
+     "against": [
+      "MCH/2022-23/162",
+      "MCH/2022-23/163"
+     ],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Defendant admitted liability of Rs. 4,00,000/- and deposited this amount in court as per conditional leave to defend order. Court accepted this as payment towards the principal."
+    },
+    {
+     "id": "INT-18PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 96462,
+     "buyer_amount": 0,
+     "date": "2022-10-28..2023-10-27",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest claimed at 18% p.a. Court disallowed this specific claim as plaintiff failed to furnish computation in terms of Order 7 Rule 2A CPC and no bilateral interest agreement was proved. Court awarded pendente-lite/future interest at 9% instead, which is not a pre-suit ledger line."
+    }
+   ],
+   "reader": {
+    "kept": "18/50 passages",
+    "orig_chars": 35643,
+    "chars": 12579,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 43,
+      "score": 0.9878
+     },
+     {
+      "idx": 44,
+      "score": 0.9276
+     },
+     {
+      "idx": 21,
+      "score": 0.9041
+     },
+     {
+      "idx": 32,
+      "score": 0.9227
+     },
+     {
+      "idx": 6,
+      "score": 0.5593
+     },
+     {
+      "idx": 35,
+      "score": 0.5587
+     },
+     {
+      "idx": 25,
+      "score": 0.545
+     },
+     {
+      "idx": 9,
+      "score": 0.4763
+     },
+     {
+      "idx": 12,
+      "score": 0.3827
+     },
+     {
+      "idx": 16,
+      "score": 0.2204
+     },
+     {
+      "idx": 11,
+      "score": 0.0685
+     }
+    ]
+   }
+  },
+  {
+   "id": "shobhit_bhushan_v_mohd_qamar_ansari_2025",
+   "case": "Shobhit Bhushan (prop. M/s Bhushan Apparels) v. Mohd. Qamar Ansari (prop. M/s R.Q. Garments)",
+   "source_url": "https://indiankanoon.org/doc/53379249/",
+   "outcome": "dev",
+   "text_chars": 29047,
+   "expected_claimed": 917466,
+   "expected_decree": 737649,
+   "status": "ok",
+   "got_claimed": 917466,
+   "got_decree": 737649,
+   "held_by_rule": 179817,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 202.0,
+   "usd": 0.00202,
+   "latency_ms": 14196,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": true,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "PRINCIPAL-737649",
+     "kind": "opening_balance",
+     "seller_amount": 737649,
+     "buyer_amount": null,
+     "date": "2023-05-01..2023-10-18",
+     "against": [],
+     "proof": [
+      "eway_bill_unrejected"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Aggregate principal amount of Rs. 7,37,649/- representing the net balance of goods supplied from May 2023 to October 2023, evidenced by computer-generated invoices, e-way bills, and goods receipts. The defendant issued a cheque for this exact amount which was dishonoured, confirming the liability."
+    },
+    {
+     "id": "INT-18PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 179817,
+     "buyer_amount": null,
+     "date": "2023-05-01..2025-01-31",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest of Rs. 1,79,816.54/- claimed at 18% per annum. The court rejected this specific claim as exorbitant because the invoices were not signed by the defendant, but the line is extracted to reflect the seller's claim in the ledger."
+    }
+   ],
+   "reader": {
+    "kept": "16/41 passages",
+    "orig_chars": 29047,
+    "chars": 10860,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 20,
+      "score": 0.9272
+     },
+     {
+      "idx": 23,
+      "score": 0.8286
+     },
+     {
+      "idx": 35,
+      "score": 0.6364
+     },
+     {
+      "idx": 4,
+      "score": 0.5837
+     },
+     {
+      "idx": 31,
+      "score": 0.7235
+     },
+     {
+      "idx": 37,
+      "score": 0.5312
+     },
+     {
+      "idx": 27,
+      "score": 0.5816
+     },
+     {
+      "idx": 30,
+      "score": 0.5612
+     },
+     {
+      "idx": 33,
+      "score": 0.3488
+     },
+     {
+      "idx": 26,
+      "score": 0.3933
+     }
+    ],
+    "retried_for_context": true
+   }
+  },
+  {
+   "id": "suresh_apparels_v_anurag_jain_2026",
+   "case": "M/s Suresh Apparels v. Anurag Jain (prop. Adinath Textiles)",
+   "source_url": "https://indiankanoon.org/doc/174255156/",
+   "outcome": "dev",
+   "text_chars": 17135,
+   "expected_claimed": 406454,
+   "expected_decree": 362905,
+   "status": "ok",
+   "got_claimed": 406454,
+   "got_decree": 362905,
+   "held_by_rule": 43549,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 188.0,
+   "usd": 0.00188,
+   "latency_ms": 13112,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": true,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "INV-799",
+     "kind": "invoice",
+     "seller_amount": 362905,
+     "buyer_amount": null,
+     "date": "2025-06-13",
+     "against": [],
+     "proof": [
+      "buyer_gst_return",
+      "buyer_signed_receipt",
+      "eway_bill_unrejected"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Tax invoice no.799 dated 13.06.2025 for Rs.3,62,905/-, bearing defendant's signature on 15.06.2025, supported by e-way bill and GSTR-2B."
+    },
+    {
+     "id": "INT-24PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 43549,
+     "buyer_amount": null,
+     "date": "2025-06-13..2025-12-13",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest claimed at 24% p.a. from 13.06.2025 to 13.12.2025, calculated based on unilateral terms on invoice."
+    }
+   ],
+   "reader": {
+    "kept": "17/24 passages",
+    "orig_chars": 17135,
+    "chars": 12066,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 14,
+      "score": 0.8333
+     },
+     {
+      "idx": 3,
+      "score": 0.6292
+     },
+     {
+      "idx": 4,
+      "score": 0.1016
+     },
+     {
+      "idx": 8,
+      "score": 0.0446
+     },
+     {
+      "idx": 9,
+      "score": 0.0291
+     },
+     {
+      "idx": 7,
+      "score": 0.0281
+     },
+     {
+      "idx": 19,
+      "score": 0.0244
+     },
+     {
+      "idx": 6,
+      "score": 0.0019
+     },
+     {
+      "idx": 5,
+      "score": 0.001
+     },
+     {
+      "idx": 13,
+      "score": 0.0189
+     }
+    ]
+   }
+  },
+  {
+   "id": "vijay_kumar_v_city_style_mart_2025",
+   "case": "Vijay Kumar (prop. M/s Vijay Enterprises) v. City Style Mart Pvt Ltd",
+   "source_url": "https://indiankanoon.org/doc/105689181/",
+   "outcome": "dev",
+   "text_chars": 19959,
+   "expected_claimed": 1003518,
+   "expected_decree": 1003518,
+   "status": "ok",
+   "got_claimed": 1003518,
+   "got_decree": 1003518,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 324.0,
+   "usd": 0.00324,
+   "latency_ms": 24472,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "INV-078",
+     "kind": "invoice",
+     "seller_amount": 483750,
+     "buyer_amount": null,
+     "date": "2017-03-07",
+     "against": [],
+     "proof": [
+      "buyer_signed_receipt"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No.078 book-2 dated 07.03.2017 worth of Rs.4,83,750/- Ex.PW1/2. Invoice contains receiving of goods by defendant."
+    },
+    {
+     "id": "INV-60",
+     "kind": "invoice",
+     "seller_amount": 447525,
+     "buyer_amount": null,
+     "date": "2016-10-22",
+     "against": [],
+     "proof": [
+      "buyer_signed_receipt"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No.60 book-2 dated 22.10.2016 worth of Rs.4,47,525/- Ex.PW1/3. Invoice contains receiving of goods by defendant."
+    },
+    {
+     "id": "INV-69",
+     "kind": "invoice",
+     "seller_amount": 390206,
+     "buyer_amount": null,
+     "date": "2016-11-20",
+     "against": [],
+     "proof": [
+      "buyer_signed_receipt"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No.69 book-2 dated 20.11.2016 worth of Rs.3,90,206/- Ex.PW1/3A. Invoice contains receiving of goods by defendant."
+    },
+    {
+     "id": "INV-83",
+     "kind": "invoice",
+     "seller_amount": 282037,
+     "buyer_amount": null,
+     "date": "2017-03-23",
+     "against": [],
+     "proof": [
+      "buyer_signed_receipt"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No.83 book-2 dated 23.03.2017 worth of Rs.2,82,037/- Ex.PW1/4. Invoice contains receiving of goods by defendant."
+    },
+    {
+     "id": "PAY-ADV-1",
+     "kind": "payment",
+     "seller_amount": -100000,
+     "buyer_amount": null,
+     "date": "2016-08-30",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Advance payment of Rs.1,00,000/- transferred to plaintiff's bank account on 30/08/2016."
+    },
+    {
+     "id": "PAY-ADV-2",
+     "kind": "payment",
+     "seller_amount": -300000,
+     "buyer_amount": null,
+     "date": "2016-10-17",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Advance payment of Rs.3,00,000/- transferred to plaintiff's bank account on 17/10/2016."
+    },
+    {
+     "id": "PAY-2017",
+     "kind": "payment",
+     "seller_amount": -200000,
+     "buyer_amount": null,
+     "date": "2017-05-19",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Payment of Rs.2,00,000/- made on 19.05.2017 as per ledger account."
+    }
+   ],
+   "reader": {
+    "kept": "19/28 passages",
+    "orig_chars": 19959,
+    "chars": 12182,
+    "rerank_calls": 1,
+    "picked": [
+     {
+      "idx": 21,
+      "score": 0.8474
+     },
+     {
+      "idx": 11,
+      "score": 0.808
+     },
+     {
+      "idx": 8,
+      "score": 0.5762
+     },
+     {
+      "idx": 18,
+      "score": 0.1817
+     },
+     {
+      "idx": 22,
+      "score": 0.3289
+     },
+     {
+      "idx": 7,
+      "score": 0.1037
+     },
+     {
+      "idx": 12,
+      "score": 0.1031
+     },
+     {
+      "idx": 6,
+      "score": 0.0779
+     },
+     {
+      "idx": 13,
+      "score": 0.0642
+     },
+     {
+      "idx": 19,
+      "score": 0.0465
+     },
+     {
+      "idx": 5,
+      "score": 0.0418
+     }
+    ]
+   }
+  }
+ ]
+}

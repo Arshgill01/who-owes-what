@@ -1,6 +1,6 @@
 {
   "benchmark": "moonshot_2_raw_court_judgment_to_verified_decree",
-  "generated_at": "2026-12-07T08:24:56.059734+00:00",
+  "generated_at": "2026-12-09T12:39:12.076623+00:00",
   "provenance": "court_order_excerpt_from_verified_judgment",
   "models": {
     "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -208,8 +208,8 @@
           "total": 32122
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -570,12 +570,12 @@
         "latency_ms": {
           "stage1_qwen38": 23263,
           "stage2_d3_ultra": 24768,
-          "stage3_engine": 2,
-          "total": 48033
+          "stage3_engine": 1,
+          "total": 48032
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -871,8 +871,8 @@
           "total": 35895
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -1113,8 +1113,8 @@
           "total": 28354
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -1300,8 +1300,8 @@
           "total": 12979
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -1462,8 +1462,8 @@
           "total": 18367
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -1722,8 +1722,8 @@
           "total": 25716
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -1911,8 +1911,8 @@
           "total": 9529
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -2100,8 +2100,8 @@
           "total": 19625
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",
@@ -2381,8 +2381,8 @@
           "total": 35010
         },
         "cached": {
-          "stage1": false,
-          "stage2": false
+          "stage1": true,
+          "stage2": true
         },
         "models": {
           "stage1_extractor": "Qwen/Qwen3.8-27B-FP8",

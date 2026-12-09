@@ -1,0 +1,424 @@
+{
+ "generated_at": "2026-12-09T12:34:00+00:00",
+ "answer_key_sha256": "cc45877873363ad12e5dc1b0c99d38cbf291ef12aff68b80c1ae4166f71b799b",
+ "answer_key_labelled_at": "2026-12-09T12:29:21+00:00",
+ "n_cases": 20,
+ "n_errors": 17,
+ "decree_exact": 1,
+ "claimed_exact": 1,
+ "by_outcome": {
+  "decreed_full": {
+   "n": 9,
+   "exact": 1
+  },
+  "dismissed": {
+   "n": 4,
+   "exact": 0
+  },
+  "decreed_partial": {
+   "n": 6,
+   "exact": 0
+  },
+  "decreed_partial_parties": {
+   "n": 1,
+   "exact": 0
+  }
+ },
+ "total_usd": 0.0062,
+ "rows": [
+  {
+   "id": "107840776",
+   "case": "Shree Karangar Textile Pvt Ltd vs Rng Textile And Ors on 9 December, 2025",
+   "source_url": "https://indiankanoon.org/doc/107840776/",
+   "outcome": "decreed_full",
+   "text_chars": 6649,
+   "expected_claimed": 229718,
+   "expected_decree": 229718,
+   "status": "ok",
+   "got_claimed": 229718,
+   "got_decree": 229718,
+   "held_by_rule": 0,
+   "in_dispute": 0,
+   "diff": 0,
+   "decree_exact": true,
+   "claimed_exact": true,
+   "fallback_from_benchmark": false,
+   "credits": 150.0,
+   "usd": 0.0015,
+   "latency_ms": 241075,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": true
+   },
+   "lines": [
+    {
+     "id": "OUTSTANDING-2022-2025",
+     "kind": "opening_balance",
+     "seller_amount": 229718,
+     "buyer_amount": null,
+     "date": "2022-09-30..2025-04-12",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Unrebutted running ledger balance outstanding from last payment on 30.09.2022 till 12.04.2025, supported by invoices and e-way bills."
+    }
+   ]
+  },
+  {
+   "id": "110756877",
+   "case": "M/S Pranav Creatons Pvt Ltd vs M/S Shubhangi Saree Centre on 23 July, 2025",
+   "source_url": "https://indiankanoon.org/doc/110756877/",
+   "outcome": "dismissed",
+   "text_chars": 26974,
+   "expected_claimed": 1042481,
+   "expected_decree": 0,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (9390) + max_new_tokens (2048) = 11438 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 1739
+  },
+  {
+   "id": "117055143",
+   "case": "Devi Karam Associates vs Vaishali on 6 August, 2025",
+   "source_url": "https://indiankanoon.org/doc/117055143/",
+   "outcome": "decreed_partial",
+   "text_chars": 46158,
+   "expected_claimed": 7509747,
+   "expected_decree": 6824039,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (14524) + max_new_tokens (2048) = 16572 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 1817
+  },
+  {
+   "id": "127063393",
+   "case": "Star Human Sciences Pvt. Ltd vs Adinath Enterprises on 1 September, 2025",
+   "source_url": "https://indiankanoon.org/doc/127063393/",
+   "outcome": "decreed_partial",
+   "text_chars": 25427,
+   "expected_claimed": 491775,
+   "expected_decree": 433661,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (8956) + max_new_tokens (2048) = 11004 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 1516
+  },
+  {
+   "id": "129570532",
+   "case": "Rajneesh Verma vs Sayed Haider Izhar on 12 February, 2026",
+   "source_url": "https://indiankanoon.org/doc/129570532/",
+   "outcome": "dismissed",
+   "text_chars": 52080,
+   "expected_claimed": 264209,
+   "expected_decree": 0,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (16654) + max_new_tokens (2048) = 18702 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 697
+  },
+  {
+   "id": "142925984",
+   "case": "Asahi Ropes Pvt. Ltd vs Siby Mining And Infrastructure Pvt. Ltd on 28 August, 2025",
+   "source_url": "https://indiankanoon.org/doc/142925984/",
+   "outcome": "decreed_partial",
+   "text_chars": 134772,
+   "expected_claimed": 611629,
+   "expected_decree": 171312,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (40512) + max_new_tokens (2048) = 42560 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 1868
+  },
+  {
+   "id": "143716003",
+   "case": "Kamini Bhatia Prop. Of M/S Mahima Herbs vs M/S Ratan Chandra Spices And Food ... on 3 December, 2024",
+   "source_url": "https://indiankanoon.org/doc/143716003/",
+   "outcome": "decreed_full",
+   "text_chars": 54235,
+   "expected_claimed": 577102,
+   "expected_decree": 577102,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (17783) + max_new_tokens (2048) = 19831 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 1527
+  },
+  {
+   "id": "149447064",
+   "case": "Op And Sons Traders Pvt. Ltd vs Shree Gopal Mundhra on 25 March, 2023",
+   "source_url": "https://indiankanoon.org/doc/149447064/",
+   "outcome": "decreed_full",
+   "text_chars": 29883,
+   "expected_claimed": 439475,
+   "expected_decree": 439475,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (9621) + max_new_tokens (2048) = 11669 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 394
+  },
+  {
+   "id": "18904537",
+   "case": "Sh. Rajinder Singh vs Mr. Vikas Patel on 4 January, 2024",
+   "source_url": "https://indiankanoon.org/doc/18904537/",
+   "outcome": "dismissed",
+   "text_chars": 24203,
+   "expected_claimed": 658735,
+   "expected_decree": 0,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (8562) + max_new_tokens (2048) = 10610 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 371
+  },
+  {
+   "id": "191150613",
+   "case": "Neel Gagan Petro Chem vs Rudra Enterprises on 30 April, 2026",
+   "source_url": "https://indiankanoon.org/doc/191150613/",
+   "outcome": "decreed_full",
+   "text_chars": 17006,
+   "expected_claimed": 341361,
+   "expected_decree": 341361,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (7062) + max_new_tokens (2048) = 9110 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 362
+  },
+  {
+   "id": "19724369",
+   "case": "M/S Learning Links Publishing House ... vs Super Casettes Industries Ltd on 16 October, 2025",
+   "source_url": "https://indiankanoon.org/doc/19724369/",
+   "outcome": "decreed_partial",
+   "text_chars": 80969,
+   "expected_claimed": 2622200,
+   "expected_decree": 1250715,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (23687) + max_new_tokens (2048) = 25735 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 689
+  },
+  {
+   "id": "21473125",
+   "case": "Dharma Nath Chaudhary vs Syed Mohammad Javed Akhtar on 19 March, 2025",
+   "source_url": "https://indiankanoon.org/doc/21473125/",
+   "outcome": "decreed_partial",
+   "text_chars": 18997,
+   "expected_claimed": 212286,
+   "expected_decree": 176905,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (7756) + max_new_tokens (2048) = 9804 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 361
+  },
+  {
+   "id": "33647007",
+   "case": "M/S Apparel Lining And Textiles Pvt Ltd vs M/S Himatsingka Linens on 24 January, 2025",
+   "source_url": "https://indiankanoon.org/doc/33647007/",
+   "outcome": "dismissed",
+   "text_chars": 30089,
+   "expected_claimed": 2489409,
+   "expected_decree": 0,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (10842) + max_new_tokens (2048) = 12890 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 375
+  },
+  {
+   "id": "51606044",
+   "case": "Suresh Jain vs Rahul Gupta on 9 December, 2025",
+   "source_url": "https://indiankanoon.org/doc/51606044/",
+   "outcome": "decreed_full",
+   "text_chars": 64534,
+   "expected_claimed": 1024323,
+   "expected_decree": 1024323,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (23669) + max_new_tokens (2048) = 25717 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 405
+  },
+  {
+   "id": "69530700",
+   "case": "M/S Seato Engineers vs M/S S S Enterprises on 14 October, 2023",
+   "source_url": "https://indiankanoon.org/doc/69530700/",
+   "outcome": "decreed_full",
+   "text_chars": 10907,
+   "expected_claimed": 1742339,
+   "expected_decree": 1742339,
+   "status": "ok",
+   "got_claimed": 3156829,
+   "got_decree": 0,
+   "held_by_rule": 3156829,
+   "in_dispute": 0,
+   "diff": -1742339,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 273.0,
+   "usd": 0.00273,
+   "latency_ms": 242582,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": true,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "INV-381",
+     "kind": "invoice",
+     "seller_amount": 157590,
+     "buyer_amount": null,
+     "date": "2016-08-17",
+     "against": [],
+     "proof": [],
+     "time_barred": true,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 381 for LPG Gas Stove. Held time-barred as limitation expired on 17.08.2019."
+    },
+    {
+     "id": "INV-385",
+     "kind": "invoice",
+     "seller_amount": 831229,
+     "buyer_amount": null,
+     "date": "2016-09-10",
+     "against": [],
+     "proof": [],
+     "time_barred": true,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 385 for LPG Gas Stove. Held time-barred as limitation expired on 10.09.2019."
+    },
+    {
+     "id": "INV-392",
+     "kind": "invoice",
+     "seller_amount": 627300,
+     "buyer_amount": null,
+     "date": "2017-01-24",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 392 for LPG Gas Stove. Within limitation due to mediation and pandemic extension."
+    },
+    {
+     "id": "INV-394",
+     "kind": "invoice",
+     "seller_amount": 913410,
+     "buyer_amount": null,
+     "date": "2017-02-21",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 394 for LPG Gas Stove. Within limitation due to mediation and pandemic extension."
+    },
+    {
+     "id": "INV-395",
+     "kind": "invoice",
+     "seller_amount": 627300,
+     "buyer_amount": null,
+     "date": "2017-03-11",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice No. 395 for LPG Gas Stove. Within limitation due to mediation and pandemic extension."
+    }
+   ]
+  },
+  {
+   "id": "72540677",
+   "case": "Yokohama India Private Limited vs M/S Balaji Tyre Plaza on 14 August, 2026",
+   "source_url": "https://indiankanoon.org/doc/72540677/",
+   "outcome": "decreed_full",
+   "text_chars": 68184,
+   "expected_claimed": 4916937,
+   "expected_decree": 4916937,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (18494) + max_new_tokens (2048) = 20542 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 403
+  },
+  {
+   "id": "75163195",
+   "case": "Sanjay Agarwal vs Shoaib Khan Alias Chotu on 17 April, 2025",
+   "source_url": "https://indiankanoon.org/doc/75163195/",
+   "outcome": "decreed_partial_parties",
+   "text_chars": 19466,
+   "expected_claimed": 281243,
+   "expected_decree": 281243,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (7323) + max_new_tokens (2048) = 9371 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 363
+  },
+  {
+   "id": "76202348",
+   "case": "M/S Unique International vs Dr. Kawaldeep Dham on 11 April, 2026",
+   "source_url": "https://indiankanoon.org/doc/76202348/",
+   "outcome": "decreed_partial",
+   "text_chars": 41200,
+   "expected_claimed": 550000,
+   "expected_decree": 450000,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (13446) + max_new_tokens (2048) = 15494 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 385
+  },
+  {
+   "id": "89084917",
+   "case": "M/S U S Sales Agency vs Amit Gupta on 14 February, 2025",
+   "source_url": "https://indiankanoon.org/doc/89084917/",
+   "outcome": "decreed_full",
+   "text_chars": 8731,
+   "expected_claimed": 69651,
+   "expected_decree": 69651,
+   "status": "ok",
+   "got_claimed": 87451,
+   "got_decree": 81700,
+   "held_by_rule": 5751,
+   "in_dispute": 0,
+   "diff": 12049,
+   "decree_exact": false,
+   "claimed_exact": false,
+   "fallback_from_benchmark": false,
+   "credits": 197.0,
+   "usd": 0.00197,
+   "latency_ms": 242086,
+   "verdicts": {
+    "unsigned_bilty_delivery_disputed": false,
+    "unilateral_invoice_interest": false,
+    "limitation_time_barred": false,
+    "unsubstantiated_defect_after_retention": false,
+    "part_payment_or_credit_admitted": false
+   },
+   "lines": [
+    {
+     "id": "INV-6660",
+     "kind": "invoice",
+     "seller_amount": 81700,
+     "buyer_amount": null,
+     "date": "2018-03-03",
+     "against": [],
+     "proof": [
+      "buyer_admission"
+     ],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Invoice no. 6660 dated 03.03.2018 for Rs. 81,700/- cited as the basis for the running account. The judgment notes the defendant's liability was acknowledged (Ex. PW1/5 Receipt) and the evidence was uncontroverted in an ex-parte proceeding."
+    },
+    {
+     "id": "INT-12PCT",
+     "kind": "unilateral_interest",
+     "seller_amount": 5751,
+     "buyer_amount": null,
+     "date": "2022-12-28..2023-09-28",
+     "against": [],
+     "proof": [],
+     "time_barred": false,
+     "unsubstantiated_defect": false,
+     "note": "Pre-suit interest @ 12% per annum calculated from 28.12.2022 to 28.09.2023 on the outstanding amount."
+    }
+   ]
+  },
+  {
+   "id": "93565074",
+   "case": "Prakash Brothers vs M/S Shree Radhey Krishna Sales Through ... on 28 March, 2025",
+   "source_url": "https://indiankanoon.org/doc/93565074/",
+   "outcome": "decreed_full",
+   "text_chars": 58159,
+   "expected_claimed": 2432700,
+   "expected_decree": 2432700,
+   "status": "error",
+   "error": "RuntimeError: SIE chat Qwen/Qwen3.8-27B-FP8 failed: prompt_tokens (17620) + max_new_tokens (2048) = 19668 exceeds context_length (8192) for model 'Qwen/Qwen3.8-27B-FP8'",
+   "latency_ms": 393
+  }
+ ]
+}
