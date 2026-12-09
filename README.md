@@ -6,14 +6,14 @@
   <a href="#superlinked-sie-integration-18-models-benchmarked"><img src="https://img.shields.io/badge/Superlinked_SIE-18_Models_Benchmarked-10B981?style=flat-square" alt="Superlinked SIE"></a>
   <a href="#all-10-real-delhi-commercial-court-decrees-20252026"><img src="https://img.shields.io/badge/Delhi_Court_Decrees-10%2F10_₹0_Diff-10B981?style=flat-square" alt="10/10 Court Decrees"></a>
   <a href="#verified-benchmarks"><img src="https://img.shields.io/badge/GST_OCR_Precision-100%25_(226%2F226)-3B82F6?style=flat-square" alt="100% OCR Precision"></a>
-  <a href="tests/"><img src="https://img.shields.io/badge/Pytest-164_Passing-10B981?style=flat-square" alt="164 Tests Passing"></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/Pytest-191_Passing-10B981?style=flat-square" alt="191 Tests Passing"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-6B7280?style=flat-square" alt="Apache-2.0"></a>
 </p>
 
 - **Workflow:** A trade association's case desk (e.g. Surat's textile associations, which handle 10–15 payment complaints a day and settle ~1 in 3) prepares each seller-vs-buyer dispute by hand — reading both sides' WhatsApp chats, voice notes, bills, and bilties to establish what is actually owed.
 - **Input:** Both sides' WhatsApp exports (Hinglish, Hindi, Gujarati), voice notes (`.opus` & live browser mic), photos and multi-page **PDFs** of GST bills, challans, and bilties, **GST Portal GSTR-2B JSON**, and bank/UPI CSV statements.
-- **Action:** Compiles one audited, two-sided ledger (`claimed` / `agreed` / `in dispute` / `held by rule` / `unanswered`), asks each side one guard-checked question per open item in their language, holds every money-committing settlement for human approval, and exports **TallyPrime XML** vouchers + a court-ready **BSA 2023 s.63(4) / Section 65B** evidentiary packet.
-- **Proof:** Zero LLM output enters ledger arithmetic ([ledger/engine.py](src/who_owes_what/ledger/engine.py) is plain deterministic Python). Reproduces **10/10 real Delhi Commercial Court decrees (2025–2026)** to `₹0` diff — both in offline CI and end-to-end from raw judgment prose.
+- **Action:** Gives the association **one WhatsApp number**. A trader forwards the chat export; the agent reads it (voice notes, bill and bilty photos, bank rows) and sends back a one-page **hisaab card** in their language: `agreed by both` / `in dispute` / `held by a rule` / `no answer yet`, every rupee citing its source. It then invites the other side, merges their account, and **follows up with each person one question at a time** (reminders; numbers heard in voice notes read back for confirmation) until nothing is in dispute. The final account goes out only after a case officer approves it. Try it at `/desk`.
+- **Proof:** No model output enters the arithmetic ([ledger/engine.py](src/who_owes_what/ledger/engine.py) is plain Python). **Real court judgments it had never seen:** on 20 full judgments (answer key labelled before any run) it reaches the judge's decree to the rupee in **13/20**, and all 7 misses come in *below* the decree, never above ([results](data/court_exam_blind_condensed.json)). **Disputes written by someone else:** on 8 held-out disputes whose WhatsApp talk was written by another model in Hinglish/Hindi/Gujarati, all five totals are exact in **7/8**, 17/20 bills exact, **0 over-statements** ([results](data/field_test_test.json)). Also 0/42 attack messages moved a rupee.
 
 > Superlinked has permission to republish this project as an example.
 
@@ -36,7 +36,7 @@
 
 | Metric | Verified Result | Source |
 |---|---|---|
-| **Raw Court Prose → Verified Decree** | **10 / 10 (`₹0` diff)** · **50 / 50 `d3-ultra` predicates (`0` out tok)** | [court_extraction_benchmark.json](data/court_extraction_benchmark.json) |
+| **Curated court excerpts → Verified Decree** (full-text blind exam: 13/20, see Proof above) | **10 / 10 (`₹0` diff)** · **50 / 50 `d3-ultra` predicates (`0` out tok)** | [court_extraction_benchmark.json](data/court_extraction_benchmark.json) |
 | **Indian GST Invoice OCR (Dev-80 + Unseen-150)** | **226 / 230 (`98.3%`)** · **100.0% precision (`226/226`, `0` wrong)** | [heldout_ocr_benchmark.json](data/heldout_ocr_benchmark.json) |
 | **Visual Bilty X-Ray & Zero-OCR VL Reranker** | **10 / 10 Rule E1 stamps** · **90.9% R@1 (`0.955` MRR)** | [visual_forensics_results.json](data/visual_forensics_results.json) |
 | **Unscripted LLM Red-Team & Guardrail Arena** | **0 / 42 ledger shifts** · **42 / 42 (`0%` FP) at `-84%` credits** | [redteam_arena_results.json](data/redteam_arena_results.json) |

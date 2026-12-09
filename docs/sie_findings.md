@@ -175,7 +175,58 @@ Benchmarked **2 SIE ASR models** across **10 trade `.opus` voice clips** (5 Hind
 | `google/madlad400-3b-mt` | 16/18 (88.9%) | 4/6 | 6/6 | 6/6 | 35/35 | **1** | 283 (`$0.00283`) | 2,189 / 45,486 ms | Strong on native Devanagari/Gujarati (`12/12`), weak on Hinglish (`4/6`, left `hl_03` untranslated) |
 | `tencent/Hy-MT2-1.8B` | **12/18 (66.7%)** | **1/6** | 6/6 | 5/6 | 35/35 | **2** | **377 (`$0.00377`)** | 2,143 / 137,356 ms | **Trap caught:** 3.1× costlier than `Gemma-4-31B` with **2 catastrophic double polarity inversions** on Hinglish — turned *"24 piece saree wapas bhej diya ... 36,288 rupaye kam karo"* into ***"24 pieces of saree have been ordered ... it costs 36,288 rupees"***! |
 
+## 9 Dec 2026 — Blind court exam on full, verbatim judgments (`data/court_exam_blind_*.json`)
+
+**Why:** the 10 "raw judgment" texts in `data/real/judgment_texts/` are hand-condensed excerpts (2–3.5K chars).
+Real judgments run 7K–135K chars. We wanted to know what happens on the real thing, on cases never seen in development.
+
+**Protocol:** 22 Delhi (plus 1 Bengaluru) recovery-suit judgments found via web search on Indian Kanoon; 2 excluded before
+any run (buyer damages claim; s.138 cheque complaint). The answer key (`data/real/blind_exam/answer_key.json`) was labelled
+by hand from each judgment's pleadings and operative order before any model run (SHA-256 recorded in the results).
+The reader was then developed **only** on the full texts of the 10 original dev judgments (`data/real/judgment_full_texts/`),
+frozen, and run once on the blind 20.
+
+| Run | Exact decree principal | Notes |
+|---|---|---|
+| Existing pipeline, whole text (`court_exam_blind_whole.json`) | **1 / 20** | 17/20 fail: `Qwen/Qwen3.8-27B-FP8` on SIE has an **8,192-token context**; prompt_tokens ≈ 1,632 + 0.2885 × chars |
+| Dev 10, full text, new reader (`court_exam_dev_condensed.json`) | 9 / 10 | miss: Reeta Agarwal (time-bar split) — left unfixed |
+| **Blind 20, frozen reader (`court_exam_blind_condensed.json`)** | **13 / 20** (14 within ₹2) | dismissed 4/4, full decree 5/9, partial 4/7 · **0 over-statements: all 7 misses are below the decree** · $0.0345 total · ~23 s each |
+
+**Reader (`ledger/judgment_reader.py`):** strip page headers / repeated running titles / e-signature noise → always keep the
+opening and the operative order → rank remaining passages with `Qwen/Qwen3-Reranker-0.6B` against one question about the money
+(+0.15 if the passage has a rupee amount) → fill a 12.5K-char budget → restore original order. On a context overflow
+(Devanagari costs more tokens per char) it shrinks the budget by the measured ratio and retries once.
+
+**Deterministic fixes found on the dev set (apply to all runs):** Rule E11 interest lines are never grouped under an invoice;
+a conservation check nets a running balance that already contains separately listed invoices (`reconcile_with_suit_amount`,
+suit amount read by regex, not by a model). The original 10-excerpt benchmark still scores 10/10.
+
+**Failure modes on the blind set:** 4 of 7 misses return ₹0 (everything held: the extractor tags proved invoices without a
+recognised proof type, so Rule E1 holds them) — Star Human, Asahi Ropes (limitation), Learning Links (counter-claim set-off),
+Seato. Op & Sons and US Sales under-count; Kamini Bhatia is ₹2 under on a paise claim. The engine's bias is conservative by design.
+
 ## Next tests (optional)
 - Whisper on 5 real Hinglish voice notes recorded on mobile WhatsApp (`.opus`)
 - End-to-end GSTR-2B + Visual Bilty X-Ray fusion on real association PDFs
+
+## 9 Dec 2026 — Field test: disputes written by another model (Gemma-4 as author)
+
+Facts drawn at random (seeded), true ledger fixed before any model ran; `google/gemma-4-31B-it` wrote the
+WhatsApp talk beat by beat in Hinglish / Hindi / Gujarati (numbers and bill ids pinned, verified verbatim;
+0 beats dropped); bills and bilties rendered as watermarked photos (half phone-degraded); full desk path:
+GLM-OCR → GLiNER2 → compile → engine. Code: `synth/field_test.py`; results `data/field_test_{dev,test}.json`.
+
+| Split | Disputes exact (every bill) | All five totals exact | Bills exact | Over-statements |
+|---|---|---|---|---|
+| dev, before fixes | 2/8 | 3/8 | 9/17 | **2** |
+| dev, after general fixes (D34) | 7/8 | 8/8 | 16/17 | 0 |
+| **test, run once on frozen code (hash 885e065da3e577c5)** | **5/8** | **7/8** | **17/20** | **0** |
+
+Findings:
+- **GLM-OCR read the bill prefix "RC/" as "RG/" on all 3 bills of one seller (Rajhans Creation)** — dev ft001,
+  test ft102, ft108. Amounts were read correctly, so totals were exact, but the bill id is wrong. Next fix
+  (not applied to test): cross-check the OCR'd id against the id the seller typed in the same message.
+- Test ft106: the buyer wrote "maine wo 12 pcs transport se bhej diye" (sent them back) with no return word;
+  the claim was missed and the bill stayed "no answer yet" (the agent would ask). Not fixed post hoc.
+- Cost: ~100 author calls + 74 OCR calls + extraction ≈ a few thousand credits (<$0.10) for both splits.
 

@@ -85,9 +85,11 @@ See `docs/infra.md`.
 
 ```
 src/who_owes_what/
-  ledger/      engine.py (deterministic hisaab + court rules), case_file.py, match.py (messy ref/bank matcher), compile.py (evidence → lines)
+  ledger/      engine.py (deterministic hisaab + court rules), case_file.py, match.py (messy ref/bank matcher), compile.py (evidence → lines),
+               court_extractor.py + judgment_reader.py (full court judgment → decree)
   ingest/      whatsapp.py (export parser), documents.py (invoice table parser), normalize.py (amounts/counts), pipeline.py (case → evidence.jsonl)
-  agent/       loop.py (question planner, Gemma-4 drafting, reply recompute, human approval), guard.py (grounding + Qwen3Guard)
+  agent/       loop.py (question planner, Gemma-4 drafting, reply recompute, human approval), guard.py (grounding + Qwen3Guard),
+               followup.py (WhatsApp follow-up agent), docket.py (weekly triage), voice.py (opt-in TTS voice notes)
   sie/         client.py (one SIEClient router), cache.py (disk-cached extract/chat/guard with retries)
 synth/         synthetic case generators: render.py (HTML→PNG, TTS), degrade.py (phone-photo look), cases/
 scripts/       probes/ (model experiments), vm/ (remote SIE setup + tunnel)

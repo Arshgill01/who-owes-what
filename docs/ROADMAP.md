@@ -38,6 +38,16 @@ Target: **Infer-a-thon 2026 (Track 1: Agentic Businesses in India)** — deadlin
 - [x] **Trade Dispute Workbench UI** (`/` & `/v8`, `web/static/v8_workbench.html`) + unified multimodal compose/attach backend (`POST /api/cases/compose`, `POST /api/cases/<id>/attach`, `pipeline_trace`): **9.4 / 10** across 4-agent UI council, 34-word landing composer, live GST bill OCR intake, inline Messy Match Confidence card, full C1–C5 multi-turn settlement & escalation flows, and English glosses across Hinglish/Hindi/Gujarati
 - [x] Track 1 Demo Video Script & ≤10-Slide Pitch Deck Blueprint (`docs/PITCH_AND_DEMO.md`)
 
+- [x] **Blind court exam** on 20 full, verbatim judgments (pre-labelled answer key): baseline 1/20 (8K context overflow) → **13/20** with the long-judgment reader (`ledger/judgment_reader.py`, `evals/blind_court_exam.py`); 0 over-statements
+- [x] **WhatsApp follow-up agent** (`agent/followup.py`, `/followup`): asks each side in their language, reminders, voice-number read-back, recompute per reply, officer approval before the final account; real WhatsApp bridge or simulated phones
+- [x] **Sunday docket** (`agent/docket.py`, `/docket`): 36 applications triaged into ready / asking / waiting for proof / panel
+- [x] **The desk number** (`agent/intake.py`, `agent/card.py`, `/desk`): forward a chat export to one WhatsApp number → hisaab card image → buyer invited → merged → follow-up → officer approval; all 5 demo cases rebuild exactly when forwarded
+- [x] **Field test** (`synth/field_test.py`): disputes written by Gemma-4; held-out test 5/8 exact, 7/8 totals exact, 17/20 bills, 0 over-statements
+- [x] Pitch v2: plain-language story, 3-minute script, 10-slide outline (`docs/PITCH_AND_DEMO.md`)
+
 ## In progress / next
 
-- [ ] Submission pack: record 3-minute demo video from `docs/PITCH_AND_DEMO.md`, export ≤10-slide deck, merge `overnight/lab` → `main` & final live URL check
+- [ ] Film the desk number on two real phones (Real WhatsApp mode, both numbers allow-listed) for the video
+- [ ] OCR id cross-check (RC→RG finding) and implicit-return wording, then a fresh field-test split
+- [ ] Reach out to a Surat association (drafts kept locally) and record any quote with permission
+- [ ] Record the v2 video and rebuild the deck from `docs/PITCH_AND_DEMO.md`; refresh README top section in the same plain language

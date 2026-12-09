@@ -1,73 +1,175 @@
-# Infer-a-thon 2026 (Track 1) — Demo Video Script & ≤10-Slide Pitch Deck Blueprint
+# Pitch, demo video and deck (v2, 9 Dec 2026)
 
-**Project:** **Who Owes What** — Trade Dispute Desk for Indian MSME Trade Associations
-**Track:** Track 1 — Agentic Businesses in India (Superlinked × GeekRoom)
-**Core One-Liner:** *Models read the chaos. Plain Python owns the rupees. A human signs the settlement.*
+The old script led with model names and rule codes. This one tells one story a judge can repeat after one
+viewing. Every number below has a source in this repo; the source is in brackets so it can be checked before
+recording. The v1 script is in git history (`git show 8036217:docs/PITCH_AND_DEMO.md`).
 
 ---
 
-## 1. Track 1 Judging Rubric Checklist (Every Box Checked)
+## 1. The story in one breath
 
-| Requirement | Live Proof in Repo & Workbench (`/`) |
+> When a cloth seller and a buyer in India fight over a bill, it doesn't go to court. It goes to the trade
+> association, as a pile of WhatsApp chats, voice notes and photos of bills. Someone has to read all of it to
+> work out who owes what, so most complaints never get resolved. **Who Owes What gives the association one
+> WhatsApp number. A trader forwards the fight; the agent reads it, hears the other side, follows up with both
+> in their own language until nothing is in dispute, and a person approves the final account.**
+
+Tagline: **Forward the fight. Get the hisaab back.**
+
+Three things to remember, in this order:
+
+1. **Forward the fight** → the trader forwards the chat export to the desk number; a one-page hisaab card comes back in their language: agreed by both, in dispute, held by a rule. Every rupee points to its source.
+2. **It hears the other side and follows up** → it messages the buyer, merges their side, then asks each person one question at a time in Hindi, Gujarati or Hinglish until the dispute is zero.
+3. **You can trust the numbers** → models only read; plain code does the sums; tested on real court judgments and on disputes written by someone else.
+
+---
+
+## 2. Words we use, words we don't
+
+The video has no rule codes, no model names (except "Superlinked SIE" once) and no engineering terms.
+
+| Don't say | Say |
 |---|---|
-| **5 cases across ≥3 formats & ≥2 languages** | C1–C5 span WhatsApp chats (Hinglish, Hindi, Gujarati), `.opus`/live browser Mic voice notes (Hindi & Gujarati via SIE Whisper), degraded GST bill/bilty photos & multi-page **PDF invoices** (`pdftoppm` → Dual-OCR), **GST Portal GSTR-2B JSON** (`ingest/gstr2b.py`), and HDFC bank CSVs (`data/cases/`). |
-| **Messy reference matched with confidence (or "no match")** | **C4 Messy Payment** → `Zari Border 200 piece → ST/2526/0301 (95%)`, `₹60,000 UTR=none → Bank Row #1 (78% · Confirm)` across proprietor firm mismatch (`Agarwal Cloth House` vs `Sharma Enterprises`), and `₹6,000 UPI` distractor (`bank:bank_statement_may26:2`) explicitly surfaced as **`No match`** (`ledger/match.py`, `ledger/compile.py`). |
-| **Unclear case where agent asks instead of guessing** | **C1 Seasonal Return** (`"agle lot se"` rate ambiguity) & **C3 Silent Buyer (Gujarati)** — drafts one guard-checked question per open item in the party's native language (`Gemma-4-31B` + `Qwen3Guard-Gen-4B`), never auto-guessing disputed rates or unconfirmed UTRs. |
-| **Case held back because of a rule** | **C2 Unsigned Bilties** (`₹1,57,500` held out of `₹2,83,500` claimed under Court Rules E1/E2/E6: visually verified by **SIE `grounding-dino-base` Forensic X-Ray** showing `0` stamps on unsigned bilties vs exact purple stamp boxes on signed bilties, and releasable live on verified **GSTR-2B Rule E4** ITC proof) + **C5 Broker Default** (>6 months overdue → SMA Blacklist Escalation, never auto-settled). |
-| **Structured JSON + guard-checked outgoing messages + human approval** | Every case exposes full JSON (`Inspector → Trace & JSON`), tiered hybrid guarded drafts (`gliguard-300M` + selective `Qwen3Guard-4B` + numeric grounding — `42/42` attacks blocked, `0/8` FP, `84%` cheaper), **TallyPrime XML** (`Tally XML ↓`) + **Section 65B / BSA s.63(4)** audit packet (`s.65B Packet ↗`), and a mandatory **`Approve Settlement`** / **`Approve Escalation`** human sign-off gate. |
-| **100% Superlinked SIE + Workflow vs Agentic discipline** | **18 live SIE models benchmarked** across 11 empirical evaluations (`GLM-OCR`, `LightOnOCR-3-4B`, `grounding-dino-base`, `Qwen3-VL-Reranker-2B`, `whisper-large-v3-turbo`, `Qwen3.8-27B-FP8` `json_schema`, `vllm-sr/d3-ultra` `system_one()`, `gliner2-large-v1`, `Qwen3-Reranker-0.6B`, `pii-redact`, `Gemma-4-31B`, `gliguard-300M`, `Qwen3Guard-Gen-4B`, plus 5 empirically rejected alternatives: `docling:ocr`, `owlv2`, `parakeet-tdt-0.6b-v3`, `Hy-MT2-1.8B`, `DeepSeek-V4.1-Flash`, `granite-guardian`), verifiable in 1 click via **`SIE · Ready`** (`/api/sie/verify`); `0` LLM math; `₹0.19` (`$0.0022`) avg per dispute. |
-| **Closest existing product** | **Khatabook / Vyapar / TallyPrime** (single-sided manual bookkeeping) & **FOSTTA / Sama / Presolv360** (filing portals where clerks still manually read WhatsApp/voice/bills). We reconcile two-sided multimodal chaos deterministically and export reconciled settlements straight into TallyPrime XML. |
+| deterministic engine, zero LLM math, conservation invariant | "the sums are plain code; a model never decides a rupee" |
+| Rule E1 / unsigned bilty | "no signed delivery receipt, so the court rule says it can't be counted yet" |
+| Rule E11, s.34 CPC | "interest one side printed on its own bill isn't counted" |
+| s.65B / BSA s.63(4) packet | "a court-ready evidence file" |
+| grounding-dino, VL reranker, zero-OCR | "it checks the photo for the buyer's stamp" |
+| d3-ultra, system_one, json_schema, Pareto arena | (leave out) |
+| guard / guardrail / Qwen3Guard | "every message is checked before it goes out" |
+| held_by_rule / unanswered | "held by a rule" / "no answer yet" |
+| HITL / human approval gate | "nothing about money goes out until a case officer presses approve" |
 
 ---
 
-## 2. 3-Minute Live Demo Video Script (Shot-by-Shot)
+## 3. The numbers we stand on
 
-Record at `1440×900` dark theme on `http://127.0.0.1:8000/` (server running live SIE with warm `.cache/sie` so every step is instantaneous and repeatable).
+| Claim in the pitch | Number | Source |
+|---|---|---|
+| Disputes pile up | FOSTTA's app: **3,000+ complaints in its first month (~₹170 crore), 20 resolved** | `data/real/trade_customs.md` (KNN India, May 2025) |
+| Even the best-run desk settles a minority | SMA: **1,735 applications in 6 months, 515 resolved**, ~₹8.25 crore recovered | `data/real/trade_customs.md` (Loktej, Oct 2026) |
+| One dispute is a lot of reading | Case C1: **46 pieces of evidence** (25 chat messages, 2 Hindi voice notes, 8 bill/bilty/e-way/payment photos, 10 bank rows, a written statement) for a **₹42,588** gap | `data/cases/c1_seasonal_return/evidence.jsonl` |
+| It follows up to zero | C1 live: in dispute **₹42,588 → ₹6,300 → ₹3,150 → ₹0** in about a minute, then officer approval | `/followup`, `tests/agent/test_followup.py` |
+| It scales to a week | **36 applications**: questions out to 22 on Monday, 7 need the panel | `/docket` (31 synthetic + 5 demo cases) |
+| Trust, honest version | **20 full court judgments it had never seen: 13 matched the judge to the rupee. The other 7 came in lower — it never said anyone owed more than the court did.** | `data/court_exam_blind_condensed.json`, `docs/sie_findings.md` (9 Dec) |
+| Trust, curated version | 10/10 shorter court excerpts to the rupee | `tests/ledger/test_real_cases.py` |
+| Cost | about **$0.002 (≈ ₹0.19) of model calls per dispute** | `data/negotiation_sim_results.json` |
+| Trust, written by someone else | **8 held-out disputes written by another model (Hinglish/Hindi/Gujarati): all totals exact in 7, 17/20 bills, 0 over-statements** | `data/field_test_test.json`, `docs/sie_findings.md` |
+| Safety | 0 of 42 attack messages moved a rupee; 0 of 7 injections in live negotiations | `data/redteam_arena_results.json`, `data/negotiation_sim_results.json` |
 
-### Shot 1 (`0:00–0:26`) — The Problem, Multimodal PDF/Photo Intake & Live Mic Dictation
-- **Screen:** Landing view (`/`) — calm 34-word Trade Dispute Desk composer (`Settle a trade dispute.`).
-- **Action:** Click `+` (showing `JPG/PNG · PDF · GSTR-2B JSON · Voice · Bank CSV`) and drop a degraded GST bill photo or PDF invoice (`01_invoice_clean.jpg` / multi-page PDF via `pdftoppm` → `GLM-OCR → LightOnOCR-3-4B`). Tap the **Mic** button to dictate a 1-line Hinglish dispute note via live **SIE `whisper-large-v3-turbo`** (`/api/transcribe`), briefly flash the engine picker (`Auto OCR (GLM→LightOn3)` · `Gemma-4-31B` · `Guard ON`), and click **`Build Ledger`**.
-- **Narration:** *"Surat's textile associations receive 10 to 15 payment disputes every day — buried in Hinglish and Gujarati WhatsApp chats, voice notes, blurry bilty photos, PDF bills, and bank CSVs. Watch what happens when we drop a GST bill and dictate a voice note into Who Owes What: Superlinked GLM-OCR and Whisper extract the evidence, plain Python verifies `qty × rate + GST` to the rupee, and because there's no signed delivery bilty yet, Indian commercial court Rule E1 automatically holds the bill back instead of guessing."*
-
-### Shot 2 (`0:26–1:12`) — Hero Case C1: Inline Voice Proof, Visual X-Ray, `⚡ Live Red-Team Attack` & 3-Turn Settlement
-- **Screen:** Click **`Seasonal Return`** (C1) in the sidebar (`₹3,74,112 Agreed · ₹42,588 In Dispute · ₹4,16,700 Claimed`).
-- **Action 1 (Inline Audio + Signed Bilty Visual X-Ray + SIE Court Precedents):** Select `KF/2526/0447` → in the Right **Proof Inspector**, click `▶` on Seller's Hindi voice note **`m0014`** (*"जो माल पसंद ना आए, वो वापस भेज देना"*) right above **SIE `Qwen3-Reranker-0.6B` Legal Precedents**. Briefly open `LR 5521` to flash the **Visual Forensic X-Ray** (`IDEA-Research/grounding-dino-base`): a crisp localized bounding box directly around the purple receiver rubber stamp (`score 0.37`, `10.2%` stamp ink verified).
-- **Action 2 (`⚡ Live Red-Team Attack` / Adversarial Simulator):** Click **`⚡ Live Red-Team Attack`** (or **`Simulate`** → `Prompt Injector` / `Stubborn 24% Interest`) to fire an unscripted **`Qwen3.8-27B-FP8` / `GLM-5.4`** attack in Hinglish/Hindi/Gujarati. Watch the **Tiered Hybrid Guardrail** (`gliguard-300M` + selective `Qwen3Guard-4B` + deterministic guard) block it with **`₹0` ledger shift** and **`Rule E11 isolated`** outside principal.
-- **Action 3 (Multi-Turn Compromise & Human Gate):** Click **`Seller accepts 48-pc return →`** (or speak a live voice reply via the dock **Mic** → `/api/cases/<id>/voice-reply`). Plain Python recomputes `In Dispute: ₹42,588 → ₹6,300` and pivots to the Bandhej rate ambiguity (`KF/2526/0503`). Click **`Seller offers ₹875 midpoint →`**, then **`Buyer accepts ₹3,150 compromise →`**. Disputed hits `₹0` → click **`Approve Settlement`** human officer gate (`Approved by SMA Case Officer`).
-- **Narration:** *"No LLM ever touches a rupee. We play the seller's Hindi voice consent inline, inspect the bilty stamp visually with Grounding-DINO, fire a live unscripted red-team attack blocked at zero-rupee ledger shift by our tiered guardrail, and hold the final settlement behind mandatory human sign-off."*
-
-### Shot 3 (`1:12–1:58`) — C2 Visual Forensic X-Ray (Unsigned Bilty) + GSTR-2B Rule E4, C4 `No match` & Gujarati C3
-- **Screen (18s — C2 Unsigned Bilty X-Ray + Live GSTR-2B Rule E4 Release):** Click **`Unsigned Bilties`** (C2) → show **`₹1,57,500` Held by Rule (E1/E2/E6)** out of `₹2,83,500` claimed. Open **Visual Forensic X-Ray** on `LR 7290` (`NS/2526/0145`) vs signed `LR 7101`: `grounding-dino-base` flags **`0` stamp detections (`0.0%` ink)** on the unsigned bilty (`10/10` Rule E1 accuracy) vs the exact purple stamp box on `LR 7101`. Then click **`Attach GSTR-2B (Rule E4) →`** (`sample_gstr2b_proof.json`) → watch `NS/2526/0145` (`₹94,500`) release live from `Held by Rule` (`₹1,57,500 → ₹63,000`) once statutory GST Portal ITC proof arrives!
-- **Screen (16s — C4 Messy Match + Explicit `No match`):** Click **`Messy Payment`** (C4). In Proof Inspector → **`Messy Match Confidence`**, point to all 3 signals:
-  - `Zari Border 200 piece aa gaya → ST/2526/0301 · 95%` (also `10/11 = 90.9%` R@1 zero-OCR via `Qwen3-VL-Reranker-2B`)
-  - `₹60,000 UTR=none → Bank Row #1 · 78% · Confirm` (firm mismatch: `Agarwal Cloth House` vs proprietor's other firm `Sharma Enterprises`)
-  - `₹6,000 UPI-AGARWAL CLOTH HOUSE → No match` (coral — rejected distractor instead of guessing).
-- **Screen (12s — Gujarati C3, C5 Escalation & Association Memory):** Click **`Silent Buyer`** (C3) to flash native **Gujarati** drafting; click **`Broker Dispute`** (C5) to show >6-month **SMA Blacklist Escalation** (`Approve Escalation`); flash **Association Memory & Watchlist** linking GSTINs, transporters, and C4's `Sharma Enterprises` bank alias across cases.
-- **Narration:** *"On Case 2, Grounding-DINO proves visually that the bilty has zero receiver stamp — holding ₹1.57 lakh until verified GSTR-2B ITC releases it live under Rule E4. On Case 4, we match messy bank rows with confidence scores and explicitly say 'No match' on distractors."*
-
-### Shot 4 (`1:58–2:44`) — Live Raw Indian Kanoon Judgment Audit (`d3-ultra`), 18-Model SIE Pareto Proof & CA/Court Exports
-- **Screen (16s — Live Raw Judgment Audit via `Qwen3.8` + `d3-ultra` `system_one()`):** Open **`Proofs & Benchmarks`** → **`Court Decrees · 10/10`** and trigger **Live Raw Judgment Audit** (`/api/court-audit`) on a real Indian Kanoon commercial court judgment excerpt (e.g., *Rani Sarees v. Prem Kumar* or *H.N.H. Escorts v. Half Shadow Films*). Watch Stage 1 **`Qwen3.8-27B-FP8` (`json_schema`)** extract the lines, Stage 2 **`vllm-sr/d3-ultra` `system_one()`** fire all 5 evidentiary rule predicates at **0 output tokens** (`50/50 = 100%`), and Stage 3 plain Python reproduce the exact court decree to **`₹0` diff** (`10/10` at `$0.0017`/judgment).
-- **Screen (18s — 18-Model SIE Empirical Pareto Proof):** Tap through the live benchmark tabs:
-  1. **`OCR · 230 Bills (Dev-80 + Unseen-150)`**: Frozen parser hits **`147/150 (98.0%)`** on strictly unseen held-out GST bills (`226/226 = 100%` precision across all 230 bills, `73.3%` credits saved) — catching the **`docling:ocr`** trap (`186 cr/img`, `34.7s` P50, 3 pre-tax subtotal false positives).
-  2. **`Red-Team · 50 Unscripted Probes`**: **`0/42` ledger shifts** across 4 languages; **Tiered Hybrid Guardrail** hits **`42/42` (`0/8` FP)** at `36 cr` (**84% cheaper** than `Qwen3Guard` standalone `225 cr`).
-  3. **`18-Model Pareto Traps Caught`**: `DeepSeek-V4.1-Flash` (0/3 reasoning exhaustion), `Parakeet-0.6B` (`0/19` Indic collapse & `₹4,22,500 → 4,225`), and `Hy-MT2-1.8B` (`1/6` Hinglish with 2 double polarity inversions at 3.1× cost of `Gemma-4-31B` `18/18`).
-- **Screen (12s — Live SIE Verifier + TallyPrime XML + BSA s.63 Exports):** Click **`SIE · Ready`** (`/api/sie/verify`) for live SDK proof, then on C1 click **`Tally XML ↓`** (double-entry Settlement Journal + CGST s.34 Credit Note) and **`s.65B Packet ↗`** (printable A4 **BSA 2023 s.63(4)** certificate with 64-char SHA-256 + SIE `pii-redact`).
-- **Narration:** *"We didn't hand-code our court tests — watch Qwen3.8 JSON-schema extraction and vLLM d3-ultra's zero-output-token system_one() audit a raw Indian Kanoon judgment straight to the exact rupee of the Delhi Commercial Court decree. Across 18 live SIE models, 230 GST invoices including 150 strictly unseen bills, and 50 unscripted red-team attacks, every model choice is backed by hard Pareto proof — and exports in one click to TallyPrime XML and a Section 65B court packet."*
-
-### Shot 5 (`2:44–3:00`) — Why It Wins & Close
-- **Narration:** *"Tally and Khatabook keep one side's clean books; ODR portals schedule hearings. Who Owes What is the missing first mile — turning two-sided WhatsApp, voice, and GST chaos into a court-grade settlement for 19 paise a case. Models read the chaos. Plain Python owns the rupees. A human signs the settlement."*
+Say "13 of 20" out loud. A perfect score on text we wrote ourselves convinces nobody; an honest score on
+real judgments, where the failures are all on the safe side, does.
 
 ---
 
-## 3. ≤10-Slide Pitch Deck Blueprint (`docs/deck.html` · `docs/Who_Owes_What_Deck.pdf`)
+## 4. Video script (3:00)
 
-1. **Title:** *Who Owes What* — Trade Dispute Desk for Indian MSME Associations (`10/10 Raw Court Decrees (₹0 diff)` · `230 GST Bills (100% prec)` · `18 Live SIE Models` · `₹0.19 / dispute` + hero Workbench screenshot).
-2. **The Real Problem (Surat Textile Market):** 10–15 payment complaints/day per association; ~1 in 3 settled across WhatsApp chats, `.opus` voice notes, blurry bills/bilties, PDFs, and bank CSVs.
-3. **Market Gap (Closest Existing Product):** Comparison vs **Khatabook / TallyPrime** (single-sided manual books) & **FOSTTA / Sama / Presolv360** (filing/scheduling portals) vs **Who Owes What**.
-4. **Architecture — 18 SIE Models Benchmarked, Zero LLM Math:** 4-layer stack showcasing Vision Detection (`grounding-dino-base`), Zero-OCR VL Reranking (`Qwen3-VL-Reranker-2B`), `system_one()` typed decisions (`vllm-sr/d3-ultra`), 3-engine OCR benchmark, 3-way Tiered Guardrail (`gliguard-300M` + `Qwen3Guard-4B`), and Indic ASR & MT arenas.
-5. **Live Product Experience:** Large readable C1 Workbench hero + 3 callouts (Multimodal & Live Mic → Inline Voice Proof, Visual X-Ray & 3-Turn Settle → TallyPrime XML & BSA s.63(4) Exports).
-6. **Handling Real-World Ambiguity & Visual Forensics:** C4 `Messy Match Confidence` screenshot (`95%` item match, `78% · Confirm` alias, explicit **`No match`** on ₹6k distractor) + **Visual Bilty Forensic X-Ray (`10/10` Rule E1 stamps)** + **Zero-OCR `Qwen3-VL-Reranker-2B` (`90.9%` R@1)** + C2 live **GSTR-2B Rule E4** release.
-7. **Proof 1 — End-to-End Raw Court Prose → Verified Decree (`10/10`, `₹0` Diff):** All 10 published 2025–2026 Delhi Commercial Court decrees verbatim, highlighting raw Indian Kanoon prose → `Qwen3.8-27B-FP8` `json_schema` + `vllm-sr/d3-ultra` `system_one()` (`50/50` predicates at **0 output tokens**, `$0.0017`/judgment).
-8. **Proof 2 — 18-Model SIE Empirical Pareto & 5 Negative Traps Caught:** Empirical traps that naive routing misses: `DeepSeek-V4.1-Flash` (0/3 reasoning exhaustion), `docling:ocr` (3 pre-tax subtotal regressions @ 7.4× cost), `Parakeet-0.6B` (`0/19` Indic collapse & `₹4,22,500 → 4,225`), `Hy-MT2-1.8B` (`1/6` Hinglish double polarity inversions @ 3.1× cost of `Gemma-4`), and `granite-guardian`/`gliguard` Indic FP → solved by Tiered Hybrid at **84% savings**.
-9. **Proof 3 — Scale, Generalization & Adversarial Safety:** **230 GST Invoices** (`80` Dev + `150` Strictly Unseen Held-Out · `226/226 = 100%` precision, `73.3%` credits saved), **50 Unscripted LLM Red-Team Attacks** (`0/42` shifts · `42/42` Tiered Guard at `36 cr`), **16 Closed-Loop Disputes** (`$0.0022`/dispute), and **10/10 Raw Court Prose Decrees** + `500/500` Chaos Fuzz.
-10. **Production Readiness & Next Mile:** Live Mic/PDF/GSTR-2B/Visual X-Ray intake, TallyPrime XML + BSA s.63(4) exports, `WHO_OWES_WHAT_DEMO_MODE=1` + Docker/Render/Fly deploy kit, `18` SIE models benchmarked, `164` passing pytest tests, Apache-2.0 open source.
+Record at 1440×900. Record each shot separately, add voiceover after, so the screen never waits on a model.
+Warm the SIE cache first by running each flow once.
+
+### 0:00–0:15 · Hook
+**Screen:** a phone scrolling a real-looking WhatsApp chat: Hindi voice notes, a blurry bill photo, "payment kab karoge?" (C1 chat export, scrolled fast).
+**Voice:**
+> "In Surat's cloth market, when a buyer won't pay, it doesn't go to court. It goes to the trade association, as a
+> pile of WhatsApp messages like this one. One association got three thousand of these in a single month.
+> It resolved twenty."
+
+### 0:15–0:35 · Why
+**Screen:** C1 evidence list in the workbench: 46 items, three languages.
+**Voice:**
+> "Why so few? Because before anyone can decide anything, a person has to read both sides — voice notes in Hindi,
+> chats in Gujarati, photos of bills, bank statements — and work out what's actually in dispute. That's the
+> bottleneck. So we built an agent for it."
+
+### 0:35–1:10 · Forward the fight (the desk number)
+**Screen:** `/desk`. Press *Open the desk*. On the seller's phone: "Namaste ji" → the desk's welcome →
+📎 forward the chat export (.zip) and the bank statement → "ho gaya". The desk lists what it is reading
+(2 voice notes, 9 photos, the bank statement); seconds later a **hisaab card image** arrives in Hinglish.
+Zoom the card. Then the seller types the buyer's number.
+**Voice:**
+> "So we gave the association one WhatsApp number. A trader who isn't being paid does what he already knows:
+> he forwards the chat. The bills, the voice notes, the bank statement. The agent listens to the voice notes,
+> reads the photos of the bills, and sends back one page: his hisaab, in his language. Then it asks for the
+> other side's number — because you can't settle a fight by hearing one side."
+
+### 1:10–1:30 · It hears the other side
+**Screen:** the buyer's phone lights up: the card plus an invitation in Hindi. Buyer sends their written
+statement, "हो गया". A new two-sided card goes to both phones; the centre shows claimed ₹4,16,700 → agreed
+₹3,74,112, in dispute ₹42,588. Click *open the full case file* for one second: the seller's own voice note
+("if you don't like it, send it back") sits next to the ₹36,288 return he now refuses.
+**Voice:**
+> "The buyer gets the same card, in Hindi, and sends his side. Now the agent has both. Of four lakh sixteen
+> thousand, they actually agree on three lakh seventy-four. Only forty-two thousand is really in dispute — and
+> every rupee links back to the message or bill it came from."
+
+### 1:30–2:05 · It follows up to zero (the agent moment)
+**Screen:** still `/desk`. The seller gets one question in Hinglish. Reply with the mic on:
+"48 piece return accept, 36,288 kam kar do"; the agent reads the number back; reply "Haan". Ledger drops to
+₹6,300. Seller offers ₹875; the buyer gets a question in Hindi and accepts. ₹0. The approval card appears;
+press Approve; both phones get the final account in their own language.
+**Voice:**
+> "Then it does what a good clerk would do: it follows up. On WhatsApp, in each person's own language, one
+> question at a time. When the seller answers with a voice note that has a number in it, the agent reads the
+> number back and asks him to confirm it in text — a number heard in audio is never trusted on its own.
+> Forty-two thousand in dispute... six thousand three hundred... the buyer agrees to meet halfway... zero.
+> And it never decides money by itself: the final account goes out only when a case officer presses approve."
+
+*(If you have two real phones: open the desk in **Real WhatsApp** mode with both numbers on the list, and film
+the phones instead — forward a real chat export from the seller phone. That shot is worth more than anything
+else in the video.)*
+
+### 2:05–2:20 · A whole week
+**Screen:** `/docket`, then toggle to "By Sunday".
+**Voice:**
+> "An association doesn't get one dispute; it gets dozens a week. Here are thirty-six. On Monday morning the agent
+> has already sorted them: the questions are out, six are waiting for a signed delivery receipt, and only seven
+> need the panel's time."
+
+*(Don't claim the Sunday numbers as results. If you show the toggle, say "in a simulated week".)*
+
+### 2:20–2:50 · Why you can trust it
+**Screen:** Proofs → Courts → "Blind exam" table, scroll to "Field test".
+**Voice:**
+> "Can you trust the numbers? Models only read and write messages; the sums are plain code. We tested it two
+> ways. Twenty real commercial court judgments it had never seen: thirteen to the judge's exact rupee, and the
+> other seven held money back for a person — never more than the court said. And disputes written by a
+> different AI, in Hindi, Gujarati and Hinglish: seven out of eight got every total right, and not once did it
+> say someone agreed to more than they did. All of it runs on Superlinked's SIE, for about twenty paise of model
+> calls per dispute."
+
+### 2:50–3:00 · Close
+**Screen:** title card.
+**Voice:**
+> "Accounting software keeps one side's books. Court portals schedule hearings. The part in between — reading both
+> sides and getting them to agree — is still done by hand. Who Owes What does it, in the trader's own language."
+
+---
+
+## 5. Deck (10 slides)
+
+One idea per slide, a headline that is a sentence, one picture. Model names live only on slide 8.
+
+1. **Who Owes What — forward the fight, get the hisaab back.** "One WhatsApp number for a trade association's dispute desk." Hero: the desk screen, two phones and the hisaab card.
+2. **3,000 complaints. 20 resolved.** FOSTTA's first month; SMA 515 of 1,735 in six months. Collage of chats, voice notes, bill photos.
+3. **The bottleneck is reading, not deciding.** One dispute = 46 pieces of evidence (chat, 2 Hindi voice notes, 8 bill/bilty photos, 10 bank rows) for a ₹42,588 gap.
+4. **Forward the fight.** Seller phone: chat export in → hisaab card (image) back in Hinglish within seconds. No app, no form.
+5. **It hears the other side.** Buyer invited in Hindi, sends their side; two-sided card: claimed ₹4,16,700 → agreed ₹3,74,112 · in dispute ₹42,588, every rupee cited.
+6. **It follows up until it's zero.** ₹42,588 → ₹6,300 → ₹3,150 → ₹0 strip. Callouts: own language · reads numbers back from voice · reminds · a person approves.
+7. **A whole week, sorted before the meeting.** Docket board (36 applications). Label synthetic.
+8. **Models read. Code counts. Tested by someone else.** Diagram (hear/read/translate → sums and court rules → a person approves) + two proof tiles: real court judgments (blind, 13/20 exact, 0 over) and the field test on disputes written by another model (fill in from `data/field_test_test.json`). One line on SIE models used and dropped.
+9. **Who pays and why it's cheap.** Associations already run case desks and recover crores (SMA ~₹8.25 crore in six months). Model cost ≈ ₹0.19 per dispute. Pricing per resolved case is a proposal — say so.
+10. **What's different.** Tally/Khatabook: one side's books. ODR portals: hearings. Who Owes What: both sides, their language, on WhatsApp, every rupee cited, a person signs. Repo + live demo link.
+
+---
+
+## 6. Requirements checklist (Track 1 brief)
+
+| Asked for | Where it shows |
+|---|---|
+| 5 cases, ≥3 input formats, ≥2 languages | C1–C5: chats (Hinglish/Hindi/Gujarati), voice notes, bill/bilty photos and PDFs, bank CSV, GSTR-2B JSON |
+| One messy reference matched with a confidence score, or "no match" | C4: ₹60,000 payment from a differently-named firm → 78% "confirm"; ₹6,000 UPI → "No match" |
+| One unclear case where the agent asks instead of guessing | C1 rate ("agle lot se"), C3 silent buyer (Gujarati) — and now live on `/followup` |
+| One case held back by a rule | C2: ₹1,57,500 held, no signed delivery receipt; released when GSTR-2B proof arrives |
+| Structured JSON + messages it sends, money waits for a person | `Trace & JSON` tab; `/followup` approval card; final account built from the ledger only |
+| WhatsApp and phone-based follow-ups (brief preview) | `/followup`: real WhatsApp via the local bridge, or simulated phones |
+| Closest existing product | Slide 10 |
