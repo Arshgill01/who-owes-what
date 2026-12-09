@@ -1,0 +1,84 @@
+{
+  "id": "ft103",
+  "seed": 103,
+  "seller": "Laxmipati Fab",
+  "owner": "Mukesh",
+  "buyer": "Bansal Textiles",
+  "city": "Ludhiana",
+  "state": "Punjab",
+  "language": "hinglish",
+  "addr": "Bansal ji",
+  "invoices": [
+    {
+      "no": "LF/2627/0446",
+      "date": "2026-04-05",
+      "goods": "Printed Lehenga Fabric",
+      "qty": 140,
+      "rate": 600,
+      "total": 88200,
+      "signed": false,
+      "lr": "4972",
+      "transport": "Gati Surface",
+      "stance": "silent"
+    },
+    {
+      "no": "LF/2627/0125",
+      "date": "2026-04-17",
+      "goods": "Georgette Saree",
+      "qty": 60,
+      "rate": 650,
+      "total": 40950,
+      "signed": true,
+      "lr": "5844",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "rate",
+      "claimed_rate": 550,
+      "payment": 20000,
+      "utr": "PUNBR57718171452367307"
+    },
+    {
+      "no": "LF/2627/0686",
+      "date": "2026-04-29",
+      "goods": "Banarasi Silk Saree",
+      "qty": 120,
+      "rate": 1100,
+      "total": 138600,
+      "signed": false,
+      "lr": "6038",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "rate",
+      "claimed_rate": 1050,
+      "payment": 40000,
+      "utr": "BARBR53260431949220468"
+    }
+  ],
+  "truth": {
+    "claimed": 207750,
+    "agreed": 106950,
+    "in_dispute": 12600,
+    "held_by_rule": 88200,
+    "unanswered": 0,
+    "items": {
+      "LF/2627/0446": {
+        "status": "held_by_rule",
+        "seller_net": 88200,
+        "agreed": 0,
+        "open": 88200
+      },
+      "LF/2627/0125": {
+        "status": "disputed",
+        "seller_net": 20950,
+        "agreed": 14650,
+        "open": 6300
+      },
+      "LF/2627/0686": {
+        "status": "disputed",
+        "seller_net": 98600,
+        "agreed": 92300,
+        "open": 6300
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

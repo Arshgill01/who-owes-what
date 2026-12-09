@@ -1,0 +1,62 @@
+{
+  "id": "ft107",
+  "seed": 107,
+  "seller": "Om Sai Textiles",
+  "owner": "Sanjay",
+  "buyer": "Agrawal Saree Centre",
+  "city": "Raipur",
+  "state": "Chhattisgarh",
+  "language": "hindi",
+  "addr": "Agrawal ji",
+  "invoices": [
+    {
+      "no": "OS/2627/0872",
+      "date": "2026-05-19",
+      "goods": "Georgette Saree",
+      "qty": 100,
+      "rate": 650,
+      "total": 68250,
+      "signed": false,
+      "lr": "6048",
+      "transport": "VRL Logistics",
+      "stance": "silent"
+    },
+    {
+      "no": "OS/2627/0294",
+      "date": "2026-05-31",
+      "goods": "Chiffon Dupatta",
+      "qty": 140,
+      "rate": 500,
+      "total": 73500,
+      "signed": false,
+      "lr": "8831",
+      "transport": "Jai Mata Di Cargo",
+      "stance": "return",
+      "return_qty": 20,
+      "return_lr": "L-9758"
+    }
+  ],
+  "truth": {
+    "claimed": 141750,
+    "agreed": 63000,
+    "in_dispute": 10500,
+    "held_by_rule": 68250,
+    "unanswered": 0,
+    "items": {
+      "OS/2627/0872": {
+        "status": "held_by_rule",
+        "seller_net": 68250,
+        "agreed": 0,
+        "open": 68250
+      },
+      "OS/2627/0294": {
+        "status": "disputed",
+        "seller_net": 73500,
+        "agreed": 63000,
+        "open": 10500
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

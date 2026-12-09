@@ -1,0 +1,62 @@
+{
+  "id": "ft003",
+  "seed": 3,
+  "seller": "Om Sai Textiles",
+  "owner": "Sanjay",
+  "buyer": "Sharma Cloth Store",
+  "city": "Kanpur",
+  "state": "Uttar Pradesh",
+  "language": "hindi",
+  "addr": "Sharma ji",
+  "invoices": [
+    {
+      "no": "OS/2627/0580",
+      "date": "2026-05-29",
+      "goods": "Crepe Saree",
+      "qty": 140,
+      "rate": 1200,
+      "total": 176400,
+      "signed": false,
+      "lr": "8512",
+      "transport": "Jai Mata Di Cargo",
+      "stance": "accepts",
+      "payment": 85000,
+      "utr": "BARBR58534173824566197"
+    },
+    {
+      "no": "OS/2627/0254",
+      "date": "2026-06-10",
+      "goods": "Chiffon Dupatta",
+      "qty": 140,
+      "rate": 1200,
+      "total": 176400,
+      "signed": false,
+      "lr": "9200",
+      "transport": "Jai Mata Di Cargo",
+      "stance": "silent"
+    }
+  ],
+  "truth": {
+    "claimed": 267800,
+    "agreed": 91400,
+    "in_dispute": 0,
+    "held_by_rule": 176400,
+    "unanswered": 0,
+    "items": {
+      "OS/2627/0580": {
+        "status": "agreed",
+        "seller_net": 91400,
+        "agreed": 91400,
+        "open": 0
+      },
+      "OS/2627/0254": {
+        "status": "held_by_rule",
+        "seller_net": 176400,
+        "agreed": 0,
+        "open": 176400
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

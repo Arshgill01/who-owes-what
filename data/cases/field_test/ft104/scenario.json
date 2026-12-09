@@ -1,0 +1,82 @@
+{
+  "id": "ft104",
+  "seed": 104,
+  "seller": "Mahavir Prints",
+  "owner": "Ramesh",
+  "buyer": "Bansal Textiles",
+  "city": "Ludhiana",
+  "state": "Punjab",
+  "language": "hinglish",
+  "addr": "Bansal ji",
+  "invoices": [
+    {
+      "no": "MP/2627/0228",
+      "date": "2026-05-20",
+      "goods": "Georgette Saree",
+      "qty": 80,
+      "rate": 1050,
+      "total": 88200,
+      "signed": true,
+      "lr": "5365",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "return",
+      "return_qty": 20,
+      "return_lr": "L-2935"
+    },
+    {
+      "no": "MP/2627/0307",
+      "date": "2026-06-01",
+      "goods": "Banarasi Silk Saree",
+      "qty": 60,
+      "rate": 950,
+      "total": 59850,
+      "signed": false,
+      "lr": "6104",
+      "transport": "Gati Surface",
+      "stance": "return",
+      "return_qty": 24,
+      "return_lr": "L-3810"
+    },
+    {
+      "no": "MP/2627/0556",
+      "date": "2026-06-13",
+      "goods": "Banarasi Silk Saree",
+      "qty": 160,
+      "rate": 900,
+      "total": 151200,
+      "signed": true,
+      "lr": "5997",
+      "transport": "VRL Logistics",
+      "stance": "silent"
+    }
+  ],
+  "truth": {
+    "claimed": 299250,
+    "agreed": 102060,
+    "in_dispute": 45990,
+    "held_by_rule": 0,
+    "unanswered": 151200,
+    "items": {
+      "MP/2627/0228": {
+        "status": "disputed",
+        "seller_net": 88200,
+        "agreed": 66150,
+        "open": 22050
+      },
+      "MP/2627/0307": {
+        "status": "disputed",
+        "seller_net": 59850,
+        "agreed": 35910,
+        "open": 23940
+      },
+      "MP/2627/0556": {
+        "status": "unanswered",
+        "seller_net": 151200,
+        "agreed": 0,
+        "open": 151200
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

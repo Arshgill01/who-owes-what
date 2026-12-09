@@ -1,0 +1,538 @@
+{
+  "summary": {
+    "split": "test",
+    "n_cases": 8,
+    "n_usable": 8,
+    "exact": 5,
+    "invoices": 20,
+    "invoices_exact": 17,
+    "overstated_agreed": 0,
+    "seconds": 1262.5,
+    "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec",
+    "generated_at": "2026-12-09 19:31"
+  },
+  "rows": [
+    {
+      "id": "ft101",
+      "language": "gujarati",
+      "stances": [
+        "rate/unsigned",
+        "rate"
+      ],
+      "dropped_beats": 0,
+      "truth": {
+        "claimed": 221000,
+        "agreed": 202100,
+        "in_dispute": 18900,
+        "held_by_rule": 0,
+        "unanswered": 0
+      },
+      "got": {
+        "claimed": 221000,
+        "agreed": 202100,
+        "in_dispute": 18900,
+        "held_by_rule": 0,
+        "unanswered": 0
+      },
+      "exact": true,
+      "overstated_agreed": false,
+      "items": {
+        "OS/2627/0597": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 91000,
+            "agreed": 82600,
+            "open": 8400
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 91000,
+            "agreed": 82600,
+            "open": 8400
+          },
+          "exact": true
+        },
+        "OS/2627/0433": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 130000,
+            "agreed": 119500,
+            "open": 10500
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 130000,
+            "agreed": 119500,
+            "open": 10500
+          },
+          "exact": true
+        }
+      },
+      "extra_items": []
+    },
+    {
+      "id": "ft102",
+      "language": "gujarati",
+      "stances": [
+        "silent",
+        "silent/unsigned"
+      ],
+      "dropped_beats": 0,
+      "truth": {
+        "claimed": 235200,
+        "agreed": 0,
+        "in_dispute": 0,
+        "held_by_rule": 117600,
+        "unanswered": 117600
+      },
+      "got": {
+        "claimed": 235200,
+        "agreed": 0,
+        "in_dispute": 0,
+        "held_by_rule": 117600,
+        "unanswered": 117600
+      },
+      "exact": false,
+      "overstated_agreed": false,
+      "items": {
+        "RC/2627/0539": {
+          "truth": {
+            "status": "unanswered",
+            "seller_net": 117600,
+            "agreed": 0,
+            "open": 117600
+          },
+          "got": {
+            "status": "unanswered",
+            "seller_net": 117600,
+            "agreed": 0,
+            "open": 117600
+          },
+          "exact": true
+        },
+        "RC/2627/0622": {
+          "truth": {
+            "status": "held_by_rule",
+            "seller_net": 117600,
+            "agreed": 0,
+            "open": 117600
+          },
+          "got": null,
+          "exact": false
+        }
+      },
+      "extra_items": [
+        "RG/2627/0622"
+      ]
+    },
+    {
+      "id": "ft103",
+      "language": "hinglish",
+      "stances": [
+        "silent/unsigned",
+        "rate",
+        "rate/unsigned"
+      ],
+      "dropped_beats": 0,
+      "truth": {
+        "claimed": 207750,
+        "agreed": 106950,
+        "in_dispute": 12600,
+        "held_by_rule": 88200,
+        "unanswered": 0
+      },
+      "got": {
+        "claimed": 207750,
+        "agreed": 106950,
+        "in_dispute": 12600,
+        "held_by_rule": 88200,
+        "unanswered": 0
+      },
+      "exact": true,
+      "overstated_agreed": false,
+      "items": {
+        "LF/2627/0446": {
+          "truth": {
+            "status": "held_by_rule",
+            "seller_net": 88200,
+            "agreed": 0,
+            "open": 88200
+          },
+          "got": {
+            "status": "held_by_rule",
+            "seller_net": 88200,
+            "agreed": 0,
+            "open": 88200
+          },
+          "exact": true
+        },
+        "LF/2627/0125": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 20950,
+            "agreed": 14650,
+            "open": 6300
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 20950,
+            "agreed": 14650,
+            "open": 6300
+          },
+          "exact": true
+        },
+        "LF/2627/0686": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 98600,
+            "agreed": 92300,
+            "open": 6300
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 98600,
+            "agreed": 92300,
+            "open": 6300
+          },
+          "exact": true
+        }
+      },
+      "extra_items": []
+    },
+    {
+      "id": "ft104",
+      "language": "hinglish",
+      "stances": [
+        "return",
+        "return/unsigned",
+        "silent"
+      ],
+      "dropped_beats": 0,
+      "truth": {
+        "claimed": 299250,
+        "agreed": 102060,
+        "in_dispute": 45990,
+        "held_by_rule": 0,
+        "unanswered": 151200
+      },
+      "got": {
+        "claimed": 299250,
+        "agreed": 102060,
+        "in_dispute": 45990,
+        "held_by_rule": 0,
+        "unanswered": 151200
+      },
+      "exact": true,
+      "overstated_agreed": false,
+      "items": {
+        "MP/2627/0228": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 88200,
+            "agreed": 66150,
+            "open": 22050
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 88200,
+            "agreed": 66150,
+            "open": 22050
+          },
+          "exact": true
+        },
+        "MP/2627/0307": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 59850,
+            "agreed": 35910,
+            "open": 23940
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 59850,
+            "agreed": 35910,
+            "open": 23940
+          },
+          "exact": true
+        },
+        "MP/2627/0556": {
+          "truth": {
+            "status": "unanswered",
+            "seller_net": 151200,
+            "agreed": 0,
+            "open": 151200
+          },
+          "got": {
+            "status": "unanswered",
+            "seller_net": 151200,
+            "agreed": 0,
+            "open": 151200
+          },
+          "exact": true
+        }
+      },
+      "extra_items": []
+    },
+    {
+      "id": "ft105",
+      "language": "hinglish",
+      "stances": [
+        "return",
+        "silent/unsigned"
+      ],
+      "dropped_beats": 0,
+      "truth": {
+        "claimed": 213150,
+        "agreed": 99750,
+        "in_dispute": 39900,
+        "held_by_rule": 73500,
+        "unanswered": 0
+      },
+      "got": {
+        "claimed": 213150,
+        "agreed": 99750,
+        "in_dispute": 39900,
+        "held_by_rule": 73500,
+        "unanswered": 0
+      },
+      "exact": true,
+      "overstated_agreed": false,
+      "items": {
+        "GW/2627/0456": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 139650,
+            "agreed": 99750,
+            "open": 39900
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 139650,
+            "agreed": 99750,
+            "open": 39900
+          },
+          "exact": true
+        },
+        "GW/2627/0571": {
+          "truth": {
+            "status": "held_by_rule",
+            "seller_net": 73500,
+            "agreed": 0,
+            "open": 73500
+          },
+          "got": {
+            "status": "held_by_rule",
+            "seller_net": 73500,
+            "agreed": 0,
+            "open": 73500
+          },
+          "exact": true
+        }
+      },
+      "extra_items": []
+    },
+    {
+      "id": "ft106",
+      "language": "hindi",
+      "stances": [
+        "accepts/unsigned",
+        "return/unsigned",
+        "return"
+      ],
+      "dropped_beats": 0,
+      "truth": {
+        "claimed": 357350,
+        "agreed": 321440,
+        "in_dispute": 35910,
+        "held_by_rule": 0,
+        "unanswered": 0
+      },
+      "got": {
+        "claimed": 357350,
+        "agreed": 270620,
+        "in_dispute": 28980,
+        "held_by_rule": 0,
+        "unanswered": 57750
+      },
+      "exact": false,
+      "overstated_agreed": false,
+      "items": {
+        "LF/2627/0365": {
+          "truth": {
+            "status": "agreed",
+            "seller_net": 106400,
+            "agreed": 106400,
+            "open": 0
+          },
+          "got": {
+            "status": "agreed",
+            "seller_net": 106400,
+            "agreed": 106400,
+            "open": 0
+          },
+          "exact": true
+        },
+        "LF/2627/0763": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 193200,
+            "agreed": 164220,
+            "open": 28980
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 193200,
+            "agreed": 164220,
+            "open": 28980
+          },
+          "exact": true
+        },
+        "LF/2627/0283": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 57750,
+            "agreed": 50820,
+            "open": 6930
+          },
+          "got": {
+            "status": "unanswered",
+            "seller_net": 57750,
+            "agreed": 0,
+            "open": 57750
+          },
+          "exact": false
+        }
+      },
+      "extra_items": []
+    },
+    {
+      "id": "ft107",
+      "language": "hindi",
+      "stances": [
+        "silent/unsigned",
+        "return/unsigned"
+      ],
+      "dropped_beats": 0,
+      "truth": {
+        "claimed": 141750,
+        "agreed": 63000,
+        "in_dispute": 10500,
+        "held_by_rule": 68250,
+        "unanswered": 0
+      },
+      "got": {
+        "claimed": 141750,
+        "agreed": 63000,
+        "in_dispute": 10500,
+        "held_by_rule": 68250,
+        "unanswered": 0
+      },
+      "exact": true,
+      "overstated_agreed": false,
+      "items": {
+        "OS/2627/0872": {
+          "truth": {
+            "status": "held_by_rule",
+            "seller_net": 68250,
+            "agreed": 0,
+            "open": 68250
+          },
+          "got": {
+            "status": "held_by_rule",
+            "seller_net": 68250,
+            "agreed": 0,
+            "open": 68250
+          },
+          "exact": true
+        },
+        "OS/2627/0294": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 73500,
+            "agreed": 63000,
+            "open": 10500
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 73500,
+            "agreed": 63000,
+            "open": 10500
+          },
+          "exact": true
+        }
+      },
+      "extra_items": []
+    },
+    {
+      "id": "ft108",
+      "language": "hinglish",
+      "stances": [
+        "silent",
+        "rate",
+        "silent"
+      ],
+      "dropped_beats": 0,
+      "truth": {
+        "claimed": 276600,
+        "agreed": 41400,
+        "in_dispute": 8400,
+        "held_by_rule": 0,
+        "unanswered": 226800
+      },
+      "got": {
+        "claimed": 276600,
+        "agreed": 41400,
+        "in_dispute": 8400,
+        "held_by_rule": 0,
+        "unanswered": 226800
+      },
+      "exact": false,
+      "overstated_agreed": false,
+      "items": {
+        "RC/2627/0182": {
+          "truth": {
+            "status": "unanswered",
+            "seller_net": 142800,
+            "agreed": 0,
+            "open": 142800
+          },
+          "got": null,
+          "exact": false
+        },
+        "RC/2627/0186": {
+          "truth": {
+            "status": "disputed",
+            "seller_net": 49800,
+            "agreed": 41400,
+            "open": 8400
+          },
+          "got": {
+            "status": "disputed",
+            "seller_net": 49800,
+            "agreed": 41400,
+            "open": 8400
+          },
+          "exact": true
+        },
+        "RC/2627/0840": {
+          "truth": {
+            "status": "unanswered",
+            "seller_net": 84000,
+            "agreed": 0,
+            "open": 84000
+          },
+          "got": {
+            "status": "unanswered",
+            "seller_net": 84000,
+            "agreed": 0,
+            "open": 84000
+          },
+          "exact": true
+        }
+      },
+      "extra_items": [
+        "RG/2627/0182"
+      ]
+    }
+  ]
+}

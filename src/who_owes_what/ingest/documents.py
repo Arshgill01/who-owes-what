@@ -34,6 +34,13 @@ _SPACE_ROW_RX = re.compile(
     re.I,
 )
 
+# Same row with the unit only in the header ("Qty (pcs)"): needs an HSN to anchor it, and is accepted
+# only when qty × rate == amount, so a misread column can never slip through.
+_SPACE_ROW_NOUNIT_RX = re.compile(
+    r"^\s*(?:\d{1,2}\s+)?(?P<desc>.*?[A-Za-z].*?)\s+(?P<hsn>\d{4,8})\s+(?P<qty>\d[\d,]*)\s+"
+    r"(?P<rate>[\d,]+(?:\.\d{1,2})?)\s+(?P<amt>[\d,]+(?:\.\d{1,2})?)\s*$"
+)
+
 _THERMAL_INLINE_RX = re.compile(
     rf"^\s*(?P<qty>\d[\d,]*(?:\.\d+)?)\s+(?P<unit>{_UNITS_RX})\s*[xX×*]\s*"
     rf"(?:₹|Rs\.?)?\s*(?P<rate>\d[\d,]*(?:\.\d{{1,2}})?)\s+"
@@ -201,6 +208,10 @@ def _parse_space_rows(text: str) -> list[LineItem]:
             continue
         m = _SPACE_ROW_RX.match(line)
         if not m:
+            if (u := _SPACE_ROW_NOUNIT_RX.match(line)) and (q2 := _float_num(u.group("qty"))) is not None:
+                r2, a2 = _float_num(u.group("rate")), _float_num(u.group("amt"))
+                if r2 is not None and a2 is not None and _qty_rate_match(q2, r2, a2):
+                    items.append(LineItem(u.group("desc").strip(), u.group("hsn"), round(q2), round(r2), round(a2), True, exact_amount=a2))
             continue
         q = _float_num(m.group("qty"))
         rest_nums = [_float_num(tok) for tok in m.group("rest").split()]

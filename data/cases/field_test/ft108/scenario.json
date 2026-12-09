@@ -1,0 +1,81 @@
+{
+  "id": "ft108",
+  "seed": 108,
+  "seller": "Rajhans Creation",
+  "owner": "Paresh",
+  "buyer": "Verma Creations",
+  "city": "Delhi",
+  "state": "Delhi",
+  "language": "hinglish",
+  "addr": "Verma ji",
+  "invoices": [
+    {
+      "no": "RC/2627/0182",
+      "date": "2026-04-25",
+      "goods": "Crepe Saree",
+      "qty": 160,
+      "rate": 850,
+      "total": 142800,
+      "signed": true,
+      "lr": "5759",
+      "transport": "Jai Mata Di Cargo",
+      "stance": "silent"
+    },
+    {
+      "no": "RC/2627/0186",
+      "date": "2026-05-07",
+      "goods": "Banarasi Silk Saree",
+      "qty": 80,
+      "rate": 950,
+      "total": 79800,
+      "signed": true,
+      "lr": "7459",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "rate",
+      "claimed_rate": 850,
+      "payment": 30000,
+      "utr": "HDFCR58922366225887628"
+    },
+    {
+      "no": "RC/2627/0840",
+      "date": "2026-05-19",
+      "goods": "Crepe Saree",
+      "qty": 160,
+      "rate": 500,
+      "total": 84000,
+      "signed": true,
+      "lr": "9325",
+      "transport": "Jai Mata Di Cargo",
+      "stance": "silent"
+    }
+  ],
+  "truth": {
+    "claimed": 276600,
+    "agreed": 41400,
+    "in_dispute": 8400,
+    "held_by_rule": 0,
+    "unanswered": 226800,
+    "items": {
+      "RC/2627/0182": {
+        "status": "unanswered",
+        "seller_net": 142800,
+        "agreed": 0,
+        "open": 142800
+      },
+      "RC/2627/0186": {
+        "status": "disputed",
+        "seller_net": 49800,
+        "agreed": 41400,
+        "open": 8400
+      },
+      "RC/2627/0840": {
+        "status": "unanswered",
+        "seller_net": 84000,
+        "agreed": 0,
+        "open": 84000
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "ft105",
+  "seed": 105,
+  "seller": "Gokul Weaves",
+  "owner": "Hitesh",
+  "buyer": "Verma Creations",
+  "city": "Delhi",
+  "state": "Delhi",
+  "language": "hinglish",
+  "addr": "Verma ji",
+  "invoices": [
+    {
+      "no": "GW/2627/0456",
+      "date": "2026-04-20",
+      "goods": "Chiffon Dupatta",
+      "qty": 140,
+      "rate": 950,
+      "total": 139650,
+      "signed": true,
+      "lr": "5208",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "return",
+      "return_qty": 40,
+      "return_lr": "L-7488"
+    },
+    {
+      "no": "GW/2627/0571",
+      "date": "2026-05-02",
+      "goods": "Rayon Kurti Fabric",
+      "qty": 100,
+      "rate": 700,
+      "total": 73500,
+      "signed": false,
+      "lr": "9542",
+      "transport": "Jai Mata Di Cargo",
+      "stance": "silent"
+    }
+  ],
+  "truth": {
+    "claimed": 213150,
+    "agreed": 99750,
+    "in_dispute": 39900,
+    "held_by_rule": 73500,
+    "unanswered": 0,
+    "items": {
+      "GW/2627/0456": {
+        "status": "disputed",
+        "seller_net": 139650,
+        "agreed": 99750,
+        "open": 39900
+      },
+      "GW/2627/0571": {
+        "status": "held_by_rule",
+        "seller_net": 73500,
+        "agreed": 0,
+        "open": 73500
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

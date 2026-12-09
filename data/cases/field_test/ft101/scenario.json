@@ -1,0 +1,66 @@
+{
+  "id": "ft101",
+  "seed": 101,
+  "seller": "Om Sai Textiles",
+  "owner": "Sanjay",
+  "buyer": "Desai Vastra",
+  "city": "Vadodara",
+  "state": "Gujarat",
+  "language": "gujarati",
+  "addr": "Desai bhai",
+  "invoices": [
+    {
+      "no": "OS/2627/0597",
+      "date": "2026-04-04",
+      "goods": "Printed Lehenga Fabric",
+      "qty": 160,
+      "rate": 750,
+      "total": 126000,
+      "signed": false,
+      "lr": "5739",
+      "transport": "VRL Logistics",
+      "stance": "rate",
+      "claimed_rate": 700,
+      "payment": 35000,
+      "utr": "HDFCR55010108266726229"
+    },
+    {
+      "no": "OS/2627/0433",
+      "date": "2026-04-16",
+      "goods": "Chiffon Dupatta",
+      "qty": 200,
+      "rate": 1000,
+      "total": 210000,
+      "signed": true,
+      "lr": "9221",
+      "transport": "Gati Surface",
+      "stance": "rate",
+      "claimed_rate": 950,
+      "payment": 80000,
+      "utr": "BARBR52907254549147642"
+    }
+  ],
+  "truth": {
+    "claimed": 221000,
+    "agreed": 202100,
+    "in_dispute": 18900,
+    "held_by_rule": 0,
+    "unanswered": 0,
+    "items": {
+      "OS/2627/0597": {
+        "status": "disputed",
+        "seller_net": 91000,
+        "agreed": 82600,
+        "open": 8400
+      },
+      "OS/2627/0433": {
+        "status": "disputed",
+        "seller_net": 130000,
+        "agreed": 119500,
+        "open": 10500
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

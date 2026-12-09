@@ -1,0 +1,60 @@
+{
+  "id": "ft001",
+  "seed": 1,
+  "seller": "Rajhans Creation",
+  "owner": "Paresh",
+  "buyer": "Verma Creations",
+  "city": "Delhi",
+  "state": "Delhi",
+  "language": "hinglish",
+  "addr": "Verma ji",
+  "invoices": [
+    {
+      "no": "RC/2627/0314",
+      "date": "2026-04-08",
+      "goods": "Georgette Saree",
+      "qty": 120,
+      "rate": 1150,
+      "total": 144900,
+      "signed": false,
+      "lr": "7996",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "silent"
+    },
+    {
+      "no": "RC/2627/0885",
+      "date": "2026-04-20",
+      "goods": "Georgette Saree",
+      "qty": 200,
+      "rate": 1050,
+      "total": 220500,
+      "signed": false,
+      "lr": "9700",
+      "transport": "Gati Surface",
+      "stance": "silent"
+    }
+  ],
+  "truth": {
+    "claimed": 365400,
+    "agreed": 0,
+    "in_dispute": 0,
+    "held_by_rule": 365400,
+    "unanswered": 0,
+    "items": {
+      "RC/2627/0314": {
+        "status": "held_by_rule",
+        "seller_net": 144900,
+        "agreed": 0,
+        "open": 144900
+      },
+      "RC/2627/0885": {
+        "status": "held_by_rule",
+        "seller_net": 220500,
+        "agreed": 0,
+        "open": 220500
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

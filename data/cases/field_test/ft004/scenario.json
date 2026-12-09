@@ -1,0 +1,65 @@
+{
+  "id": "ft004",
+  "seed": 4,
+  "seller": "Om Sai Textiles",
+  "owner": "Sanjay",
+  "buyer": "Shah Fashion",
+  "city": "Rajkot",
+  "state": "Gujarat",
+  "language": "gujarati",
+  "addr": "Shah bhai",
+  "invoices": [
+    {
+      "no": "OS/2627/0120",
+      "date": "2026-05-17",
+      "goods": "Rayon Kurti Fabric",
+      "qty": 120,
+      "rate": 1200,
+      "total": 151200,
+      "signed": true,
+      "lr": "8500",
+      "transport": "VRL Logistics",
+      "stance": "rate",
+      "claimed_rate": 1175,
+      "payment": 75000,
+      "utr": "PUNBR58023320689323130"
+    },
+    {
+      "no": "OS/2627/0126",
+      "date": "2026-05-29",
+      "goods": "Printed Lehenga Fabric",
+      "qty": 80,
+      "rate": 600,
+      "total": 50400,
+      "signed": true,
+      "lr": "6132",
+      "transport": "VRL Logistics",
+      "stance": "return",
+      "return_qty": 20,
+      "return_lr": "L-3700"
+    }
+  ],
+  "truth": {
+    "claimed": 126600,
+    "agreed": 110850,
+    "in_dispute": 15750,
+    "held_by_rule": 0,
+    "unanswered": 0,
+    "items": {
+      "OS/2627/0120": {
+        "status": "disputed",
+        "seller_net": 76200,
+        "agreed": 73050,
+        "open": 3150
+      },
+      "OS/2627/0126": {
+        "status": "disputed",
+        "seller_net": 50400,
+        "agreed": 37800,
+        "open": 12600
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

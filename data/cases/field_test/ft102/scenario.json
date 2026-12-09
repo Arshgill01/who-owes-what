@@ -1,0 +1,60 @@
+{
+  "id": "ft102",
+  "seed": 102,
+  "seller": "Rajhans Creation",
+  "owner": "Paresh",
+  "buyer": "Desai Vastra",
+  "city": "Vadodara",
+  "state": "Gujarat",
+  "language": "gujarati",
+  "addr": "Desai bhai",
+  "invoices": [
+    {
+      "no": "RC/2627/0539",
+      "date": "2026-05-06",
+      "goods": "Banarasi Silk Saree",
+      "qty": 160,
+      "rate": 700,
+      "total": 117600,
+      "signed": true,
+      "lr": "8762",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "silent"
+    },
+    {
+      "no": "RC/2627/0622",
+      "date": "2026-05-18",
+      "goods": "Chiffon Dupatta",
+      "qty": 160,
+      "rate": 700,
+      "total": 117600,
+      "signed": false,
+      "lr": "4695",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "silent"
+    }
+  ],
+  "truth": {
+    "claimed": 235200,
+    "agreed": 0,
+    "in_dispute": 0,
+    "held_by_rule": 117600,
+    "unanswered": 117600,
+    "items": {
+      "RC/2627/0539": {
+        "status": "unanswered",
+        "seller_net": 117600,
+        "agreed": 0,
+        "open": 117600
+      },
+      "RC/2627/0622": {
+        "status": "held_by_rule",
+        "seller_net": 117600,
+        "agreed": 0,
+        "open": 117600
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

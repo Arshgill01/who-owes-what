@@ -1,0 +1,62 @@
+{
+  "id": "ft008",
+  "seed": 8,
+  "seller": "Om Sai Textiles",
+  "owner": "Sanjay",
+  "buyer": "Desai Vastra",
+  "city": "Vadodara",
+  "state": "Gujarat",
+  "language": "gujarati",
+  "addr": "Desai bhai",
+  "invoices": [
+    {
+      "no": "OS/2627/0618",
+      "date": "2026-04-09",
+      "goods": "Chiffon Dupatta",
+      "qty": 80,
+      "rate": 500,
+      "total": 42000,
+      "signed": true,
+      "lr": "7282",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "accepts",
+      "payment": 15000,
+      "utr": "BARBR56162252168015746"
+    },
+    {
+      "no": "OS/2627/0877",
+      "date": "2026-04-21",
+      "goods": "Georgette Saree",
+      "qty": 80,
+      "rate": 1050,
+      "total": 88200,
+      "signed": true,
+      "lr": "9743",
+      "transport": "VRL Logistics",
+      "stance": "accepts"
+    }
+  ],
+  "truth": {
+    "claimed": 115200,
+    "agreed": 115200,
+    "in_dispute": 0,
+    "held_by_rule": 0,
+    "unanswered": 0,
+    "items": {
+      "OS/2627/0618": {
+        "status": "agreed",
+        "seller_net": 27000,
+        "agreed": 27000,
+        "open": 0
+      },
+      "OS/2627/0877": {
+        "status": "agreed",
+        "seller_net": 88200,
+        "agreed": 88200,
+        "open": 0
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

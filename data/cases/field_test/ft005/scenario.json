@@ -1,0 +1,78 @@
+{
+  "id": "ft005",
+  "seed": 5,
+  "seller": "Vrundavan Silk",
+  "owner": "Kishor",
+  "buyer": "Desai Vastra",
+  "city": "Vadodara",
+  "state": "Gujarat",
+  "language": "gujarati",
+  "addr": "Desai bhai",
+  "invoices": [
+    {
+      "no": "VS/2627/0355",
+      "date": "2026-05-31",
+      "goods": "Printed Lehenga Fabric",
+      "qty": 200,
+      "rate": 450,
+      "total": 94500,
+      "signed": false,
+      "lr": "4424",
+      "transport": "Jai Mata Di Cargo",
+      "stance": "silent"
+    },
+    {
+      "no": "VS/2627/0489",
+      "date": "2026-06-12",
+      "goods": "Banarasi Silk Saree",
+      "qty": 60,
+      "rate": 1000,
+      "total": 63000,
+      "signed": false,
+      "lr": "4835",
+      "transport": "Jai Mata Di Cargo",
+      "stance": "silent"
+    },
+    {
+      "no": "VS/2627/0884",
+      "date": "2026-06-24",
+      "goods": "Rayon Kurti Fabric",
+      "qty": 60,
+      "rate": 750,
+      "total": 47250,
+      "signed": true,
+      "lr": "5307",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "silent"
+    }
+  ],
+  "truth": {
+    "claimed": 204750,
+    "agreed": 0,
+    "in_dispute": 0,
+    "held_by_rule": 157500,
+    "unanswered": 47250,
+    "items": {
+      "VS/2627/0355": {
+        "status": "held_by_rule",
+        "seller_net": 94500,
+        "agreed": 0,
+        "open": 94500
+      },
+      "VS/2627/0489": {
+        "status": "held_by_rule",
+        "seller_net": 63000,
+        "agreed": 0,
+        "open": 63000
+      },
+      "VS/2627/0884": {
+        "status": "unanswered",
+        "seller_net": 47250,
+        "agreed": 0,
+        "open": 47250
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

@@ -1,0 +1,84 @@
+{
+  "id": "ft106",
+  "seed": 106,
+  "seller": "Laxmipati Fab",
+  "owner": "Mukesh",
+  "buyer": "Jain Saree Kendra",
+  "city": "Indore",
+  "state": "Madhya Pradesh",
+  "language": "hindi",
+  "addr": "Jain ji",
+  "invoices": [
+    {
+      "no": "LF/2627/0365",
+      "date": "2026-05-31",
+      "goods": "Georgette Saree",
+      "qty": 140,
+      "rate": 1200,
+      "total": 176400,
+      "signed": false,
+      "lr": "5537",
+      "transport": "Gati Surface",
+      "stance": "accepts",
+      "payment": 70000,
+      "utr": "PUNBR53006749124044112"
+    },
+    {
+      "no": "LF/2627/0763",
+      "date": "2026-06-12",
+      "goods": "Chiffon Dupatta",
+      "qty": 160,
+      "rate": 1150,
+      "total": 193200,
+      "signed": false,
+      "lr": "5485",
+      "transport": "VRL Logistics",
+      "stance": "return",
+      "return_qty": 24,
+      "return_lr": "L-9040"
+    },
+    {
+      "no": "LF/2627/0283",
+      "date": "2026-06-24",
+      "goods": "Chiffon Dupatta",
+      "qty": 100,
+      "rate": 550,
+      "total": 57750,
+      "signed": true,
+      "lr": "7550",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "return",
+      "return_qty": 12,
+      "return_lr": "L-2523"
+    }
+  ],
+  "truth": {
+    "claimed": 357350,
+    "agreed": 321440,
+    "in_dispute": 35910,
+    "held_by_rule": 0,
+    "unanswered": 0,
+    "items": {
+      "LF/2627/0365": {
+        "status": "agreed",
+        "seller_net": 106400,
+        "agreed": 106400,
+        "open": 0
+      },
+      "LF/2627/0763": {
+        "status": "disputed",
+        "seller_net": 193200,
+        "agreed": 164220,
+        "open": 28980
+      },
+      "LF/2627/0283": {
+        "status": "disputed",
+        "seller_net": 57750,
+        "agreed": 50820,
+        "open": 6930
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

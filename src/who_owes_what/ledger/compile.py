@@ -31,8 +31,10 @@ from .match import (
 )
 
 _RECEIPT_RX = re.compile(
-    r"\b(?:maal\s+mil\s+gaya|mil\s+gaya|aa\s+gaya|received|pahunch\s+gaya|pohch\s+gaya)\b"
-    r"|माल\s+(?:लिया|मिल\s+गया|आ\s+गया)|માલ\s+મળી\s+ગયો",
+    r"\b(?:maal\s+mil\s+gaya|mil\s+gaya|mil\s+gay[ae]|aa\s+gaya|received|pahunch\s+gaya|pohch\s+gaya|pahonch\s+gaya"
+    r"|mali\s+gay[oa]|mali\s+gai|malyo|maly[ua]|aavi\s+gay[oa]|avi\s+gay[oa]|pahonchi\s+gay[oa])\b"
+    r"|माल\s+(?:लिया|मिल\s+गया|आ\s+गया)|मिल\s+गया|मिल\s+गए|पहुँच\s+गया|पहुंच\s+गया|प्राप्त\s+हो"
+    r"|મળી\s+ગય[ોા]|મળ્ય[ોુા]|આવી\s+ગય[ોા]|પહોંચી\s+ગય[ોા]",
     re.I,
 )
 _NEGATION_TOKENS = frozenset({
@@ -59,7 +61,8 @@ def affirmed(rx: re.Pattern[str], text: str) -> bool:
     return bool(hits) and not any(negated_near(text, m.start(), m.end()) for m in hits)
 
 
-_RETURN_RX = re.compile(r"\b(?:wapas|return|ret\.?)\b|वापस|रिटर्न|પાછો|પરત", re.I)
+_RETURN_RX = re.compile(r"\b(?:wapas|wapis|vapas|return(?:ed)?|ret\.?|lauta(?:ya|ye|i)?|pach[h]?o|pach[h]?u|pach[h]?a|parat)\b"
+                        r"|वापस|वापिस|लौटा|रिटर्न|પાછો|પાછું|પાછા|પરત", re.I)
 _REFUSE_RETURN_RX = re.compile(
     r"\b(?:wapas\s+nahi|nahi\s+lenge|nahi\s+chalega|cannot\s+accept|refuse|reject)\b|वापस\s+नहीं",
     re.I,
@@ -232,6 +235,17 @@ def _add_source(line: Line, source_id: str) -> None:
         line.sources.append(source_id)
 
 
+def _admit_receipt(line: Line | None, source_id: str) -> None:
+    """Disputing a bill's rate or returning part of it presupposes the goods arrived: the buyer has addressed
+    this bill, so its buyer figure starts from the bill (the rate/return line then carries the difference)."""
+    if line is None:
+        return
+    if line.buyer_amount is None:
+        line.buyer_amount = line.seller_amount
+    line.proof.add(Proof.BUYER_ADMISSION)
+    _add_source(line, source_id)
+
+
 def _with_gst(base_amount: int, inv_rec: dict[str, Any]) -> int:
     """Apply the invoice's exact tax ratio (e.g. 5% IGST) to a taxable adjustment."""
     taxable = inv_rec.get("values", {}).get("taxable_value")
@@ -281,12 +295,31 @@ def _extract_claimed_rate(text: str, invoice_rate: int | None) -> int | None:
     """Extract a buyer's claimed lower rate from a rate-dispute sentence."""
     if not _RATE_DISPUTE_RX.search(text):
         return None
-    # Patterns like "रेट 850 तय हुआ था, 900 नहीं" or "rate 850 tha, 900 nahi"
-    if m := re.search(r"(?:rate|रेट|भाव|ભાવ)\s*(?:₹|rs\.?)?\s*(\d{2,5})", text, re.I):
-        cand = int(m.group(1))
-        if invoice_rate is None or cand != invoice_rate:
-            return cand
-    return None
+    # e.g. "रेट 850 तय हुआ था, 900 नहीं", "rate 1200 laga diya, baat 1175 ki hui thi", "rate 1175 fix thaya hata, bill ma 1200"
+    # Every number in the sentence is a candidate except the billed rate and ids; exactly one lower rate or None (ask).
+    clean = re.sub(r"\b[A-Z]{1,6}[/-]\d{2,4}[/-]\d{2,6}\b|\b[A-Z]{4}R?\d{10,}\b|\bL[R]?[- ]?\d{3,}\b", " ", text)
+    nums = {int(n.replace(",", "")) for n in re.findall(r"(?<![\d/])(\d{2,5})(?![\d/])", clean)}
+    if invoice_rate is None:
+        return next(iter(nums)) if len(nums) == 1 else None
+    cands = {n for n in nums if n != invoice_rate and invoice_rate * 0.5 <= n < invoice_rate}
+    return cands.pop() if len(cands) == 1 else None
+
+
+def _recent_invoice(r: dict[str, Any], records: list[dict[str, Any]], inv_refs: list, minutes: int = 30) -> str | None:
+    """The one invoice number the same sender wrote in the `minutes` before (or in) message `r`, else None."""
+    ts = _parse_ts(r.get("timestamp"))
+    if not ts or not r.get("sender"):
+        return None
+    hits: list[str] = []
+    for x in records:
+        if x.get("sender") != r.get("sender") or x.get("kind") not in ("message", "voice"):
+            continue
+        xts = _parse_ts(x.get("timestamp"))
+        if xts and 0 <= (ts - xts).total_seconds() <= minutes * 60:
+            m = match_invoice_ref(x.get("text", ""), inv_refs)
+            if m.matched and "invoice_number_exact" in m.reasons and m.target_id:
+                hits.append(m.target_id)
+    return hits[0] if len(set(hits)) == 1 else None
 
 
 def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
@@ -592,6 +625,29 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
             )
         )
 
+    # 3c-bis. UTR-anchored payments: a bank credit whose reference is a UTR the buyer wrote in the chat is a
+    # payment by the buyer, in any language or wording. Amount comes from the bank row; it is set against a
+    # bill only if exactly one bill number is named in that message or by the same sender just before.
+    claimed_rows = {mr.match.target_id for mr in matches if mr.kind == "payment_to_bank" and mr.match.target_id}
+    for row in bank_rows:
+        ref = re.sub(r"\W", "", row.ref or "")
+        if row.credit <= 0 or row.id in claimed_rows or len(ref) < 12:
+            continue
+        said = next((r for r in records if r.get("kind") in ("message", "voice", "statement", "document")
+                     and ref in re.sub(r"\W", "", r.get("text", "")) and (r.get("kind") == "document" or _is_buyer(r, seller_senders, buyer_senders))), None)
+        if said is None:
+            continue
+        mi = match_invoice_ref(said.get("text", ""), inv_refs)
+        inv_id = mi.target_id if mi.matched and "invoice_number_exact" in mi.reasons else _recent_invoice(said, records, inv_refs)
+        match = Match(row.id, 0.99, True, False, ["utr_exact_in_chat"])
+        matches.append(MatchRecord(said["id"], "payment_to_bank", f"₹{row.credit:,} UTR={row.ref}", match))
+        claimed_rows.add(row.id)
+        if inv_id is None:
+            flags.append(Flag("check_this:payment_allocation", f"Payment ₹{row.credit:,} (UTR {row.ref}) is confirmed but names no single bill", [said["id"], row.id], f"PAY-{row.ref}"))
+        lines.append(Line(id=f"PAY-{row.ref}", kind=Kind.PAYMENT, seller_amount=-row.credit, buyer_amount=-row.credit,
+                          date=row.date, against=[inv_id] if inv_id else [], sources=[said["id"], row.id],
+                          note=f"UTR {row.ref} in {said['id']} = bank row {row.id}"))
+
     # 3d. Track 1 "say no match rather than pick one": credit rows that look like the buyer (shared name
     # token) but that no payment claim or invoice accounts for are surfaced explicitly as unmatched.
     claimed_rows = {mr.match.target_id for mr in matches if mr.kind == "payment_to_bank" and mr.match.target_id}
@@ -675,6 +731,36 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
                 )
             )
 
+    # 4b. Returns claimed in chat with no return bilty ("20 pieces of OS/0126 sent back, LR L-3700").
+    # The buyer's word sets the buyer's figure; the seller's figure moves only if the seller agrees, so an
+    # unanswered or refused claim is "in dispute", never accepted silently.
+    returned_invs = {a for l in lines if l.kind is Kind.RETURN for a in l.against}
+    for r in records:
+        if r.get("kind") not in ("message", "voice", "statement") or not _is_buyer(r, seller_senders, buyer_senders):
+            continue
+        text = r.get("text", "")
+        if not affirmed(_RETURN_RX, text):
+            continue
+        m = match_invoice_ref(text, inv_refs)
+        inv_id = m.target_id if m.matched and "invoice_number_exact" in m.reasons else _recent_invoice(r, records, inv_refs)
+        if not inv_id or inv_id not in inv_recs or inv_id in returned_invs:
+            continue
+        inv_rec = inv_recs[inv_id]
+        inv_rate = inv_rec.get("values", {}).get("rate")
+        qty = _extract_return_qty(text, {}, {})
+        inv_qty = inv_rec.get("values", {}).get("quantity")
+        if inv_rate is None or qty is None or (inv_qty and qty > inv_qty):
+            flags.append(Flag("check_this:return_amount", f"{r['id']} mentions a return on {inv_id} but no clear piece count", [r["id"]], inv_id))
+            continue
+        ret_amt = _with_gst(qty * inv_rate, inv_rec)
+        returned_invs.add(inv_id)
+        _admit_receipt(inv_lines.get(inv_id), r["id"])
+        sources = [r["id"]] + [x["id"] for x in refuse_msgs]
+        lines.append(Line(id=f"RET-CHAT-{inv_id}", kind=Kind.RETURN, seller_amount=0, buyer_amount=-ret_amt,
+                          date=r.get("timestamp"), against=[inv_id], sources=list(dict.fromkeys(sources)),
+                          note=f"claimed in chat: {qty} pcs × ₹{inv_rate} + GST = ₹{ret_amt:,}; no return bilty, seller has not accepted"))
+        flags.append(Flag("check_this:return_no_bilty", f"Return of {qty} pcs on {inv_id} is claimed in chat only (no return bilty)", [r["id"]], f"RET-CHAT-{inv_id}"))
+
     # 5. Rate disputes (buyer claims a lower rate than billed on an invoice)
     rate_disputed_invs: set[str] = set()
     for r in records:
@@ -691,7 +777,10 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
                 continue
             inv_match = match_invoice_ref(sent, inv_refs)
             if not inv_match.matched or inv_match.target_id not in inv_recs:
-                continue
+                recent = _recent_invoice(r, records, inv_refs)
+                if recent not in inv_recs:
+                    continue
+                inv_match = Match(recent, 0.8, True, False, ["same_sender_named_it:<=30m"])
             inv_id = inv_match.target_id
             if inv_id in rate_disputed_invs:
                 continue
@@ -712,6 +801,7 @@ def compile_evidence(records: list[dict[str, Any]]) -> CompiledCase:
                     sources.append(msg["id"])
             line_id = f"RATE-{inv_id}"
             rate_disputed_invs.add(inv_id)
+            _admit_receipt(inv_lines.get(inv_id), r["id"])
             matches.append(MatchRecord(r["id"], "ref_to_invoice", sent.strip()[:80], inv_match))
             lines.append(
                 Line(

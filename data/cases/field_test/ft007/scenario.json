@@ -1,0 +1,62 @@
+{
+  "id": "ft007",
+  "seed": 7,
+  "seller": "Gokul Weaves",
+  "owner": "Hitesh",
+  "buyer": "Sharma Cloth Store",
+  "city": "Kanpur",
+  "state": "Uttar Pradesh",
+  "language": "hindi",
+  "addr": "Sharma ji",
+  "invoices": [
+    {
+      "no": "GW/2627/0159",
+      "date": "2026-05-12",
+      "goods": "Banarasi Silk Saree",
+      "qty": 60,
+      "rate": 550,
+      "total": 34650,
+      "signed": true,
+      "lr": "5758",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "accepts",
+      "payment": 10000,
+      "utr": "SBINR51817067022096164"
+    },
+    {
+      "no": "GW/2627/0226",
+      "date": "2026-05-24",
+      "goods": "Chiffon Dupatta",
+      "qty": 140,
+      "rate": 1100,
+      "total": 161700,
+      "signed": false,
+      "lr": "9166",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "accepts"
+    }
+  ],
+  "truth": {
+    "claimed": 186350,
+    "agreed": 186350,
+    "in_dispute": 0,
+    "held_by_rule": 0,
+    "unanswered": 0,
+    "items": {
+      "GW/2627/0159": {
+        "status": "agreed",
+        "seller_net": 24650,
+        "agreed": 24650,
+        "open": 0
+      },
+      "GW/2627/0226": {
+        "status": "agreed",
+        "seller_net": 161700,
+        "agreed": 161700,
+        "open": 0
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}

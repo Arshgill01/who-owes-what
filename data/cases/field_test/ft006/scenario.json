@@ -1,0 +1,61 @@
+{
+  "id": "ft006",
+  "seed": 6,
+  "seller": "Ambika Synthetics",
+  "owner": "Dinesh",
+  "buyer": "Khanna Garments",
+  "city": "Amritsar",
+  "state": "Punjab",
+  "language": "hinglish",
+  "addr": "Khanna ji",
+  "invoices": [
+    {
+      "no": "AS/2627/0852",
+      "date": "2026-04-03",
+      "goods": "Crepe Saree",
+      "qty": 60,
+      "rate": 650,
+      "total": 40950,
+      "signed": false,
+      "lr": "6616",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "silent"
+    },
+    {
+      "no": "AS/2627/0523",
+      "date": "2026-04-15",
+      "goods": "Banarasi Silk Saree",
+      "qty": 100,
+      "rate": 1200,
+      "total": 126000,
+      "signed": false,
+      "lr": "8417",
+      "transport": "Shree Balaji Roadlines",
+      "stance": "rate",
+      "claimed_rate": 1175
+    }
+  ],
+  "truth": {
+    "claimed": 166950,
+    "agreed": 123375,
+    "in_dispute": 2625,
+    "held_by_rule": 40950,
+    "unanswered": 0,
+    "items": {
+      "AS/2627/0852": {
+        "status": "held_by_rule",
+        "seller_net": 40950,
+        "agreed": 0,
+        "open": 40950
+      },
+      "AS/2627/0523": {
+        "status": "disputed",
+        "seller_net": 126000,
+        "agreed": 123375,
+        "open": 2625
+      }
+    }
+  },
+  "dropped_beats": [],
+  "author_model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec"
+}
