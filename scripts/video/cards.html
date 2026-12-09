@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#0e0d0c;color:#f3efe9;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .c.on{opacity:1;transform:none}
+  .c.off{opacity:0;transition:opacity .6s ease}
+  h1{font-family:Newsreader,serif;font-weight:400;font-size:96px;line-height:1.05;letter-spacing:-.02em;margin:0}
+  .coral{color:#ea7a72} .acc{color:#d9825a}
+  .src{font-family:'JetBrains Mono',monospace;font-size:15px;color:#857d74;margin-top:38px;letter-spacing:.02em}
+  .sub{font-family:Newsreader,serif;font-style:italic;font-size:44px;color:#d9825a;margin-top:22px}
+  .link{font-family:'JetBrains Mono',monospace;font-size:18px;color:#b0a89e;margin-top:46px}
+  .mark{width:64px;height:64px;border-radius:14px;background:#7d1f1a;display:grid;place-items:center;margin-bottom:30px;font-family:Newsreader,serif;font-size:36px;color:#f5eee1}
+</style></head>
+<body>
+<div class="c" id="problem">
+  <h1>3,000 complaints in a month.<br><span class="coral">20 resolved.</span></h1>
+  <div class="src">Surat textile federation's complaint app, first month · KNN India, May 2025</div>
+</div>
+<div class="c" id="end">
+  <div class="mark">स</div>
+  <h1>Who Owes What</h1>
+  <div class="sub">Forward the fight. Get the hisaab back.</div>
+  <div class="link">github.com/Arshgill01/who-owes-what</div>
+</div>
+<script>
+  window.__show = (id) => { const e = document.getElementById(id); e.classList.remove('off'); e.classList.add('on'); };
+  window.__hide = (id) => { const e = document.getElementById(id); e.classList.add('off'); e.classList.remove('on'); };
+</script>
+</body></html>

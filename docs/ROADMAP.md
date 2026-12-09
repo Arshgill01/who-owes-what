@@ -47,9 +47,10 @@ Target: **Infer-a-thon 2026 (Track 1: Agentic Businesses in India)** — deadlin
 
 ## In progress / next
 
-- [ ] Film the desk number on two real phones (Real WhatsApp mode, both numbers allow-listed) for the video
+- [~] ~~Film the desk number on two real phones~~ — dropped for now (low impact vs. effort); real path is rehearsed by `scripts/rehearse_real_whatsapp.py`
 - [ ] OCR id cross-check (RC→RG finding) and implicit-return wording, then a fresh field-test split
-- [ ] Reach out to a Surat association (drafts kept locally) and record any quote with permission
+- [~] ~~Reach out to a Surat association~~ — dropped for now
 - [x] Rebuild the deck from `docs/PITCH_AND_DEMO.md` (`docs/deck.html` + PDF, 10 slides)
 - [x] Rehearse Real WhatsApp mode against a fake bridge (`scripts/rehearse_real_whatsapp.py`); fix @lid and number matching
-- [ ] Record the v3 video (`docs/PITCH_AND_DEMO.md` §4) and update the README video link
+- [x] Record the v3 video as silent live-run scenes (`scripts/video/`), 2:30, 1440p
+- [ ] Add the voiceover, upload, and update the README video link
