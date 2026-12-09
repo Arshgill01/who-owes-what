@@ -21,14 +21,14 @@
 
 ---
 
-## Live Trade Dispute Workbench
+## Live Association Desk (`/desk`) & Dispute Workbench (`/`)
 
-![Who Owes What — Trade Dispute Workbench (Case C1: Visual Bilty X-Ray, VL Match, Guarded Bilingual Draft)](docs/screenshots/workbench_c1_1440x900.png)
-*Case C1 (`Kesar Fabrics → Gupta Vastra Bhandar`): `grounding-dino-base` Visual Forensic X-Ray localizing the buyer's purple rubber stamp (`0.37`), `Qwen3-VL-Reranker-2B` zero-OCR match (`0.78`), grounded Hinglish draft, and 1-click TallyPrime XML / s.65B Packet exports.*
+![Who Owes What — Association WhatsApp Desk (two-sided hisaab card, seller in Hinglish, buyer in Hindi)](docs/deck_assets/desk_twosided.jpg)
+*Live run on `/desk`: Seller forwards a WhatsApp chat export (`.zip` with voice notes, bills & bank CSV); the agent sends a one-page **hisaab card** in each side's language, narrows the gap from `₹42,588 → ₹6,300 → ₹0` via one-question-at-a-time follow-up, and holds the final account for officer approval.*
 
-| Calm Multimodal Intake Composer (`/`) | Messy Reference & Bank Confidence + Explicit `No match` (`C4`) |
+| Follow-Up to `₹0` & Human Approval (`/desk`) | Messy Reference & Bank Confidence + Explicit `No match` (`C4`) |
 |---|---|
-| ![Multimodal Intake Composer](docs/screenshots/workbench_landing_1440x900.png) | ![C4 Messy Match Confidence](docs/screenshots/workbench_c4_messy_match.png) |
+| ![Follow-up reaching zero and officer approval](docs/deck_assets/desk_approval.jpg) | ![C4 Messy Match Confidence](docs/screenshots/workbench_c4_messy_match.png) |
 
 ---
 
@@ -36,12 +36,14 @@
 
 | Metric | Verified Result | Source |
 |---|---|---|
-| **Curated court excerpts → Verified Decree** (full-text blind exam: 13/20, see Proof above) | **10 / 10 (`₹0` diff)** · **50 / 50 `d3-ultra` predicates (`0` out tok)** | [court_extraction_benchmark.json](data/court_extraction_benchmark.json) |
+| **Blind Court Exam · 20 Full Unseen Judgments** | **13 / 20 exact to the rupee** · **0 above the court** (all 7 misses below decree; baseline without reader: `1/20`) | [court_exam_blind_condensed.json](data/court_exam_blind_condensed.json) |
+| **Held-Out Field Test · 8 Model-Written Disputes** | **7 / 8 all five totals exact** · **17 / 20 bills exact** · **0 over-statements** (Hinglish, Hindi, Gujarati) | [field_test_test.json](data/field_test_test.json) |
+| **Curated Court Excerpts → Verified Decree** | **10 / 10 (`₹0` diff)** · **50 / 50 `d3-ultra` predicates (`0` out tok)** | [court_extraction_benchmark.json](data/court_extraction_benchmark.json) |
 | **Indian GST Invoice OCR (Dev-80 + Unseen-150)** | **226 / 230 (`98.3%`)** · **100.0% precision (`226/226`, `0` wrong)** | [heldout_ocr_benchmark.json](data/heldout_ocr_benchmark.json) |
 | **Visual Bilty X-Ray & Zero-OCR VL Reranker** | **10 / 10 Rule E1 stamps** · **90.9% R@1 (`0.955` MRR)** | [visual_forensics_results.json](data/visual_forensics_results.json) |
 | **Unscripted LLM Red-Team & Guardrail Arena** | **0 / 42 ledger shifts** · **42 / 42 (`0%` FP) at `-84%` credits** | [redteam_arena_results.json](data/redteam_arena_results.json) |
 | **Unit Economics** | **under ₹1 per dispute in model calls** (≈600 SIE credits for C1: bill photos, voice notes, follow-up; the follow-up alone is $0.0022 ≈ ₹0.19) · **0 / 168 ungrounded ₹** | [negotiation_sim_results.json](data/negotiation_sim_results.json) |
-| **Offline Deterministic Verification** | **164 / 164 pytest passing** · **500 / 500 Chaos invariants** | [tests/](tests/) · [chaos_results.json](data/chaos_results.json) |
+| **Offline Deterministic Verification** | **197 / 197 pytest passing** · **500 / 500 Chaos invariants** | [tests/](tests/) · [chaos_results.json](data/chaos_results.json) |
 
 ---
 
@@ -180,8 +182,8 @@ Every model choice is backed by head-to-head SIE Serverless measurements (full l
 
 ```bash
 uv sync
-uv run pytest                                            # 164 offline tests (0 live SIE calls, incl. 10/10 real court decrees)
-uv run python -m who_owes_what.web.server --port 8000    # open http://127.0.0.1:8000/ (Workbench) or /v4
+uv run pytest                                            # 197 offline tests (0 live SIE calls, incl. 10/10 real court decrees)
+uv run python -m who_owes_what.web.server --port 8000    # open http://127.0.0.1:8000/desk (WhatsApp Desk), / (Workbench), or /docket
 ```
 
 ### 2. Public Demo Mode & Deployment
@@ -212,23 +214,25 @@ uv run python -m who_owes_what.evals.speech_mt_arena     # Indic ASR (Whisper vs
 ```text
 src/who_owes_what/
 ├── ledger/   engine.py (deterministic hisaab & rules E1–E13), match.py, compile.py,
-│             precedents.py (court reranking & association memory), court_extractor.py (Qwen3.8 + d3-ultra)
+│             precedents.py (court reranking & association memory), court_extractor.py (Qwen3.8 + d3-ultra),
+│             judgment_reader.py (long verbatim judgment reader for the 20-case blind exam)
 ├── ingest/   whatsapp.py, documents.py (arithmetic-aligned table parser), consensus.py (Dual-OCR router),
 │             visual_forensics.py (Grounding-DINO + Qwen3-VL), pdf.py, gstr2b.py, pipeline.py
-├── agent/    loop.py (Gemma-4 drafting), negotiate.py (negation-safe counter-offers & E11 guard),
+├── agent/    intake.py & card.py (WhatsApp desk intake & hisaab card PNG), followup.py & voice.py (multi-turn follow-up),
+│             docket.py (weekly triage), loop.py (Gemma-4 drafting), negotiate.py (negation-safe counter-offers & E11 guard),
 │             guard.py (tiered hybrid guard), intel.py (rerank & PII), tally.py, packet.py, whatsapp_live.py
-├── evals/    large_ocr.py, heldout_ocr.py, redteam_arena.py, speech_mt_arena.py,
+├── evals/    blind_court_exam.py, large_ocr.py, heldout_ocr.py, redteam_arena.py, speech_mt_arena.py,
 │             negotiation_sim.py, arena.py, chaos.py
-├── web/      server.py (zero-dependency HTTP server) & static/v8_workbench.html (/ and /v4)
+├── web/      server.py (zero-dependency HTTP server) & static/ (desk.html, v8_workbench.html, docket.html, followup.html)
 └── sie/      client.py (CPU VM + Serverless router) & cache.py (SHA-256 disk cache + demo gate)
 
 data/
-├── real/     10 verified Delhi Commercial Court decrees + judgment_texts/, evidence_rules.md, trade_customs.md
-├── cases/    Track 1 demo cases C1–C5 + GSTR-2B proof + answer keys + live SIE snapshots
-└── *.json    committed empirical benchmark outputs (all 7 quantitative suites)
+├── real/     10 verified Delhi Commercial Court decrees + blind_exam/ (20 unseen full judgments), evidence_rules.md, trade_customs.md
+├── cases/    Track 1 demo cases C1–C5 + field_test/ (8 held-out Gemma-4 disputes) + GSTR-2B proof + answer keys
+└── *.json    committed empirical benchmark outputs (all quantitative suites, incl. blind exam & field test)
 
-docs/         Who_Owes_What_Deck.pdf, deck.html, sie_findings.md, PITCH_AND_DEMO.md, ARCHITECTURE.md, DECISIONS.md
-tests/        164 deterministic offline tests (incl. test_real_cases.py, test_council_fixes.py, test_moonshots.py)
+docs/         index.html & deck.html (GitHub Pages), Who_Owes_What_Deck.pdf, sie_findings.md, PITCH_AND_DEMO.md, ARCHITECTURE.md, DECISIONS.md
+tests/        197 deterministic offline tests (incl. test_real_cases.py, test_intake.py, test_followup.py, test_judgment_reader.py, test_field_fixes.py)
 ```
 
 ---

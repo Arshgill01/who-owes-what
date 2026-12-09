@@ -52,5 +52,5 @@ Target: **Infer-a-thon 2026 (Track 1: Agentic Businesses in India)** — deadlin
 - [~] ~~Reach out to a Surat association~~ — dropped for now
 - [x] Rebuild the deck from `docs/PITCH_AND_DEMO.md` (`docs/deck.html` + PDF, 10 slides)
 - [x] Rehearse Real WhatsApp mode against a fake bridge (`scripts/rehearse_real_whatsapp.py`); fix @lid and number matching
-- [x] Record the v3 video as silent live-run scenes (`scripts/video/`), 2:30, 1440p
-- [ ] Add the voiceover, upload, and update the README video link
+- [x] Record the v3 video as silent live-run scenes (`scripts/video/`), 1440p; tighten & retime into `2:01` v4 cut with cleaned/de-muffled voiceover
+- [x] Upload final `2:01` demo video (`https://youtu.be/vMNA1mwclCs`), host 10-slide deck on GitHub Pages (`https://arshgill01.github.io/who-owes-what/`), and update README links
