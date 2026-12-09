@@ -6,7 +6,7 @@
   <a href="#superlinked-sie-integration-18-models-benchmarked"><img src="https://img.shields.io/badge/Superlinked_SIE-18_Models_Benchmarked-10B981?style=flat-square" alt="Superlinked SIE"></a>
   <a href="#all-10-real-delhi-commercial-court-decrees-20252026"><img src="https://img.shields.io/badge/Delhi_Court_Decrees-10%2F10_₹0_Diff-10B981?style=flat-square" alt="10/10 Court Decrees"></a>
   <a href="#verified-benchmarks"><img src="https://img.shields.io/badge/GST_OCR_Precision-100%25_(226%2F226)-3B82F6?style=flat-square" alt="100% OCR Precision"></a>
-  <a href="tests/"><img src="https://img.shields.io/badge/Pytest-191_Passing-10B981?style=flat-square" alt="191 Tests Passing"></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/Pytest-197_Passing-10B981?style=flat-square" alt="197 Tests Passing"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-6B7280?style=flat-square" alt="Apache-2.0"></a>
 </p>
 
@@ -40,7 +40,7 @@
 | **Indian GST Invoice OCR (Dev-80 + Unseen-150)** | **226 / 230 (`98.3%`)** · **100.0% precision (`226/226`, `0` wrong)** | [heldout_ocr_benchmark.json](data/heldout_ocr_benchmark.json) |
 | **Visual Bilty X-Ray & Zero-OCR VL Reranker** | **10 / 10 Rule E1 stamps** · **90.9% R@1 (`0.955` MRR)** | [visual_forensics_results.json](data/visual_forensics_results.json) |
 | **Unscripted LLM Red-Team & Guardrail Arena** | **0 / 42 ledger shifts** · **42 / 42 (`0%` FP) at `-84%` credits** | [redteam_arena_results.json](data/redteam_arena_results.json) |
-| **Closed-Loop Unit Economics** | **$0.0022 (`₹0.19`) / resolved dispute** · **0 / 168 ungrounded ₹** | [negotiation_sim_results.json](data/negotiation_sim_results.json) |
+| **Unit Economics** | **under ₹1 per dispute in model calls** (≈600 SIE credits for C1: bill photos, voice notes, follow-up; the follow-up alone is $0.0022 ≈ ₹0.19) · **0 / 168 ungrounded ₹** | [negotiation_sim_results.json](data/negotiation_sim_results.json) |
 | **Offline Deterministic Verification** | **164 / 164 pytest passing** · **500 / 500 Chaos invariants** | [tests/](tests/) · [chaos_results.json](data/chaos_results.json) |
 
 ---

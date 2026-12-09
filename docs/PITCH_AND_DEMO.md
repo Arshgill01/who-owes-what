@@ -1,4 +1,4 @@
-# Pitch, demo video and deck (v2, 9 Dec 2026)
+# Pitch, demo video and deck (v3, 9 Dec 2026)
 
 The old script led with model names and rule codes. This one tells one story a judge can repeat after one
 viewing. Every number below has a source in this repo; the source is in brackets so it can be checked before
@@ -53,7 +53,7 @@ The video has no rule codes, no model names (except "Superlinked SIE" once) and 
 | It scales to a week | **36 applications**: questions out to 22 on Monday, 7 need the panel | `/docket` (31 synthetic + 5 demo cases) |
 | Trust, honest version | **20 full court judgments it had never seen: 13 matched the judge to the rupee. The other 7 came in lower — it never said anyone owed more than the court did.** | `data/court_exam_blind_condensed.json`, `docs/sie_findings.md` (9 Dec) |
 | Trust, curated version | 10/10 shorter court excerpts to the rupee | `tests/ledger/test_real_cases.py` |
-| Cost | about **$0.002 (≈ ₹0.19) of model calls per dispute** | `data/negotiation_sim_results.json` |
+| Cost | **under ₹1 of model calls per dispute**: ≈600 SIE credits for C1 (8 bill photos ≈200, 2 voice notes ≈160, follow-up ≈220); 1 credit = $0.00001. The old "₹0.19" counted only the follow-up. | `docs/infra.md`, `docs/sie_findings.md`, `data/negotiation_sim_results.json` |
 | Trust, written by someone else | **8 held-out disputes written by another model (Hinglish/Hindi/Gujarati): all totals exact in 7, 17/20 bills, 0 over-statements** | `data/field_test_test.json`, `docs/sie_findings.md` |
 | Safety | 0 of 42 attack messages moved a rupee; 0 of 7 injections in live negotiations | `data/redteam_arena_results.json`, `data/negotiation_sim_results.json` |
 
@@ -62,90 +62,63 @@ real judgments, where the failures are all on the safe side, does.
 
 ---
 
-## 4. Video script (3:00)
+## 4. Video (v3, 2:30): every shot is a live run
 
-Record at 1440×900. Record each shot separately, add voiceover after, so the screen never waits on a model.
-Warm the SIE cache first by running each flow once.
+**What was wrong with the first video (2:39):** 40 seconds on an empty landing page, then a click-through of
+five static cases, then a scroll of benchmark tables too small to read. No phone, no WhatsApp, nothing
+happening live. A judge couldn't tell what the agent *does*.
 
-### 0:00–0:15 · Hook
-**Screen:** a phone scrolling a real-looking WhatsApp chat: Hindi voice notes, a blurry bill photo, "payment kab karoge?" (C1 chat export, scrolled fast).
-**Voice:**
-> "In Surat's cloth market, when a buyer won't pay, it doesn't go to court. It goes to the trade association, as a
-> pile of WhatsApp messages like this one. One association got three thousand of these in a single month.
-> It resolved twenty."
+**The rule for this one:** the camera stays on things happening. One dispute, start to finish, on WhatsApp,
+in about two minutes. Everything else (benchmarks, arenas, the workbench, the docket) is cut to two short
+shots or dropped. The deck carries the detail.
 
-### 0:15–0:35 · Why
-**Screen:** C1 evidence list in the workbench: 46 items, three languages.
-**Voice:**
-> "Why so few? Because before anyone can decide anything, a person has to read both sides — voice notes in Hindi,
-> chats in Gujarati, photos of bills, bank statements — and work out what's actually in dispute. That's the
-> bottleneck. So we built an agent for it."
+### Two ways to film it (same voiceover)
 
-### 0:35–1:10 · Forward the fight (the desk number)
-**Screen:** `/desk`. Press *Open the desk*. On the seller's phone: "Namaste ji" → the desk's welcome →
-📎 forward the chat export (.zip) and the bank statement → "ho gaya". The desk lists what it is reading
-(2 voice notes, 9 photos, the bank statement); seconds later a **hisaab card image** arrives in Hinglish.
-Zoom the card. Then the seller types the buyer's number.
-**Voice:**
-> "So we gave the association one WhatsApp number. A trader who isn't being paid does what he already knows:
-> he forwards the chat. The bills, the voice notes, the bank statement. The agent listens to the voice notes,
-> reads the photos of the bills, and sends back one page: his hisaab, in his language. Then it asks for the
-> other side's number — because you can't settle a fight by hearing one side."
+- **A · Real phones (best).** The desk runs on your WhatsApp bridge; two other phones play seller and buyer.
+  Record the Mac screen (`/desk` mirrors both chats live); film the phones in your hand for 3–4 cut-aways.
+  Runbook: section 4b.
+- **B · Simulated phones (fallback, no setup).** The same run on `/desk` with the built-in phones. Every
+  shot below works as is.
 
-### 1:10–1:30 · It hears the other side
-**Screen:** the buyer's phone lights up: the card plus an invitation in Hindi. Buyer sends their written
-statement, "हो गया". A new two-sided card goes to both phones; the centre shows claimed ₹4,16,700 → agreed
-₹3,74,112, in dispute ₹42,588. Click *open the full case file* for one second: the seller's own voice note
-("if you don't like it, send it back") sits next to the ₹36,288 return he now refuses.
-**Voice:**
-> "The buyer gets the same card, in Hindi, and sends his side. Now the agent has both. Of four lakh sixteen
-> thousand, they actually agree on three lakh seventy-four. Only forty-two thousand is really in dispute — and
-> every rupee links back to the message or bill it came from."
+### Shot list and voiceover
 
-### 1:30–2:05 · It follows up to zero (the agent moment)
-**Screen:** still `/desk`. The seller gets one question in Hinglish. Reply with the mic on:
-"48 piece return accept, 36,288 kam kar do"; the agent reads the number back; reply "Haan". Ledger drops to
-₹6,300. Seller offers ₹875; the buyer gets a question in Hindi and accepts. ₹0. The approval card appears;
-press Approve; both phones get the final account in their own language.
-**Voice:**
-> "Then it does what a good clerk would do: it follows up. On WhatsApp, in each person's own language, one
-> question at a time. When the seller answers with a voice note that has a number in it, the agent reads the
-> number back and asks him to confirm it in text — a number heard in audio is never trusted on its own.
-> Forty-two thousand in dispute... six thousand three hundred... the buyer agrees to meet halfway... zero.
-> And it never decides money by itself: the final account goes out only when a case officer presses approve."
+| Time | Screen | Voiceover |
+|---|---|---|
+| **0:00–0:10** | **Cold open, live.** Phone in hand: the seller's WhatsApp. Share → `WhatsApp Chat with Gupta Ji Lucknow.zip` → *SMA Hisaab Desk* → send. *(B: on `/desk`, click the 📎 chips.)* | "A cloth seller in Surat is owed money. No lawyer, no form. They forward the whole WhatsApp fight to one number." |
+| **0:10–0:22** | Black card, white text: **3,000 complaints in a month. 20 resolved.** (fade) | "That's how trade disputes in India actually arrive: chats, voice notes, photos of bills. One association got three thousand in a month and resolved twenty. Someone has to read all of it." |
+| **0:22–0:45** | **`/desk`, full screen.** The rail ticks *Forwarded → Agent reads*; the timeline shows "Reading the seller's forwarded chat, 2 voice notes, 9 photos of bills and bank statement". The **hisaab card image** lands on the seller phone. Zoom into the card (2 s). | "The agent listens to the voice notes, reads the bill photos and the bank statement, and sends back one page in the seller's language: of four lakh sixteen thousand claimed, this much the buyer already agrees to, this much is in dispute. Every rupee points back to the message or bill it came from." |
+| **0:45–1:05** | Seller types the buyer's number. **The buyer's phone lights up** (cut-away to the real phone): card + invite in Hindi. Buyer sends their statement, "हो गया". A two-sided card goes to both; centre: agreed ₹3,74,112 · in dispute ₹42,588. | "Then it asks for the other side, because you can't settle a fight by hearing one side. The buyer gets the same card, in Hindi, and sends their side. Now the real gap is clear: forty-two thousand five hundred, not four lakh." |
+| **1:05–1:45** | **The agent moment.** Seller gets one question in Hinglish. **Seller replies with a voice note** ("48 piece return accept, 36,288 kam kar do"). The desk reads the number back; seller types "Haan". Hisaab drops to **₹6,300**. Rate question → seller offers ₹875 → buyer gets a Hindi question, accepts. **₹0.** (Let the numbers change on screen; don't talk over the drop.) | "Now it does what a good clerk would. It follows up, one question at a time, in each person's language. When the seller answers in a voice note with a number in it, the agent reads the number back and waits for a yes. A number heard in audio is never trusted on its own. Forty-two thousand... six thousand three hundred... the buyer meets halfway... zero." |
+| **1:45–1:58** | Approval card: **Approve & send to both**. Click. Both phones get the final account, each in their language (cut-away: both phones side by side). | "And it never decides money by itself. The final account goes out only when a case officer presses approve." |
+| **1:58–2:10** | Two quick shots in the workbench: **C2** "Held by a rule ₹1,57,500 · no signed delivery receipt", then **C4** "₹60,000 → 78% confirm · ₹6,000 → no match". | "When the evidence isn't good enough, it holds the money back under the court's rules, or says 'no match' instead of guessing." |
+| **2:10–2:24** | **Proofs → Courts & field test**: the four tiles (13/20 · 7/8 · 10/10 · 0), slow push in on "Every miss is below the decree". | "Models only read. The sums are plain code. On twenty real court judgments it had never seen, it matched the judge to the rupee thirteen times, and every miss was on the safe side. All on Superlinked's SIE, for under a rupee per dispute." |
+| **2:24–2:30** | Title card: **Who Owes What · Forward the fight. Get the hisaab back.** + repo link. | "Who Owes What. Forward the fight. Get the hisaab back." |
 
-*(If you have two real phones: open the desk in **Real WhatsApp** mode with both numbers on the list, and film
-the phones instead — forward a real chat export from the seller phone. That shot is worth more than anything
-else in the video.)*
+**Cut from the old video, on purpose:** the empty landing page, C1–C5 one by one, OCR / red-team / ASR arenas,
+the decree list, the slide at the end, model names (except "Superlinked's SIE" once).
 
-### 2:05–2:20 · A whole week
-**Screen:** `/docket`, then toggle to "By Sunday".
-**Voice:**
-> "An association doesn't get one dispute; it gets dozens a week. Here are thirty-six. On Monday morning the agent
-> has already sorted them: the questions are out, six are waiting for a signed delivery receipt, and only seven
-> need the panel's time."
+### 4b. Recording runbook
 
-*(Don't claim the Sunday numbers as results. If you show the toggle, say "in a simulated week".)*
+**Before recording (both options)**
+1. Restart the server so the sidebar has no test filings: `pkill -f who_owes_what.web.server; uv run python -m who_owes_what.web.server --port 8000`.
+2. Warm the cache with one simulated run of `/desk` (Open the desk → click through), then press **Restart**.
+3. Chrome, 1440×900 window, zoom 100%, bookmarks bar hidden, dark theme. Record with the macOS screen recorder (⌘⇧5), one shot per take. Do the voiceover afterwards, so nobody waits on a model.
 
-### 2:20–2:50 · Why you can trust it
-**Screen:** Proofs → Courts → "Blind exam" table, scroll to "Field test".
-**Voice:**
-> "Can you trust the numbers? Models only read and write messages; the sums are plain code. We tested it two
-> ways. Twenty real commercial court judgments it had never seen: thirteen to the judge's exact rupee, and the
-> other seven held money back for a person — never more than the court said. And disputes written by a
-> different AI, in Hindi, Gujarati and Hinglish: seven out of eight got every total right, and not once did it
-> say someone agreed to more than they did. All of it runs on Superlinked's SIE, for about twenty paise of model
-> calls per dispute."
+**Option A · real phones**
+1. Get the two phones: seller and buyer, each with a different WhatsApp account, neither being the account linked to the bridge. Get consent from both owners. On both phones, save your bridge number as the contact **SMA Hisaab Desk**.
+2. AirDrop `~/Desktop/Who Owes What - phone kit/1 Seller phone/*` to the seller phone and `2 Buyer phone/*` to the buyer phone.
+3. Start the bridge: `cd ~/Developer/whatsapp-mcp/whatsapp-bridge && ./whatsapp-bridge`. If it shows a QR code, scan it from the desk account's WhatsApp (Linked devices).
+4. Dry run without phones: `uv run python scripts/rehearse_real_whatsapp.py` must print `REHEARSAL PASS`.
+5. On `/desk`: **Real WhatsApp** → enter both numbers → **Open the desk**. The desk answers only these two numbers; any other chat on your account is ignored.
+6. Film: the seller sends "Namaste ji", shares the `.zip` and the `.csv` to *SMA Hisaab Desk*, and sends "ho gaya". When the card arrives, the seller types the buyer's number. The buyer shares `statement_to_panel.txt` and sends "हो गया". Then answer the questions as in the shot list: the seller's first answer is a voice note; type "Haan" when the number is read back.
+7. If anything stalls, the timeline in the centre says why; press **Restart** and redo the shot.
 
-### 2:50–3:00 · Close
-**Screen:** title card.
-**Voice:**
-> "Accounting software keeps one side's books. Court portals schedule hearings. The part in between — reading both
-> sides and getting them to agree — is still done by hand. Who Owes What does it, in the trader's own language."
+**SIE cost of one real take:** about 10 new calls (Whisper on the live voice note, glosses and drafts for any
+new wording); everything else comes from the cache.
 
 ---
 
-## 5. Deck (10 slides)
+## 5. Deck (10 slides) — built: `docs/deck.html`, `docs/Who_Owes_What_Deck.pdf`
 
 One idea per slide, a headline that is a sentence, one picture. Model names live only on slide 8.
 
@@ -157,7 +130,7 @@ One idea per slide, a headline that is a sentence, one picture. Model names live
 6. **It follows up until it's zero.** ₹42,588 → ₹6,300 → ₹3,150 → ₹0 strip. Callouts: own language · reads numbers back from voice · reminds · a person approves.
 7. **A whole week, sorted before the meeting.** Docket board (36 applications). Label synthetic.
 8. **Models read. Code counts. Tested by someone else.** Diagram (hear/read/translate → sums and court rules → a person approves) + two proof tiles: real court judgments (blind, 13/20 exact, 0 over) and the field test on disputes written by another model (fill in from `data/field_test_test.json`). One line on SIE models used and dropped.
-9. **Who pays and why it's cheap.** Associations already run case desks and recover crores (SMA ~₹8.25 crore in six months). Model cost ≈ ₹0.19 per dispute. Pricing per resolved case is a proposal — say so.
+9. **Who pays and why it's cheap.** Associations already run case desks and recover crores (SMA ~₹8.25 crore in six months). Model cost under ₹1 per dispute (≈600 SIE credits for C1). Pricing per resolved case is a proposal — say so.
 10. **What's different.** Tally/Khatabook: one side's books. ODR portals: hearings. Who Owes What: both sides, their language, on WhatsApp, every rupee cited, a person signs. Repo + live demo link.
 
 ---
