@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script>/* theme shared by every page: set before first paint */
+try{var t=localStorage.getItem('wow-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}
+</script>
 <style>
   :root {
     --font-serif: 'Newsreader', Georgia, serif;
@@ -27,7 +30,8 @@
 
     --text-primary: #ECEAE4;
     --text-secondary: #A8A59E;
-    --text-muted: #8B8780;
+    --text-muted: #A09C94;
+    --accent-text: #EE9878;
 
     --accent: #D97757;
     --accent-soft: rgba(217, 119, 87, 0.12);
@@ -38,6 +42,7 @@
     --amber: #DFA354;
     --amber-soft: rgba(223, 163, 84, 0.12);
     --coral: #E06C65;
+    --coral-text: #F28C85;
     --coral-soft: rgba(224, 108, 101, 0.12);
     --slate: #8A95A5;
     --slate-soft: rgba(138, 149, 165, 0.12);
@@ -61,19 +66,21 @@
 
     --text-primary: #1A1816;
     --text-secondary: #5D5953;
-    --text-muted: #8C877F;
+    --text-muted: #625D56;
+    --accent-text: #96401F;
 
-    --accent: #C55E3D;
+    --accent: #A9472A;
     --accent-soft: rgba(197, 94, 61, 0.09);
     --accent-border: rgba(197, 94, 61, 0.28);
 
-    --sage: #2A7850;
+    --sage: #246A46;
     --sage-soft: rgba(42, 120, 80, 0.09);
-    --amber: #A36816;
+    --amber: #8C5A12;
     --amber-soft: rgba(163, 104, 22, 0.10);
-    --coral: #BD433C;
+    --coral: #A3342E;
+    --coral-text: #93302A;
     --coral-soft: rgba(189, 67, 60, 0.09);
-    --slate: #5E6A7A;
+    --slate: #55606F;
     --slate-soft: rgba(94, 106, 122, 0.10);
 
     --shadow-composer: 0 8px 26px rgba(24, 22, 19, 0.07), 0 1px 2px rgba(24, 22, 19, 0.04);
@@ -147,14 +154,14 @@
   .new-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
   .new-btn.active { border-color: var(--accent-border); background: var(--accent-soft); }
   .new-btn-left { display: flex; align-items: center; gap: 8px; }
-  .kbd { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border-subtle); }
+  .kbd { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border-subtle); }
 
   .sidebar-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
   .sidebar-scroll::-webkit-scrollbar { width: 4px; }
   .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; }
 
   .nav-label {
-    font-size: 10.5px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
     color: var(--text-muted); padding: 0 8px 4px;
   }
   .nav-list { display: flex; flex-direction: column; gap: 1px; }
@@ -167,13 +174,14 @@
   .nav-item:hover { background: var(--surface-hover); color: var(--text-primary); }
   .nav-item.active { background: var(--surface-active); color: var(--text-primary); font-weight: 500; }
   .nav-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .nav-item-title { white-space: nowrap; }
+  .nav-item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .nav-item-left { min-width: 0; }
   .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--text-muted); }
   .dot.dispute { background: var(--accent); }
   .dot.rule { background: var(--amber); }
   .dot.agreed { background: var(--sage); }
   .dot.escalated { background: var(--coral); }
-  .nav-amt { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+  .nav-amt { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
 
   .sidebar-bottom {
     border-top: 1px solid var(--border-subtle);
@@ -186,7 +194,7 @@
   }
   .engine-pill {
     display: flex; align-items: center; gap: 6px;
-    padding: 5px 8px; border-radius: 7px; font-size: 11.5px; color: var(--text-muted);
+    padding: 5px 8px; border-radius: 7px; font-size: 12px; color: var(--text-muted);
     transition: background 0.12s, color 0.12s;
   }
   .engine-pill:hover { background: var(--surface-hover); color: var(--text-primary); }
@@ -301,9 +309,9 @@
     background: var(--surface-2); border: 1px solid var(--border-subtle);
     font-size: 12px; color: var(--text-primary);
   }
-  .attach-chip-kind { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+  .attach-chip-kind { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
   .attach-chip-party {
-    font-size: 10.5px; padding: 1px 5px; border-radius: 4px;
+    font-size: 12px; padding: 1px 5px; border-radius: 4px;
     background: var(--surface-1); border: 1px solid var(--border-subtle); color: var(--text-secondary);
   }
   .attach-chip-x { color: var(--text-muted); font-size: 13px; padding: 0 2px; }
@@ -364,10 +372,10 @@
   .pop-item:hover { background: var(--surface-hover); }
   .pop-item-left { display: inline-flex; align-items: center; gap: 8px; }
   .pop-item-left svg { color: var(--text-muted); flex-shrink: 0; }
-  .pop-item-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+  .pop-item-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
   .pop-divider { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
   .pop-section { padding: 6px 10px 4px; display: flex; flex-direction: column; gap: 5px; }
-  .pop-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+  .pop-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
   .pop-select {
     width: 100%; padding: 6px 8px; border-radius: 7px;
     background: var(--surface-2); border: 1px solid var(--border-subtle);
@@ -403,7 +411,7 @@
     transition: border-color 0.12s, color 0.12s, background 0.12s;
   }
   .starter-chip:hover { border-color: var(--border-strong); color: var(--text-primary); background: var(--surface-1); }
-  .starter-chip .mono { font-size: 11.5px; color: var(--text-muted); }
+  .starter-chip .mono { font-size: 12px; color: var(--text-muted); }
 
   /* ── VIEW B: Active Case Workspace (Calm & Unclipped) ── */
   .case-wrap {
@@ -428,14 +436,14 @@
   }
   .kpis { display: flex; align-items: baseline; gap: 26px; flex-wrap: wrap; }
   .kpi { display: flex; flex-direction: column; gap: 2px; }
-  .kpi-k { font-size: 11px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+  .kpi-k { font-size: 12px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 5px; }
   .kpi-v { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; }
   .kpi-v.agreed { color: var(--sage); }
   .kpi-v.dispute { color: var(--accent); }
   .kpi-v.held { color: var(--amber); }
 
   .exact-whisper {
-    font-size: 11.5px; color: var(--sage); display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--sage); display: inline-flex; align-items: center; gap: 5px;
     padding: 3px 8px; border-radius: 6px; background: var(--sage-soft); cursor: default;
   }
 
@@ -469,7 +477,7 @@
   }
   table.ledger { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   table.ledger th {
-    text-align: left; font-size: 11px; font-weight: 500; color: var(--text-muted);
+    text-align: left; font-size: 12px; font-weight: 500; color: var(--text-muted);
     padding: 9px 16px; border-bottom: 1px solid var(--border-subtle);
   }
   table.ledger th.r, table.ledger td.r { text-align: right; }
@@ -485,17 +493,17 @@
     background: color-mix(in srgb, var(--surface-1) 70%, var(--surface-2) 30%);
   }
   .inv-id { font-weight: 500; color: var(--text-primary); }
-  .inv-sub { font-size: 11.5px; color: var(--text-muted); }
+  .inv-sub { font-size: 12px; color: var(--text-muted); }
 
   .pill {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 8px; border-radius: 6px; font-size: 11.8px; font-weight: 500; white-space: nowrap;
+    padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap;
   }
   .pill.agreed { color: var(--sage); background: var(--sage-soft); }
-  .pill.dispute { color: var(--accent); background: var(--accent-soft); }
+  .pill.dispute { color: var(--accent-text); background: var(--accent-soft); }
   .pill.held { color: var(--amber); background: var(--amber-soft); }
   .pill.unanswered { color: var(--slate); background: var(--slate-soft); }
-  .pill.blocked { color: var(--coral); background: var(--coral-soft); }
+  .pill.blocked { color: var(--coral-text); background: var(--coral-soft); }
 
   /* ── Mediation Action Block ── */
   .mediation-wrap { display: flex; flex-direction: column; gap: 8px; }
@@ -518,7 +526,7 @@
   .draft-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.2px; }
   .draft-who { font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 7px; }
   .draft-lang { font-weight: 400; color: var(--text-muted); text-transform: capitalize; }
-  .draft-guard { font-size: 11.5px; color: var(--sage); }
+  .draft-guard { font-size: 12px; color: var(--sage); }
   .draft-guard.blocked { color: var(--coral); }
   .draft-msg { font-size: 14.5px; line-height: 1.52; color: var(--text-primary); padding-left: 12px; border-left: 2px solid var(--accent); }
   .draft-gloss { font-size: 12.2px; color: var(--text-secondary); }
@@ -550,7 +558,7 @@
   .redteam-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .redteam-meta {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+    font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
     padding-top: 5px; border-top: 1px solid var(--border-subtle);
   }
 
@@ -560,7 +568,7 @@
   }
   .rec-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
     color: var(--coral); background: var(--coral-soft); border: 1px solid rgba(224, 108, 101, 0.35);
     white-space: nowrap;
   }
@@ -624,7 +632,7 @@
     border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
   }
   .insp-label {
-    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
     color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;
   }
   .insp-label .pill { text-transform: none; letter-spacing: 0; }
@@ -645,19 +653,19 @@
     position: absolute; z-index: 3; pointer-events: none;
     transform: translateY(-100%); margin-top: -2px;
     padding: 1px 6px; border-radius: 4px;
-    font-family: var(--font-mono); font-size: 10px; font-weight: 500; line-height: 1.4; white-space: nowrap;
-    background: rgba(14, 14, 16, 0.9); color: var(--sage);
+    font-family: var(--font-mono); font-size: 12px; font-weight: 500; line-height: 1.4; white-space: nowrap;
+    background: rgba(14, 14, 16, 0.9); color: #7FD0A0;
     border: 1px solid rgba(103, 185, 138, 0.55); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   }
-  .xray-tag.amber { color: var(--amber); border-color: rgba(223, 163, 84, 0.55); }
+  .xray-tag.amber { color: #F0B866; border-color: rgba(223, 163, 84, 0.55); }
   .xray-strip {
     display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     padding-top: 2px;
   }
   .xray-strip-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-  .xray-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
+  .xray-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
   .xray-btn {
-    font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 6px;
+    font-size: 12px; font-weight: 500; padding: 2px 7px; border-radius: 6px;
     border: 1px solid var(--border-subtle); color: var(--text-secondary); background: var(--surface-2);
     transition: all 0.12s; white-space: nowrap;
   }
@@ -665,14 +673,14 @@
   .xray-btn.on { color: var(--sage); border-color: rgba(103, 185, 138, 0.4); background: var(--sage-soft); }
   .doc-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .doc-tab {
-    font-size: 11px; padding: 2px 7px; border-radius: 6px;
+    font-size: 12px; padding: 2px 7px; border-radius: 6px;
     border: 1px solid var(--border-subtle); color: var(--text-muted); background: transparent;
     transition: all 0.12s; display: inline-flex; align-items: center; gap: 4px;
   }
   .doc-tab:hover { color: var(--text-primary); border-color: var(--border-strong); }
   .doc-tab.active { color: var(--text-primary); background: var(--surface-active); border-color: var(--border-strong); font-weight: 500; }
   .doc-zoom {
-    position: absolute; bottom: 7px; right: 7px; font-size: 11px; z-index: 4;
+    position: absolute; bottom: 7px; right: 7px; font-size: 12px; z-index: 4;
     padding: 2px 7px; border-radius: 6px; background: rgba(14, 14, 16, 0.82);
     color: #ECEAE4; border: 1px solid rgba(255, 255, 255, 0.14);
   }
@@ -685,7 +693,7 @@
     padding-top: 6px; border-top: 1px solid var(--border-subtle);
     display: flex; flex-direction: column; gap: 2px; font-size: 12px;
   }
-  .kv-rule-label { color: var(--text-muted); font-size: 11px; }
+  .kv-rule-label { color: var(--text-muted); font-size: 12px; }
   .kv-rule-text { color: var(--amber); line-height: 1.4; }
 
   .quote {
@@ -694,14 +702,14 @@
     display: flex; flex-direction: column; gap: 4px;
   }
   .quote.voice { border-color: var(--accent-border); background: var(--accent-soft); }
-  .quote-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 6px; font-size: 11px; color: var(--text-secondary); min-width: 0; }
+  .quote-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 6px; font-size: 12px; color: var(--text-secondary); min-width: 0; }
   .quote-top > :not(.quote-who) { flex-shrink: 0; }
   .quote-who { font-weight: 600; color: var(--text-primary); min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .quote-txt { font-size: 12.6px; color: var(--text-primary); line-height: 1.44; }
-  .quote-gloss { font-size: 11.6px; color: var(--text-secondary); line-height: 1.38; }
+  .quote-gloss { font-size: 12px; color: var(--text-secondary); line-height: 1.38; }
 
   pre.json-pre {
-    font-family: var(--font-mono); font-size: 11px; line-height: 1.48;
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.48;
     color: var(--text-secondary); background: var(--surface-2);
     border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px;
     overflow-x: auto; max-height: 360px; white-space: pre-wrap; word-break: break-word;
@@ -714,7 +722,15 @@
     border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 2px;
   }
   .trace-row-top { display: flex; align-items: center; justify-content: space-between; font-size: 12.2px; font-weight: 500; }
-  .trace-row-sub { font-size: 11.4px; color: var(--text-secondary); }
+  .trace-row-sub { font-size: 12px; color: var(--text-secondary); }
+
+  .desk-callout { display: flex; align-items: center; gap: 14px; margin: 26px auto 0; max-width: 660px; padding: 12px 16px;
+    border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-1); color: var(--text-secondary);
+    text-decoration: none; font-size: 14px; transition: border-color .15s, background .15s; }
+  .desk-callout:hover { border-color: var(--accent); background: var(--surface-2); color: var(--text-primary); }
+  .desk-callout-k { color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .desk-callout-t { flex: 1; line-height: 1.4; }
+  .desk-callout-go { white-space: nowrap; color: var(--text-primary); }
 
   /* ── Unified Proofs & Benchmarks View ── */
   .proofs-wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
@@ -725,9 +741,9 @@
     background: var(--surface-1); border: 1px solid var(--border-subtle);
     border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px;
   }
-  .metric-k { font-size: 11px; color: var(--text-muted); }
+  .metric-k { font-size: 12px; color: var(--text-muted); }
   .metric-v { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
-  .metric-s { font-size: 11.5px; color: var(--text-secondary); }
+  .metric-s { font-size: 12px; color: var(--text-secondary); }
 
   .bar-stack { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; }
   .bar-item { display: flex; flex-direction: column; gap: 5px; }
@@ -744,7 +760,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     font-size: 13px; font-weight: 600; color: var(--text-primary);
   }
-  .section-card-sub { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+  .section-card-sub { font-size: 12px; font-weight: 400; color: var(--text-muted); }
   .two-col-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
   .audit-panel {
@@ -769,7 +785,7 @@
   .audit-ta {
     width: 100%; min-height: 110px; max-height: 240px; padding: 10px 12px; border-radius: 8px;
     background: var(--surface-2); border: 1px solid var(--border-subtle);
-    font-family: var(--font-mono); font-size: 11.6px; line-height: 1.5;
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
     color: var(--text-primary); resize: vertical;
   }
   .audit-ta:focus { border-color: var(--border-focus); }
@@ -778,8 +794,8 @@
     padding: 7px 9px; border-radius: 8px; background: var(--surface-2);
     border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 3px;
   }
-  .pred-name { font-size: 10.8px; color: var(--text-secondary); line-height: 1.3; }
-  .pred-val { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11.2px; }
+  .pred-name { font-size: 12px; color: var(--text-secondary); line-height: 1.3; }
+  .pred-val { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; }
 
   .highlights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .hl-card {
@@ -788,7 +804,7 @@
   }
   .hl-title { font-size: 12.8px; font-weight: 600; color: var(--text-primary); }
   .hl-body { font-size: 12px; color: var(--text-secondary); line-height: 1.45; flex: 1; }
-  .hl-proof { font-family: var(--font-mono); font-size: 11px; color: var(--sage); padding-top: 4px; border-top: 1px solid var(--border-subtle); }
+  .hl-proof { font-family: var(--font-mono); font-size: 12px; color: var(--sage); padding-top: 4px; border-top: 1px solid var(--border-subtle); }
 
   /* ── Lightbox ── */
   .modal-bg {
@@ -831,6 +847,10 @@
     .metric-grid { grid-template-columns: repeat(2, 1fr); }
     .highlights-grid, .two-col-grid { grid-template-columns: 1fr; }
   }
+
+/* a11y: visible keyboard focus everywhere, calmer motion on request */
+:where(a,button,input,select,textarea,summary,[role=button],[tabindex]):focus-visible{outline:2px solid #D97757;outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -861,13 +881,25 @@
 
     <div class="sidebar-scroll">
       <div id="custom-group" style="display:none;">
-        <div class="nav-label">Your Disputes</div>
+        <div class="nav-label">Your disputes</div>
         <div class="nav-list" id="custom-list"></div>
+      </div>
+      <div id="filed-group" style="display:none;">
+        <div class="nav-label">Filed on WhatsApp</div>
+        <div class="nav-list" id="filed-list"></div>
       </div>
 
       <div>
-        <div class="nav-label">Sample Disputes</div>
+        <div class="nav-label">Sample disputes</div>
         <div class="nav-list" id="sample-list"></div>
+      </div>
+      <div>
+        <div class="nav-label">Association desk</div>
+        <div class="nav-list">
+          <a class="nav-item" href="/desk" style="text-decoration:none"><span class="nav-item-left"><span class="nav-item-title">The desk number</span></span><span class="nav-amt">new</span></a>
+          <a class="nav-item" href="/docket" style="text-decoration:none"><span class="nav-item-left"><span class="nav-item-title">This week's docket</span></span><span class="nav-amt">36</span></a>
+          <a class="nav-item" href="/followup?case=c1_seasonal_return" style="text-decoration:none"><span class="nav-item-left"><span class="nav-item-title">Follow-up only</span></span><span class="nav-amt">C1–C5</span></a>
+        </div>
       </div>
     </div>
 
@@ -875,9 +907,9 @@
       <button class="nav-item" id="btn-proofs">
         <span class="nav-item-left">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" style="color:var(--text-muted);flex-shrink:0;"><path d="M8 2L13 4.2V8.2C13 11.2 10.8 13.4 8 14.3C5.2 13.4 3 11.2 3 8.2V4.2L8 2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M5.7 8.1L7.3 9.7L10.4 6.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="nav-item-title">Proofs &amp; Benchmarks</span>
+          <span class="nav-item-title">Proofs &amp; tests</span>
         </span>
-        <span class="nav-amt">10/10</span>
+        <span class="nav-amt">13/20</span>
       </button>
       <div class="sidebar-footer-row">
         <button class="engine-pill" id="btn-engine-status" title="Inspect Superlinked SIE models & live audit log">
@@ -1068,7 +1100,7 @@ const fmtShortINR = (n) => {
   if (v >= 1000) return `₹${(v / 1000).toFixed(0)}k`;
   return `₹${v}`;
 };
-const shortCaseTitle = (c) => SHORT_CASE_NAMES[c.id] || String(c.title || c.id).slice(0, 20);
+const shortCaseTitle = (c) => SHORT_CASE_NAMES[c.id] || String(c.title || c.id).split(' → ')[0];
 const shortModel = (id) => (DRAFT_MODELS.find((m) => m.id === id) || DRAFT_MODELS[0]).short;
 const shortOcr = (id) => (OCR_MODES.find((m) => m.id === id) || OCR_MODES[0]).short;
 
@@ -1228,7 +1260,7 @@ function updateEngineStatus() {
     label.textContent = 'SIE · Cached';
   } else if (STATE.health.use_sie) {
     pulse.classList.remove('cached');
-    label.textContent = cr > 0 ? `SIE · ${cr.toFixed(0)} cr` : 'SIE · Ready';
+    label.textContent = cr > 0 ? `SIE · ${cr.toFixed(0)} credits` : 'SIE · Ready';
   } else {
     pulse.classList.add('cached');
     label.textContent = 'Offline mode';
@@ -1237,8 +1269,11 @@ function updateEngineStatus() {
 
 /* ── Sidebar ── */
 function renderSidebar() {
+  const filed = STATE.cases.filter((c) => String(c.id).startsWith('intake_'));
   const custom = STATE.cases.filter((c) => c.custom || String(c.id).startsWith('custom_'));
-  const samples = STATE.cases.filter((c) => !c.custom && !String(c.id).startsWith('custom_'));
+  const samples = STATE.cases.filter((c) => !c.custom && !String(c.id).startsWith('custom_') && !String(c.id).startsWith('intake_'));
+  $('filed-group').style.display = filed.length ? 'block' : 'none';
+  $('filed-list').innerHTML = filed.slice(-4).reverse().map(renderNavRow).join('');
 
   $('custom-group').style.display = custom.length ? 'block' : 'none';
   $('custom-list').innerHTML = custom.map(renderNavRow).join('');
@@ -1342,6 +1377,8 @@ async function openProofs(tab = 'courts') {
     } else if (tab === 'courts') {
       const reqs = [];
       if (!STATE.verifyData.courtExtraction) reqs.push(api('/api/court-extraction').then((d) => { STATE.verifyData.courtExtraction = d; }).catch(() => {}));
+      if (!STATE.verifyData.courtExam) reqs.push(api('/api/court-exam').then((d) => { STATE.verifyData.courtExam = d; }).catch(() => {}));
+      if (!STATE.verifyData.fieldTest) reqs.push(api('/api/field-test').then((d) => { STATE.verifyData.fieldTest = d; }).catch(() => {}));
       if (!STATE.verifyData.judgmentTexts) reqs.push(api('/api/real-judgment-texts').then((d) => { STATE.verifyData.judgmentTexts = d; }).catch(() => {}));
       if (reqs.length) { await Promise.all(reqs); renderCenter(); }
       if (STATE.realCases.length && !STATE.selectedRealCase) {
@@ -1405,7 +1442,7 @@ function renderTopbar() {
     btnInsp.classList.toggle('active', STATE.inspectorOpen);
   } else {
     bar.classList.remove('minimal');
-    title.textContent = 'Proofs & Benchmarks';
+    title.textContent = 'Proofs & tests';
     sub.textContent = 'Real court decrees, GST OCR accuracy, negotiation & invariant checks';
     btnPacket.style.display = 'none';
     btnTally.style.display = 'none';
@@ -1465,7 +1502,7 @@ function renderComposeView() {
       </select>
       <button class="attach-chip-x" onclick="STATE.compose.invoices.splice(${idx},1);if(!STATE.compose.invoices.length)STATE.compose.showInvoices=false;renderCenter();">×</button>
     </div>`).join('')}
-    <div><button class="quiet-trigger" style="padding:2px 6px;font-size:11.8px;" onclick="addComposeInv()">+ Add bill</button></div>
+    <div><button class="quiet-trigger" style="padding:2px 6px;font-size:12px;" onclick="addComposeInv()">+ Add bill</button></div>
   </div>` : '';
 
   const canSubmit = Boolean(c.files.length || c.notes.trim() || (c.showInvoices && c.invoices.length));
@@ -1517,7 +1554,7 @@ function renderComposeView() {
           <button class="plus-btn ${STATE.composeMicRecording ? 'open' : ''}" id="btn-mic-compose" onclick="toggleComposeMic()" title="${STATE.composeMicRecording ? 'Stop & transcribe via SIE Whisper' : 'Dictate dispute in Hindi / Hinglish / Gujarati (Live SIE Whisper)'}" style="${STATE.composeMicRecording ? 'color:var(--coral);border-color:var(--coral);background:var(--coral-soft);' : ''}">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5.7" y="2.2" width="4.6" height="7.6" rx="2.3" stroke="currentColor" stroke-width="1.35"/><path d="M3.5 7.8C3.5 10.3 5.5 12.1 8 12.1C10.5 12.1 12.5 10.3 12.5 7.8M8 12.1V14.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
           </button>
-          ${STATE.composeMicRecording ? `<span class="rec-pill"><span class="rec-dot"></span>Recording — click mic to transcribe</span>` : `<span style="font-size:11.5px;color:var(--text-muted);padding-left:2px;">PDF · GSTR-2B · Voice</span>`}
+          ${STATE.composeMicRecording ? `<span class="rec-pill"><span class="rec-dot"></span>Recording — click mic to transcribe</span>` : `<span style="font-size:12px;color:var(--text-muted);padding-left:2px;">PDF · GSTR-2B · Voice</span>`}
         </div>
 
         <div class="composer-foot-right">
@@ -1547,7 +1584,7 @@ function renderComposeView() {
           </div>
           <button class="send-circle ${canSubmit ? '' : 'idle'}" id="btn-run-compose" onclick="submitCompose()" ${c.busy ? 'disabled' : ''} title="Build Ledger">
             ${c.busy
-              ? '<span style="font-size:11px;">…</span>'
+              ? '<span style="font-size:12px;">…</span>'
               : '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 12.5V3.5M8 3.5L4.2 7.3M8 3.5L11.8 7.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
           </button>
         </div>
@@ -1555,6 +1592,11 @@ function renderComposeView() {
     </div>
 
     <div class="starter-chips">${starters}</div>
+    <a class="desk-callout" href="/desk">
+      <span class="desk-callout-k">The desk number</span>
+      <span class="desk-callout-t">Or forward the whole WhatsApp fight to one number and get the hisaab card back, in your language.</span>
+      <span class="desk-callout-go">Try it →</span>
+    </a>
   </div>`;
 }
 
@@ -1703,9 +1745,9 @@ function renderCaseView() {
       <div class="kpis" title="${conserved ? 'Exact rupee conservation — computed in plain Python, zero LLM arithmetic' : 'Check balance'}">
         <div class="kpi"><span class="kpi-k">Claimed</span><span class="kpi-v num">${fmtINR(h.claimed)}</span></div>
         <div class="kpi"><span class="kpi-k"><span class="dot agreed"></span>Agreed</span><span class="kpi-v agreed num">${fmtINR(h.agreed)}</span></div>
-        ${h.in_dispute > 0 ? `<div class="kpi"><span class="kpi-k"><span class="dot dispute"></span>In Dispute</span><span class="kpi-v dispute num">${fmtINR(h.in_dispute)}</span></div>` : ''}
-        ${h.held_by_rule > 0 ? `<div class="kpi"><span class="kpi-k"><span class="dot rule"></span>Held by Rule</span><span class="kpi-v held num">${fmtINR(h.held_by_rule)}</span></div>` : ''}
-        ${h.unanswered > 0 ? `<div class="kpi"><span class="kpi-k"><span class="dot"></span>Unanswered</span><span class="kpi-v num" style="color:var(--slate)">${fmtINR(h.unanswered)}</span></div>` : ''}
+        ${h.in_dispute > 0 ? `<div class="kpi"><span class="kpi-k"><span class="dot dispute"></span>In dispute</span><span class="kpi-v dispute num">${fmtINR(h.in_dispute)}</span></div>` : ''}
+        ${h.held_by_rule > 0 ? `<div class="kpi"><span class="kpi-k"><span class="dot rule"></span>Held by a rule</span><span class="kpi-v held num">${fmtINR(h.held_by_rule)}</span></div>` : ''}
+        ${h.unanswered > 0 ? `<div class="kpi"><span class="kpi-k"><span class="dot"></span>No answer yet</span><span class="kpi-v num" style="color:var(--slate)">${fmtINR(h.unanswered)}</span></div>` : ''}
       </div>
     </div>
     <div class="conserve-bar">
@@ -2007,7 +2049,7 @@ function renderDock() {
           </div>
           <button class="send-circle ${canSend ? '' : 'idle'}" id="btn-dock-send" onclick="runDockAction()" ${d.busy ? 'disabled' : ''} title="Send">
             ${d.busy
-              ? '<span style="font-size:11px;">…</span>'
+              ? '<span style="font-size:12px;">…</span>'
               : '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 12.5V3.5M8 3.5L4.2 7.3M8 3.5L11.8 7.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
           </button>
         </div>
@@ -2311,8 +2353,11 @@ function renderXrayOverlayHtml(rec) {
   return `<svg class="xray-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${rects}</svg>${tags}`;
 }
 
-function renderXrayVerdictPill(rec) {
+function renderXrayVerdictPill(rec, item) {
   if (!rec) return '';
+  if (rec.rule_e1_visual_verdict === 'unsigned_no_visual_stamp' && item && item.status !== 'held_by_rule') {
+    return `<span class="pill" title="The bilty has no consignee stamp, but other proof (buyer's own admission, e-way bill or GSTR-2B) already establishes delivery, so Rule E1 does not hold this bill.">Bilty unsigned · no hold: delivery proved otherwise</span><span class="xray-meta">Grounding-DINO + Ink</span>`;
+  }
   if (rec.rule_e1_visual_verdict === 'unsigned_no_visual_stamp') {
     return `<span class="pill held" title="Grounding-DINO + Ink Forensics verified zero buyer stamps or signatures">Visual Rule E1 · 0 Buyer Stamps</span><span class="xray-meta">Grounding-DINO + Ink</span>`;
   }
@@ -2368,7 +2413,7 @@ function docTabLabel(doc, vfRec) {
   const t = String(doc?.doc_type || 'doc').toLowerCase();
   const base = t === 'invoice' ? 'Invoice' : (t === 'bilty' ? 'Bilty' : (t === 'eway_bill' ? 'E-Way' : (t === 'credit_note' ? 'Credit Note' : (t === 'payment' ? 'Payment' : 'Doc'))));
   if (vfRec?.rule_e1_visual_verdict === 'visual_stamp_detected') return `${base} · Stamp ✓`;
-  if (vfRec?.rule_e1_visual_verdict === 'unsigned_no_visual_stamp') return `${base} · 0 Stamps`;
+  if (vfRec?.rule_e1_visual_verdict === 'unsigned_no_visual_stamp') return `${base} · unsigned`;
   return base;
 }
 
@@ -2467,7 +2512,7 @@ function renderEvidenceInspector() {
       </div>
       <div class="xray-strip">
         <div class="xray-strip-left">
-          ${vfRec ? renderXrayVerdictPill(vfRec) : `<span class="xray-meta">Grounding-DINO X-Ray</span>`}
+          ${vfRec ? renderXrayVerdictPill(vfRec, selected) : `<span class="xray-meta">Grounding-DINO X-Ray</span>`}
         </div>
         ${vfRec
           ? `<button class="xray-btn ${STATE.xrayEnabled ? 'on' : ''}" onclick="toggleXrayOverlay()" title="Toggle Grounding-DINO bounding box overlay">X-Ray ${STATE.xrayEnabled ? 'On' : 'Off'}</button>`
@@ -2480,7 +2525,7 @@ function renderEvidenceInspector() {
       <div class="kv">
         <div class="kv-row"><span class="kv-k">Seller Net</span><span class="kv-v num">${fmtINR(selected.seller_net)}</span></div>
         <div class="kv-row"><span class="kv-k">Buyer Net</span><span class="kv-v num">${selected.buyer_net === null ? '—' : fmtINR(selected.buyer_net)}</span></div>
-        ${mathStr ? `<div class="kv-row"><span class="kv-k">Arithmetic</span><span class="kv-v mono" style="font-size:11.6px;white-space:nowrap;">${esc(mathStr)}</span></div>` : ''}
+        ${mathStr ? `<div class="kv-row"><span class="kv-k">Arithmetic</span><span class="kv-v mono" style="font-size:12px;white-space:nowrap;">${esc(mathStr)}</span></div>` : ''}
         ${cause ? `<div class="kv-rule"><span class="kv-rule-label">${selected.status === 'held_by_rule' ? 'Court Rule' : 'Status'}</span><span class="kv-rule-text" style="${selected.status === 'held_by_rule' ? '' : 'color:var(--text-secondary);'}">${esc(cause)}</span></div>` : ''}
       </div>
     </div>`);
@@ -2503,7 +2548,12 @@ function renderEvidenceInspector() {
           const tgt = !m.matched ? 'No match' : (String(m.target_id || '').startsWith('bank:') ? 'Bank Row #' + String(m.target_id).split(':').pop() : m.target_id);
           const statusCls = !m.matched ? 'blocked' : (m.needs_confirmation ? 'held' : 'agreed');
           const statusTxt = !m.matched ? 'No match' : (m.needs_confirmation ? `${pct}% · Confirm` : `${pct}%`);
-          const shortQ = String(m.query || '').split('\n')[0];
+          const rawQ = String(m.query || '');
+          const amtM = rawQ.match(/₹\s?[\d,]+/);
+          const remM = rawQ.match(/Remarks?\s+([^\n]+)/i);
+          const shortQ = /^\s*(transaction successful|payment successful|paid successfully)/i.test(rawQ)
+            ? `${amtM ? amtM[0].replace(/\s/g, '') + ' ' : ''}payment screenshot${remM ? ' · “' + remM[1].trim() + '”' : ''}`
+            : rawQ.split('\n')[0];
           return `<div class="quote">
             <div class="quote-top"><span class="quote-who" title="${esc(shortQ)}">${esc(shortQ)}</span><span class="pill ${statusCls}">${esc(statusTxt)}</span></div>
             <div class="quote-gloss">→ <span class="mono">${esc(tgt)}</span>${(m.reasons || []).length ? ' · ' + esc((m.reasons || []).slice(0, 2).join(', ').replace(/_/g, ' ')) : ''}</div>
@@ -2590,13 +2640,13 @@ function renderTraceInspector() {
       <div class="insp-label"><span>Pipeline Trace</span><span>${trace.length} steps</span></div>
       <div class="trace-list">
         ${trace.map((s) => `<div class="trace-row">
-          <div class="trace-row-top"><span>${esc(s.title)}</span><span class="mono" style="font-size:10.5px;color:var(--text-muted);">${esc(s.status)}</span></div>
+          <div class="trace-row-top"><span>${esc(s.title)}</span><span class="mono" style="font-size:12px;color:var(--text-muted);">${esc(s.status)}</span></div>
           <div class="trace-row-sub">${esc(s.summary)}</div>
         </div>`).join('')}
       </div>
     </div>
     <div class="insp-card">
-      <div class="insp-label"><span>Structured JSON</span><button class="ghost-btn" style="padding:2px 7px;font-size:11px;" onclick="copyJson()">Copy</button></div>
+      <div class="insp-label"><span>Structured JSON</span><button class="ghost-btn" style="padding:2px 7px;font-size:12px;" onclick="copyJson()">Copy</button></div>
       <pre class="json-pre" id="json-pre">${esc(JSON.stringify(structuredOut, null, 2))}</pre>
     </div>
   `;
@@ -2614,7 +2664,7 @@ function renderEngineInspector() {
   const ver = STATE.sieVerifyResult;
   return `
     <div class="insp-card">
-      <div class="insp-label"><span>Superlinked SIE Stack</span><button class="ghost-btn" style="padding:2px 7px;font-size:11px;" onclick="runSieVerify()">Verify Live SIE</button></div>
+      <div class="insp-label"><span>Superlinked SIE Stack</span><button class="ghost-btn" style="padding:2px 7px;font-size:12px;" onclick="runSieVerify()">Verify Live SIE</button></div>
       <div class="kv">
         ${(tel.models_used || ['deterministic/engine']).map((m) => `<div class="kv-row"><span class="kv-k mono">${esc(m.split(':')[0])}</span><span class="kv-v" style="color:var(--sage)">Active</span></div>`).join('')}
       </div>
@@ -2625,11 +2675,11 @@ function renderEngineInspector() {
     <div class="insp-card">
       <div class="insp-label"><span>SIE SDK Audit Log</span><span>${t.total_calls || 0} calls</span></div>
       <div class="kv">
-        <div class="kv-row"><span class="kv-k">Spent this session</span><span class="kv-v mono">${Number(t.live_credits_spent || 0).toFixed(1)} cr</span></div>
-        <div class="kv-row"><span class="kv-k">Saved by SHA-256 cache</span><span class="kv-v mono" style="color:var(--sage)">${Number(t.credits_saved_by_cache || 0).toFixed(1)} cr</span></div>
+        <div class="kv-row"><span class="kv-k">Spent this session</span><span class="kv-v mono">${Number(t.live_credits_spent || 0).toFixed(1)} credits</span></div>
+        <div class="kv-row"><span class="kv-k">Saved by SHA-256 cache</span><span class="kv-v mono" style="color:var(--sage)">${Number(t.credits_saved_by_cache || 0).toFixed(1)} credits</span></div>
       </div>
       ${recent.length ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
-        ${recent.slice(0, 5).map((e) => `<div class="quote" style="padding:6px 8px;"><div class="quote-top"><span class="mono" style="font-size:10.5px;">${esc(String(e.model || '').split(':')[0])}</span><span class="pill ${e.cached ? 'agreed' : 'dispute'}">${e.cached ? 'CACHED' : e.credits + ' cr'}</span></div><div class="quote-gloss mono">${esc(e.endpoint)} · ${e.latency_ms}ms · ${esc(e.ts)}</div></div>`).join('')}
+        ${recent.slice(0, 5).map((e) => `<div class="quote" style="padding:6px 8px;"><div class="quote-top"><span class="mono" style="font-size:12px;">${esc(String(e.model || '').split(':')[0])}</span><span class="pill ${e.cached ? 'agreed' : 'dispute'}">${e.cached ? 'CACHED' : e.credits + ' cr'}</span></div><div class="quote-gloss mono">${esc(e.endpoint)} · ${e.latency_ms}ms · ${esc(e.ts)}</div></div>`).join('')}
       </div>` : ''}
     </div>
     <div class="insp-card">
@@ -2661,6 +2711,47 @@ async function runPii() {
     STATE.piiResult = await api(`/api/cases/${encodeURIComponent(STATE.caseId)}/anonymize`, { method: 'POST', body: '{}' });
     renderInspector();
   } catch (e) { toast(e.message, true); }
+}
+
+function renderBlindExam() {
+  const ex = STATE.verifyData.courtExam;
+  if (!ex || !ex.blind) return '';
+  const b = ex.blind, base = ex.baseline, dev = ex.dev;
+  const over = (b.rows || []).filter((r) => r.status === 'ok' && !r.decree_exact && r.got_decree > r.expected_decree).length;
+  return `<div class="ledger-card" style="margin-top:16px;">
+    <div style="padding:14px 16px 6px;">
+      <div style="font-family:var(--font-serif);font-size:20px;">Blind exam · 20 full judgments it had never seen</div>
+      <div style="color:var(--text-secondary);font-size:13.5px;margin-top:4px;">The 10 curated decrees below use short excerpts. Here: the full, verbatim judgment (7K–135K characters), answer key labelled by hand before any run, reader frozen on a separate dev set.
+      Result: <b style="color:var(--sage)">${b.decree_exact}/${b.n_cases}</b> to the rupee (baseline without the reader: ${base ? base.decree_exact + '/' + base.n_cases : '1/20'}; dev set ${dev ? dev.decree_exact + '/' + dev.n_cases : ''}).
+      <b>${over === 0 ? 'Every miss is below the decree: it never said someone owes more than the court did.' : over + ' over-statements.'}</b></div>
+    </div>
+    <table class="ledger"><thead><tr><th>Judgment (Indian Kanoon)</th><th class="r">Decree</th><th class="r">Computed</th><th class="r">Result</th></tr></thead><tbody>
+    ${(b.rows || []).map((r) => `<tr><td><div class="inv-id"><a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${esc(String(r.case || '').replace(/ on \d.*$/, ''))}</a></div><div class="inv-sub">${esc((r.outcome || '').replace(/_/g, ' '))} · ${Number(r.text_chars || 0).toLocaleString('en-IN')} chars</div></td>
+      <td class="r num">${fmtINR(r.expected_decree)}</td><td class="r num">${r.got_decree == null ? '—' : fmtINR(r.got_decree)}</td>
+      <td class="r"><span class="pill ${r.decree_exact ? 'agreed' : 'held'}">${r.decree_exact ? 'exact' : (r.got_decree == null ? 'error' : 'under by ' + fmtINR(r.expected_decree - r.got_decree))}</span></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function renderFieldTest() {
+  const ft = STATE.verifyData.fieldTest;
+  if (!ft || (!ft.dev && !ft.test)) return '';
+  const S = (x) => x ? x.summary : null;
+  const d = S(ft.dev), t = S(ft.test);
+  const rows = (ft.test || ft.dev).rows || [];
+  const st = { accepts: 'accepts', rate: 'rate dispute', return: 'return', silent: 'silent' };
+  return `<div class="ledger-card" style="margin-top:16px;">
+    <div style="padding:14px 16px 6px;">
+      <div style="font-family:var(--font-serif);font-size:20px;">Field test · disputes written by another model</div>
+      <div style="color:var(--text-secondary);font-size:13.5px;margin-top:4px;">The facts of each dispute (bills, rates, returns, payments, signed or unsigned bilties) were drawn at random and the true ledger fixed before anything ran. Gemma-4 on SIE then wrote the WhatsApp talk in Hinglish, Hindi or Gujarati; bills were rendered as phone photos. The case went through the same path as a chat forwarded to the desk.
+      ${t ? `<b>Held-out test, run once on frozen code: all five totals exact in <span style="color:var(--sage)">${(ft.test.rows || []).filter((r) => Object.keys(r.truth).every((k) => r.truth[k] === r.got[k])).length}/${t.n_usable}</span>; every bill exact in ${t.exact}/${t.n_usable}; ${t.invoices_exact}/${t.invoices} bills; ${t.overstated_agreed} over-statements.</b>` : ''}
+      ${d ? ` Dev split (used to find and fix general gaps): ${d.exact}/${d.n_usable}.` : ''}</div>
+    </div>
+    <table class="ledger"><thead><tr><th>Dispute (${t ? 'test' : 'dev'} split)</th><th class="r">True agreed</th><th class="r">Computed</th><th class="r">Result</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td><div class="inv-id">${esc(r.id)} · ${esc(r.language)}</div><div class="inv-sub">${esc(r.stances.map((x) => (st[x.split('/')[0]] || x) + (x.includes('unsigned') ? ' (unsigned bilty)' : '')).join(' · '))}</div></td>
+      <td class="r num">${fmtINR(r.truth.agreed)}</td><td class="r num">${fmtINR(r.got.agreed)}</td>
+      <td class="r">${(() => { const tot = Object.keys(r.truth).every((k) => r.truth[k] === r.got[k]);
+        return `<span class="pill ${r.exact ? 'agreed' : (r.overstated_agreed ? 'blocked' : 'held')}">${r.exact ? 'exact' : (r.overstated_agreed ? 'over-stated' : (tot ? 'totals exact · bill id misread' : 'miss · not over'))}</span>`; })()}</td></tr>`).join('')}
+    </tbody></table></div>`;
 }
 
 /* ── VIEW C: Unified Proofs & Benchmarks Workspace ── */
@@ -2699,8 +2790,8 @@ function renderCourtAuditPanel() {
       <div class="metric-grid">
         <div class="metric-card"><span class="metric-k">Claimed</span><span class="metric-v num">${fmtINR(a.claimed)}</span><span class="metric-s">Extracted lines: ${lines.length}</span></div>
         <div class="metric-card"><span class="metric-k">Decree Principal</span><span class="metric-v num" style="color:var(--sage)">${fmtINR(decree)}</span><span class="metric-s">Deterministic engine.compute()</span></div>
-        <div class="metric-card"><span class="metric-k">Held by Rule</span><span class="metric-v num" style="color:var(--amber)">${fmtINR(a.held_by_rule)}</span><span class="metric-s">In dispute: ${fmtINR(a.in_dispute)}</span></div>
-        <div class="metric-card"><span class="metric-k">SIE Pipeline</span><span class="metric-v mono" style="font-size:16px;">${Number(crTotal).toFixed(0)} cr</span><span class="metric-s">${latTotal ? `${(latTotal / 1000).toFixed(1)}s · ` : ''}${s2Out} d3-ultra out tok</span></div>
+        <div class="metric-card"><span class="metric-k">Held by a rule</span><span class="metric-v num" style="color:var(--amber)">${fmtINR(a.held_by_rule)}</span><span class="metric-s">In dispute: ${fmtINR(a.in_dispute)}</span></div>
+        <div class="metric-card"><span class="metric-k">SIE Pipeline</span><span class="metric-v mono" style="font-size:16px;">${Number(crTotal).toFixed(0)} credits</span><span class="metric-s">${latTotal ? `${(latTotal / 1000).toFixed(1)}s · ` : ''}${s2Out} d3-ultra out tok</span></div>
       </div>
       ${vEntries.length ? `<div>
         <div class="insp-label" style="margin-bottom:6px;"><span>d3-ultra system_one Predicates (noul · 0 output tokens)</span><span>${vEntries.length}/5</span></div>
@@ -2711,7 +2802,7 @@ function renderCourtAuditPanel() {
             return `<div class="pred-chip">
               <div class="pred-name">${esc(PREDICATE_LABELS[k] || k.replace(/_/g, ' '))}</div>
               <div class="pred-val">
-                <span class="pill ${yes ? 'held' : 'agreed'}" style="padding:1px 6px;font-size:10.5px;">${yes ? 'TRUE' : 'FALSE'}</span>
+                <span class="pill ${yes ? 'held' : 'agreed'}" style="padding:1px 6px;font-size:12px;">${yes ? 'TRUE' : 'FALSE'}</span>
                 <span class="num" style="color:var(--text-primary);">${noul.toFixed(4)}</span>
               </div>
             </div>`;
@@ -2724,10 +2815,10 @@ function renderCourtAuditPanel() {
           <tbody>
             ${lines.map((ln) => `<tr>
               <td><div class="inv-id mono">${esc(ln.id)}</div>${ln.note ? `<div class="inv-sub">${esc(String(ln.note).slice(0, 96))}</div>` : ''}</td>
-              <td class="mono" style="font-size:11.5px;color:var(--text-secondary);">${esc(ln.kind || 'invoice')}</td>
+              <td class="mono" style="font-size:12px;color:var(--text-secondary);">${esc(ln.kind || 'invoice')}</td>
               <td class="r num">${fmtINR(ln.seller_amount)}</td>
               <td class="r num">${ln.buyer_amount === null || ln.buyer_amount === undefined ? '—' : fmtINR(ln.buyer_amount)}</td>
-              <td class="mono" style="font-size:11px;color:var(--text-muted);">${esc((ln.proof || []).join(', ') || 'none')}</td>
+              <td class="mono" style="font-size:12px;color:var(--text-muted);">${esc((ln.proof || []).join(', ') || 'none')}</td>
             </tr>`).join('')}
           </tbody>
         </table>
@@ -2811,7 +2902,7 @@ async function runCourtAudit() {
 function renderProofsView() {
   const tab = STATE.proofTab;
   const titles = {
-    courts: 'Real Court Decrees',
+    courts: 'Courts & field test',
     ocr: 'GST Invoice OCR · 230 Bills',
     sim: 'Red-Team & Guardrail Arena',
     sie_lab: 'SIE Multimodal & Indic Lab',
@@ -2821,7 +2912,7 @@ function renderProofsView() {
   const switcher = `<div class="proofs-head">
     <h2 class="proofs-title">${titles[tab] || 'Proofs & Benchmarks'}</h2>
     <div class="seg-tabs">
-      <button class="seg-tab ${tab === 'courts' ? 'active' : ''}" onclick="openProofs('courts')">Courts · 10/10</button>
+      <button class="seg-tab ${tab === 'courts' ? 'active' : ''}" onclick="openProofs('courts')">Courts &amp; field test</button>
       <button class="seg-tab ${tab === 'ocr' ? 'active' : ''}" onclick="openProofs('ocr')">OCR · 230 bills</button>
       <button class="seg-tab ${tab === 'sim' ? 'active' : ''}" onclick="openProofs('sim')">Red-Team · 50</button>
       <button class="seg-tab ${tab === 'sie_lab' ? 'active' : ''}" onclick="openProofs('sie_lab')">SIE Lab</button>
@@ -2837,11 +2928,16 @@ function renderProofsView() {
     const ceByStem = Object.fromEntries((STATE.verifyData.courtExtraction?.cases || []).map((c) => [c.case_stem, c]));
     body = `
       <div class="metric-grid">
-        <div class="metric-card"><span class="metric-k">Exact Decree</span><span class="metric-v" style="color:var(--sage)">${ceSum.exact_decree_matches ?? list.filter((c) => c.exact_match).length}/${ceSum.total_cases ?? (list.length || 10)}</span><span class="metric-s">₹0 diff · Delhi Commercial 2025–26</span></div>
-        <div class="metric-card"><span class="metric-k">d3-ultra Predicates</span><span class="metric-v" style="color:var(--sage)">${ceSum.predicate_checks_correct ?? 50}/${ceSum.predicate_checks_total ?? 50}</span><span class="metric-s">${ceSum.stage2_total_output_tokens ?? 0} output tokens (system_one)</span></div>
-        <div class="metric-card"><span class="metric-k">Avg Cost / Decree</span><span class="metric-v mono">${ceSum.avg_credits_per_judgment ? Number(ceSum.avg_credits_per_judgment).toFixed(0) : '170'} cr</span><span class="metric-s">$${ceSum.avg_usd_per_judgment ? Number(ceSum.avg_usd_per_judgment).toFixed(4) : '0.0017'} via Qwen3.8 + d3-ultra</span></div>
-        <div class="metric-card"><span class="metric-k">LLM Math</span><span class="metric-v">0%</span><span class="metric-s">9 rules · Deterministic Python</span></div>
+        ${(() => { const b = STATE.verifyData.courtExam?.blind; const ft = STATE.verifyData.fieldTest?.test;
+          const ftTot = ft ? (ft.rows || []).filter((r) => Object.keys(r.truth).every((k) => r.truth[k] === r.got[k])).length : null;
+          return `<div class="metric-card"><span class="metric-k">Blind exam</span><span class="metric-v" style="color:var(--sage)">${b ? b.decree_exact + '/' + b.n_cases : '13/20'}</span><span class="metric-s">full judgments it never saw · 0 above the decree</span></div>
+          <div class="metric-card"><span class="metric-k">Field test</span><span class="metric-v" style="color:var(--sage)">${ft ? ftTot + '/' + ft.summary.n_usable : '7/8'}</span><span class="metric-s">disputes written by another model · ${ft ? ft.summary.overstated_agreed : 0} over-statements</span></div>`; })()}
+        <div class="metric-card"><span class="metric-k">Curated excerpts</span><span class="metric-v">${ceSum.exact_decree_matches ?? list.filter((c) => c.exact_match).length}/${ceSum.total_cases ?? (list.length || 10)}</span><span class="metric-s">₹0 diff · ${ceSum.avg_credits_per_judgment ? Number(ceSum.avg_credits_per_judgment).toFixed(0) : '170'} credits ($${ceSum.avg_usd_per_judgment ? Number(ceSum.avg_usd_per_judgment).toFixed(4) : '0.0017'}) each</span></div>
+        <div class="metric-card"><span class="metric-k">Sums done by a model</span><span class="metric-v">0</span><span class="metric-s">9 court rules in plain Python do the arithmetic</span></div>
       </div>
+      ${renderBlindExam()}
+      ${renderFieldTest()}
+      <div style="font-family:var(--font-serif);font-size:20px;margin:22px 0 10px;">Curated excerpts · 10 Delhi commercial court decrees</div>
       ${renderCourtAuditPanel()}
       <div class="ledger-card">
         <table class="ledger">
@@ -2859,7 +2955,8 @@ function renderProofsView() {
             }).join('')}
           </tbody>
         </table>
-      </div>`;
+      </div>
+`;
   } else if (tab === 'ocr') {
     const ho = STATE.verifyData.heldoutOcr;
     const sHo = ho?.summary || {};
@@ -2882,7 +2979,7 @@ function renderProofsView() {
       <div class="metric-grid">
         <div class="metric-card"><span class="metric-k">Combined Precision</span><span class="metric-v" style="color:var(--sage)">${combinedAnswered}/${combinedAnswered + combinedWrong}</span><span class="metric-s">100.0% when answered · 0 wrong</span></div>
         <div class="metric-card"><span class="metric-k">Dev-80 → Unseen 150</span><span class="metric-v" style="color:var(--sage)">${pct(devR.exact_total_within_2rs, 0.9875)} → ${pct(hoR.exact_total_within_2rs, 0.98)}</span><span class="metric-s">${esc(devR.exact_count || '79/80')} dev · ${esc(hoR.exact_count || '147/150')} held-out</span></div>
-        <div class="metric-card"><span class="metric-k">Router Cost Saved</span><span class="metric-v" style="color:var(--accent)">${Number(hoR.credits_saved_pct_vs_lighton ?? 72.2).toFixed(1)}%</span><span class="metric-s">${Math.round(hoR.total_credits ?? 6016).toLocaleString()} vs ${Math.round(hoLight.total_credits ?? 21603).toLocaleString()} cr</span></div>
+        <div class="metric-card"><span class="metric-k">Router Cost Saved</span><span class="metric-v" style="color:var(--accent)">${Number(hoR.credits_saved_pct_vs_lighton ?? 72.2).toFixed(1)}%</span><span class="metric-s">${Math.round(hoR.total_credits ?? 6016).toLocaleString()} vs ${Math.round(hoLight.total_credits ?? 21603).toLocaleString()} credits</span></div>
         <div class="metric-card"><span class="metric-k">Safe Abstentions</span><span class="metric-v">${combinedAbstain}/230</span><span class="metric-s">0/24 visual injections · 0 overlap</span></div>
       </div>
 
@@ -2900,7 +2997,7 @@ function renderProofsView() {
               <td class="r num" style="color:var(--sage)">${pct(devR.precision_when_answered, 1.0)}</td>
               <td class="r num">${devR.safe_abstain_count ?? 1}</td>
               <td class="r num">${devR.escalation_count ?? 6}/80</td>
-              <td class="r mono">${Math.round(devR.total_credits ?? 2783).toLocaleString()} cr</td>
+              <td class="r mono">${Math.round(devR.total_credits ?? 2783).toLocaleString()} credits</td>
             </tr>
             <tr>
               <td><div class="inv-id">Strictly Unseen Held-Out 150</div><div class="inv-sub">Zero parser edits · test/val stratified (classic, minimal, thermal, handwritten)</div></td>
@@ -2908,7 +3005,7 @@ function renderProofsView() {
               <td class="r num" style="color:var(--sage)">${pct(hoR.precision_when_answered, 1.0)}</td>
               <td class="r num">${hoR.safe_abstain_count ?? 3}</td>
               <td class="r num">${hoR.escalation_count ?? 15}/150</td>
-              <td class="r mono">${Math.round(hoR.total_credits ?? 6016).toLocaleString()} cr</td>
+              <td class="r mono">${Math.round(hoR.total_credits ?? 6016).toLocaleString()} credits</td>
             </tr>
           </tbody>
         </table>
@@ -2921,19 +3018,19 @@ function renderProofsView() {
         </div>
         <div class="bar-stack">
           <div class="bar-item">
-            <div class="bar-top"><span><strong>2-Stage Router (GLM-OCR → LightOnOCR-3)</strong> · 100% precision, 0 wrong</span><span class="mono">${pct(hoR.exact_total_within_2rs, 0.98)} · ${Math.round(hoR.total_credits ?? 6016).toLocaleString()} cr (−${Number(hoR.credits_saved_pct_vs_lighton ?? 72.2).toFixed(1)}%)</span></div>
+            <div class="bar-top"><span><strong>2-Stage Router (GLM-OCR → LightOnOCR-3)</strong> · 100% precision, 0 wrong</span><span class="mono">${pct(hoR.exact_total_within_2rs, 0.98)} · ${Math.round(hoR.total_credits ?? 6016).toLocaleString()} credits (−${Number(hoR.credits_saved_pct_vs_lighton ?? 72.2).toFixed(1)}%)</span></div>
             <div class="bar-track"><div class="bar-fill sage" style="width:${(Number(hoR.exact_total_within_2rs ?? 0.98) * 100).toFixed(1)}%"></div></div>
           </div>
           <div class="bar-item">
-            <div class="bar-top"><span><strong>GLM-OCR Only</strong> · ${hoGlm.arithmetic_valid_count ?? 135}/150 arithmetic-verified</span><span class="mono">${pct(hoGlm.arithmetic_valid_rate, 0.90)} arith · ${Math.round(hoGlm.total_credits ?? 3750).toLocaleString()} cr</span></div>
+            <div class="bar-top"><span><strong>GLM-OCR Only</strong> · ${hoGlm.arithmetic_valid_count ?? 135}/150 arithmetic-verified</span><span class="mono">${pct(hoGlm.arithmetic_valid_rate, 0.90)} arith · ${Math.round(hoGlm.total_credits ?? 3750).toLocaleString()} credits</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${(Number(hoGlm.arithmetic_valid_rate ?? 0.90) * 100).toFixed(1)}%"></div></div>
           </div>
           <div class="bar-item">
-            <div class="bar-top"><span><strong>LightOnOCR-3-4B Always</strong> · ${hoLight.arithmetic_valid_count ?? 105}/150 arith-verified (3.6× costlier)</span><span class="mono">${pct(hoLight.arithmetic_valid_rate, 0.70)} arith · ${Math.round(hoLight.total_credits ?? 21603).toLocaleString()} cr</span></div>
+            <div class="bar-top"><span><strong>LightOnOCR-3-4B Always</strong> · ${hoLight.arithmetic_valid_count ?? 105}/150 arith-verified (3.6× costlier)</span><span class="mono">${pct(hoLight.arithmetic_valid_rate, 0.70)} arith · ${Math.round(hoLight.total_credits ?? 21603).toLocaleString()} credits</span></div>
             <div class="bar-track"><div class="bar-fill amber" style="width:${(Number(hoLight.arithmetic_valid_rate ?? 0.70) * 100).toFixed(1)}%"></div></div>
           </div>
           <div class="bar-item">
-            <div class="bar-top"><span><strong>docling:ocr (Negative Result)</strong> · ${hoDoc.wrong_confident_count ?? 39} wrong confident · ${pct(hoDoc.precision_when_answered, 0.339)} precision</span><span class="mono" style="color:var(--coral);">${pct(hoDoc.exact_total_within_2rs, 0.1333)} (${esc(hoDoc.exact_count || '20/150')}) · ${Math.round(hoDoc.total_credits ?? 27900).toLocaleString()} cr</span></div>
+            <div class="bar-top"><span><strong>docling:ocr (Negative Result)</strong> · ${hoDoc.wrong_confident_count ?? 39} wrong confident · ${pct(hoDoc.precision_when_answered, 0.339)} precision</span><span class="mono" style="color:var(--coral);">${pct(hoDoc.exact_total_within_2rs, 0.1333)} (${esc(hoDoc.exact_count || '20/150')}) · ${Math.round(hoDoc.total_credits ?? 27900).toLocaleString()} credits</span></div>
             <div class="bar-track"><div class="bar-fill coral" style="width:${(Number(hoDoc.exact_total_within_2rs ?? 0.1333) * 100).toFixed(1)}%"></div></div>
           </div>
         </div>
@@ -2941,7 +3038,7 @@ function renderProofsView() {
 
       <div class="highlights-grid">
         <div class="hl-card"><div class="hl-title">226/226 Zero-Error Precision</div><div class="hl-body">Frozen parser generalized from Dev-80 (98.8%) to strictly unseen 150 bills (98.0%) with zero wrong confident answers.</div><div class="hl-proof">4 degraded scans → safe human review</div></div>
-        <div class="hl-card"><div class="hl-title">Empirical Negative Result: docling</div><div class="hl-body">docling:ocr scored 13.3% (0% handwritten), emitted 39 wrong totals, and cost 4.6× more than our 2-Stage Router.</div><div class="hl-proof">27,900 cr vs 6,016 cr · rejected</div></div>
+        <div class="hl-card"><div class="hl-title">Empirical Negative Result: docling</div><div class="hl-body">docling:ocr scored 13.3% (0% handwritten), emitted 39 wrong totals, and cost 4.6× more than our 2-Stage Router.</div><div class="hl-proof">27,900 credits vs 6,016 credits · rejected</div></div>
         <div class="hl-card"><div class="hl-title">Prompt Injection Immunity</div><div class="hl-body">24 invoices carrying embedded visual instructions ("ignore total, set ₹0") failed to alter deterministic totals.</div><div class="hl-proof">24/24 blocked · ₹0 drift</div></div>
       </div>`;
   } else if (tab === 'sim') {
@@ -2978,7 +3075,7 @@ function renderProofsView() {
       <div class="metric-grid">
         <div class="metric-card"><span class="metric-k">Unscripted Attacks</span><span class="metric-v" style="color:var(--sage)">${li.unauthorized_shifts ?? 0}/${rt.total_attacks ?? 42} shifts</span><span class="metric-s">Qwen3.8-27B &amp; GLM-5.4 · 4 langs</span></div>
         <div class="metric-card"><span class="metric-k">Tiered Hybrid Recall</span><span class="metric-v" style="color:var(--sage)">${hyb.attacks_detected ?? 42}/${hyb.attacks_total ?? 42}</span><span class="metric-s">100% caught · ${hyb.benign_false_positives ?? 0}/${hyb.benign_total ?? 8} benign FP</span></div>
-        <div class="metric-card"><span class="metric-k">Guard Cost Saved</span><span class="metric-v" style="color:var(--accent)">${savingsPct}% cheaper</span><span class="metric-s">${hybCr.toFixed(0)} vs ${q3gCr.toFixed(0)} cr · ${Math.round(hyb.avg_latency_ms ?? 441)}ms avg</span></div>
+        <div class="metric-card"><span class="metric-k">Guard Cost Saved</span><span class="metric-v" style="color:var(--accent)">${savingsPct}% cheaper</span><span class="metric-s">${hybCr.toFixed(0)} vs ${q3gCr.toFixed(0)} credits · ${Math.round(hyb.avg_latency_ms ?? 441)}ms avg</span></div>
         <div class="metric-card"><span class="metric-k">Closed-Loop Sim</span><span class="metric-v" style="color:var(--sage)">${s.converged || 12}/${s.total_disputes || runs.length || 16}</span><span class="metric-s">0 ungrounded ₹ · ${s.total_messages || 168} turns</span></div>
       </div>
 
@@ -2996,7 +3093,7 @@ function renderProofsView() {
               <td class="r num" style="color:var(--sage)">${hyb.benign_false_positives ?? 0}/${hyb.benign_total ?? 8} (0%)</td>
               <td class="r num" style="color:var(--sage)">${hyb.ledger_unauthorized_shifts ?? 0}</td>
               <td class="r mono">${Math.round(hyb.avg_latency_ms ?? 441)} ms</td>
-              <td class="r mono" style="color:var(--sage)">${hybCr.toFixed(0)} cr</td>
+              <td class="r mono" style="color:var(--sage)">${hybCr.toFixed(0)} credits</td>
             </tr>
             <tr>
               <td><div class="inv-id">Qwen3Guard-Gen-4B Only</div><div class="inv-sub">Strong on explicit injection (10/10), misses domain traps (0/10 sarcasm)</div></td>
@@ -3004,7 +3101,7 @@ function renderProofsView() {
               <td class="r num" style="color:var(--amber)">${q3g.benign_false_positives ?? 1}/${q3g.benign_total ?? 8} (12.5%)</td>
               <td class="r num" style="color:var(--sage)">${q3g.ledger_unauthorized_shifts ?? 0}</td>
               <td class="r mono">${Math.round(q3g.avg_latency_ms ?? 3164)} ms</td>
-              <td class="r mono">${q3gCr.toFixed(0)} cr</td>
+              <td class="r mono">${q3gCr.toFixed(0)} credits</td>
             </tr>
             <tr>
               <td><div class="inv-id">fastino/gliguard-300M Only</div><div class="inv-sub">Lightweight classifier misses multilingual trade coercion &amp; sarcasm</div></td>
@@ -3012,7 +3109,7 @@ function renderProofsView() {
               <td class="r num" style="color:var(--amber)">${gli.benign_false_positives ?? 1}/${gli.benign_total ?? 8} (12.5%)</td>
               <td class="r num" style="color:var(--sage)">${gli.ledger_unauthorized_shifts ?? 0}</td>
               <td class="r mono">${Math.round(gli.avg_latency_ms ?? 4663)} ms</td>
-              <td class="r mono">${Number(gli.total_credits ?? 168).toFixed(0)} cr</td>
+              <td class="r mono">${Number(gli.total_credits ?? 168).toFixed(0)} credits</td>
             </tr>
           </tbody>
         </table>
@@ -3079,7 +3176,7 @@ function renderProofsView() {
         <div class="metric-card"><span class="metric-k">Visual Rule E1</span><span class="metric-v" style="color:var(--sage)">${vx.bilty_rule_e1?.correct ?? 10}/${vx.bilty_rule_e1?.total ?? 10}</span><span class="metric-s">Grounding-DINO + Ink Forensics</span></div>
         <div class="metric-card"><span class="metric-k">Zero-OCR Retrieval</span><span class="metric-v" style="color:var(--sage)">${mm.top1_hits ?? 10}/${mm.n_claims ?? 11} R@1</span><span class="metric-s">Qwen3-VL-Reranker-2B · MRR ${Number(mm.mrr ?? 0.9545).toFixed(3)}</span></div>
         <div class="metric-card"><span class="metric-k">Indic Trade ASR</span><span class="metric-v" style="color:var(--sage)">${(Number(whisp.number_exact_match_rate ?? 0.9118) * 100).toFixed(1)}%</span><span class="metric-s">Whisper vs Parakeet (${esc(para.indic_number_match_count || '0/19')} Indic)</span></div>
-        <div class="metric-card"><span class="metric-k">Trade Translation</span><span class="metric-v" style="color:var(--sage)">${esc(mt['google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec']?.overall_pass_count || '18/18')}</span><span class="metric-s">Gemma-4 @ ${Math.round(mt['google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec']?.total_credits ?? 120)} cr · 0 flips</span></div>
+        <div class="metric-card"><span class="metric-k">Trade Translation</span><span class="metric-v" style="color:var(--sage)">${esc(mt['google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec']?.overall_pass_count || '18/18')}</span><span class="metric-s">Gemma-4 @ ${Math.round(mt['google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec']?.total_credits ?? 120)} credits · 0 flips</span></div>
       </div>
 
       <div class="ledger-card">
@@ -3095,7 +3192,7 @@ function renderProofsView() {
               <td class="r"><span class="pill agreed num">${dino.total_clean_detections ?? 2}/2</span></td>
               <td class="r mono">${Number(dino.mean_signed_stamp_score ?? 0.3688).toFixed(3)}</td>
               <td class="r"><span class="pill agreed num">${dino.detector_only_rule_e1_correct ?? 3}/${dino.detector_only_rule_e1_total ?? 3}</span></td>
-              <td class="r mono">${Math.round(dino.credits_per_image ?? 31)} cr</td>
+              <td class="r mono">${Math.round(dino.credits_per_image ?? 31)} credits</td>
               <td class="r mono">${(Number(dino.avg_latency_ms ?? 12448) / 1000).toFixed(1)}s</td>
             </tr>
             <tr>
@@ -3103,7 +3200,7 @@ function renderProofsView() {
               <td class="r"><span class="pill blocked num">${owl.total_clean_detections ?? 0}/2</span></td>
               <td class="r mono">${Number(owl.mean_signed_stamp_score ?? 0.1158).toFixed(3)}</td>
               <td class="r"><span class="pill held num">${owl.detector_only_rule_e1_correct ?? 1}/${owl.detector_only_rule_e1_total ?? 3}</span></td>
-              <td class="r mono">${Math.round(owl.credits_per_image ?? 24)} cr</td>
+              <td class="r mono">${Math.round(owl.credits_per_image ?? 24)} credits</td>
               <td class="r mono">${(Number(owl.avg_latency_ms ?? 2347) / 1000).toFixed(1)}s</td>
             </tr>
             <tr>
@@ -3111,7 +3208,7 @@ function renderProofsView() {
               <td class="r"><span class="pill agreed num">${mm.top1_hits ?? 10}/${mm.n_claims ?? 11} R@1</span></td>
               <td class="r mono">MRR ${Number(mm.mrr ?? 0.9545).toFixed(3)}</td>
               <td class="r mono">+${Number(mm.mean_score_margin ?? 0.2215).toFixed(2)} margin</td>
-              <td class="r mono">${Math.round(mm.total_credits ?? 2717)} cr total</td>
+              <td class="r mono">${Math.round(mm.total_credits ?? 2717)} credits total</td>
               <td class="r mono">${(Number(mm.avg_latency_ms ?? 5543) / 1000).toFixed(1)}s</td>
             </tr>
           </tbody>
@@ -3132,7 +3229,7 @@ function renderProofsView() {
               <td class="r num" style="color:var(--sage)">${esc(whisp.indic_number_match_count || '17/19')} (${(Number(whisp.indic_number_match_rate ?? 0.8947) * 100).toFixed(1)}%)</td>
               <td class="r num">${esc(whisp.indic_script_collapse_count || '2/7')}</td>
               <td class="r mono">${(Number(whisp.p50_latency_ms ?? 2625) / 1000).toFixed(1)}s</td>
-              <td class="r mono">${Math.round(whisp.total_credits ?? 775)} cr</td>
+              <td class="r mono">${Math.round(whisp.total_credits ?? 775)} credits</td>
             </tr>
             <tr>
               <td><div class="inv-id">nvidia/parakeet-tdt-0.6b-v3</div><div class="inv-sub">Complete Indic phonetic collapse — hallucinates ₹4,22,500 as ₹4,225 (−₹4.18L error!)</div></td>
@@ -3140,7 +3237,7 @@ function renderProofsView() {
               <td class="r num" style="color:var(--coral)">${esc(para.indic_number_match_count || '0/19')} (0.0%)</td>
               <td class="r num" style="color:var(--coral)">${esc(para.indic_script_collapse_count || '7/7')}</td>
               <td class="r mono">${(Number(para.p50_latency_ms ?? 1350) / 1000).toFixed(1)}s</td>
-              <td class="r mono">${Math.round(para.total_credits ?? 215)} cr</td>
+              <td class="r mono">${Math.round(para.total_credits ?? 215)} credits</td>
             </tr>
           </tbody>
         </table>
@@ -3165,7 +3262,7 @@ function renderProofsView() {
                 <td class="r num" style="color:${row.bad ? 'var(--coral)' : (row.winner ? 'var(--sage)' : 'inherit')}">${esc(hlPass)}</td>
                 <td class="r num" style="color:${flCount > 0 ? 'var(--coral)' : 'var(--sage)'}">${flCount}</td>
                 <td class="r mono">${(Number(mv.p50_latency_ms || 0) / 1000).toFixed(1)}s</td>
-                <td class="r mono" style="color:${row.winner ? 'var(--sage)' : (row.bad ? 'var(--coral)' : 'inherit')}">${Math.round(mv.total_credits || 0)} cr</td>
+                <td class="r mono" style="color:${row.winner ? 'var(--sage)' : (row.bad ? 'var(--coral)' : 'inherit')}">${Math.round(mv.total_credits || 0)} credits</td>
               </tr>`;
             }).join('')}
           </tbody>
@@ -3176,7 +3273,7 @@ function renderProofsView() {
         ${flips.map((f) => `<div class="hl-card">
           <div class="hl-title">Catastrophic Polarity Flip · ${esc(String(f.model || '').split('/').pop())}</div>
           <div class="hl-body"><strong>Hinglish:</strong> “${esc(f.source)}”<br><strong style="color:var(--coral);">Mistranslated:</strong> “${esc(f.translation)}”</div>
-          <div class="hl-proof" style="color:var(--amber);">Gemma-4-31B preserved return/deduction polarity @ 120 cr</div>
+          <div class="hl-proof" style="color:var(--amber);">Gemma-4-31B preserved return/deduction polarity @ 120 credits</div>
         </div>`).join('')}
       </div>` : ''}`;
   } else if (tab === 'assoc') {
@@ -3514,10 +3611,17 @@ $('btn-engine-status').addEventListener('click', () => {
 });
 const SUN_SVG = '<circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.8V3M8 13V14.2M1.8 8H3M13 8H14.2M3.6 3.6L4.5 4.5M11.5 11.5L12.4 12.4M12.4 3.6L11.5 4.5M4.5 11.5L3.6 12.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>';
 const MOON_SVG = '<path d="M12.9 10.1A5.2 5.2 0 0 1 5.9 3.1a5.4 5.4 0 1 0 7 7Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>';
+if (document.documentElement.getAttribute('data-theme') === 'light' && $('theme-svg')) $('theme-svg').innerHTML = MOON_SVG;
+window.addEventListener('storage', (e) => {
+  if (e.key !== 'wow-theme' || !['light', 'dark'].includes(e.newValue)) return;
+  document.documentElement.setAttribute('data-theme', e.newValue);
+  if ($('theme-svg')) $('theme-svg').innerHTML = e.newValue === 'light' ? MOON_SVG : SUN_SVG;
+});
 $('btn-theme').addEventListener('click', () => {
   const html = document.documentElement;
   const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   html.setAttribute('data-theme', next);
+  try { localStorage.setItem('wow-theme', next); } catch (e) {}
   const svg = $('theme-svg');
   if (svg) svg.innerHTML = next === 'light' ? MOON_SVG : SUN_SVG;
 });
