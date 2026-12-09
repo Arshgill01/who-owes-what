@@ -244,7 +244,7 @@ class IntakeDesk:
         self.ingest = ingest
         self.compile = compile_records
         self.on_ready = on_ready
-        self.allow = {re.sub(r"\D", "", a) for a in allowlist} if allowlist is not None else None
+        self.allow = {phone(a) or re.sub(r"\D", "", a) for a in allowlist} if allowlist is not None else None
         self.demo = demo
         self.transcribe = transcribe
         self.idle_s = idle_s
@@ -259,8 +259,16 @@ class IntakeDesk:
         self.active = True
 
     # -- plumbing -----------------------------------------------------------------------------------
+    @staticmethod
+    def _key(address: str) -> str:
+        """One identity per phone: '9198…' typed by the seller and '9198…@s.whatsapp.net' reported by WhatsApp match."""
+        if address.startswith("sim-"):
+            return address
+        digits = re.sub(r"\D", "", address.split("@")[0])
+        return phone(digits) or digits or address
+
     def _allowed(self, address: str) -> bool:
-        return self.allow is None or re.sub(r"\D", "", address) in self.allow or address.startswith("sim-")
+        return self.allow is None or address.startswith("sim-") or self._key(address) in self.allow
 
     def _log(self, f: Filing, kind: str, *, role: str | None = None, direction: str = "system", text: str = "", **extra: Any) -> None:
         f.events.append({"ts": time.time(), "kind": kind, "role": role, "direction": direction, "text": text, **extra})
@@ -297,7 +305,7 @@ class IntakeDesk:
             if not self.active:
                 return
             for addr in self.transport.senders(self.started):
-                if addr not in self.by_address and self._allowed(addr):
+                if self._key(addr) not in self.by_address and self._allowed(addr):
                     self._new_filing(addr, now)
             for f in list(self.filings.values()):
                 if f.stage in ("handed_over", "failed", "reading", "merging"):
@@ -319,7 +327,7 @@ class IntakeDesk:
         first = self.transport.poll(addr, self.started)
         f.seller.language = lang_of(" ".join(m.text for m in first[:3] if m.text))
         self.filings[fid] = f
-        self.by_address[addr] = fid
+        self.by_address[self._key(addr)] = fid
         self._log(f, "filing_opened", text=f"New filing from {addr[-4:].rjust(len(addr), '•')}")
         self._say(f, "seller", "welcome")
 
@@ -563,13 +571,13 @@ class IntakeDesk:
         if num is None:
             self._say(f, "seller", "bad_number")
             return
-        if not self._allowed(num) or num == re.sub(r"\D", "", f.seller.address):
+        if not self._allowed(num) or self._key(num) == self._key(f.seller.address):
             self._say(f, "seller", "not_allowed")
             return
         addr = num
         lang = f.buyer_lang
         f.buyer = Party("buyer", addr, f.buyer_firm or f.buyer_hint or "Buyer", lang, last_seen=now)
-        self.by_address[addr] = f.id
+        self.by_address[self._key(addr)] = f.id
         (f.case_dir / "buyer").mkdir(parents=True, exist_ok=True)
         f.invited_at = now
         f.stage = "buyer_collecting"

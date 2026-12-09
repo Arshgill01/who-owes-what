@@ -218,17 +218,49 @@ class BridgeTransport:
         finally:
             conn.close()
 
+    def _lid_map(self) -> dict[str, str]:
+        """WhatsApp now often files a direct chat under a hidden id (`<lid>@lid`) instead of the phone number.
+        whatsmeow keeps the lid -> phone map in whatsapp.db next to messages.db; without it the desk would
+        ignore about half of real senders."""
+        path = self.db_path.parent / "whatsapp.db"
+        if not path.exists():
+            return {}
+        try:
+            conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+            try:
+                return {str(lid): str(pn) for lid, pn in conn.execute("SELECT lid, pn FROM whatsmeow_lid_map")}
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            return {}
+
     def senders(self, after_ts: float) -> list[str]:
-        """Direct chats (not groups) with a message from the other side after `after_ts`."""
-        rows = self._rows("SELECT chat_jid, MAX(timestamp) AS ts FROM messages WHERE is_from_me = 0 AND chat_jid LIKE '%@s.whatsapp.net' GROUP BY chat_jid", ())
-        return [r["chat_jid"] for r in rows if _parse_ts(r["ts"]) > after_ts]
+        """Direct chats (not groups) with a message from the other side after `after_ts`, as phone-number jids."""
+        rows = self._rows("SELECT chat_jid, MAX(timestamp) AS ts FROM messages WHERE is_from_me = 0 AND "
+                          "(chat_jid LIKE '%@s.whatsapp.net' OR chat_jid LIKE '%@lid') GROUP BY chat_jid", ())
+        lids = self._lid_map()
+        out: list[str] = []
+        for r in rows:
+            if _parse_ts(r["ts"]) <= after_ts:
+                continue
+            jid = str(r["chat_jid"])
+            if jid.endswith("@lid"):
+                pn = lids.get(jid.split("@")[0])
+                if not pn:
+                    continue  # no phone number known: it can't be on the allow-list, so stay silent
+                jid = pn + "@s.whatsapp.net"
+            if jid not in out:
+                out.append(jid)
+        return out
 
     def poll(self, frm: str, after_ts: float) -> list[Incoming]:
-        jid = frm if "@" in frm else re.sub(r"\D", "", frm) + "@s.whatsapp.net"
+        digits = re.sub(r"\D", "", frm.split("@")[0])
+        jids = [digits + "@s.whatsapp.net"] + [lid + "@lid" for lid, pn in self._lid_map().items() if pn == digits]
+        marks = ",".join("?" * len(jids))
         try:
-            rows = self._rows("SELECT id, timestamp, content, media_type, filename FROM messages WHERE chat_jid = ? AND is_from_me = 0 ORDER BY timestamp", (jid,))
+            rows = self._rows(f"SELECT id, chat_jid, timestamp, content, media_type, filename FROM messages WHERE chat_jid IN ({marks}) AND is_from_me = 0 ORDER BY timestamp", tuple(jids))
         except sqlite3.OperationalError:  # older bridge schema without `filename`
-            rows = self._rows("SELECT id, timestamp, content, media_type, NULL AS filename FROM messages WHERE chat_jid = ? AND is_from_me = 0 ORDER BY timestamp", (jid,))
+            rows = self._rows(f"SELECT id, chat_jid, timestamp, content, media_type, NULL AS filename FROM messages WHERE chat_jid IN ({marks}) AND is_from_me = 0 ORDER BY timestamp", tuple(jids))
         out: list[Incoming] = []
         for r in rows:
             ts = _parse_ts(r["timestamp"])
@@ -238,7 +270,7 @@ class BridgeTransport:
             mt = r["media_type"] or ""
             if mt in ("audio", "image", "document", "video"):
                 try:
-                    dl = self._post("download", {"message_id": r["id"], "chat_jid": jid})
+                    dl = self._post("download", {"message_id": r["id"], "chat_jid": r["chat_jid"]})
                 except Exception:  # noqa: BLE001 - bridge answers 500 when media expired; keep the text
                     dl = {}
                 if dl.get("success") and dl.get("path"):

@@ -152,3 +152,18 @@ def test_the_same_file_forwarded_twice_counts_once(tmp_path):
     f = next(iter(desk.filings.values()))
     assert f.seller.received.count("chat") == 1
     assert any("pehle hi mil chuki" in (e.get("text") or "") for e in f.events)
+
+
+def test_real_whatsapp_addresses_match_the_number_the_seller_typed():
+    """WhatsApp reports '9198…@s.whatsapp.net'; the seller types '98… …' and the officer may list '98…' without 91.
+    All three must be one person, or the invited buyer opens a new filing and the allow-list ignores test phones."""
+    from who_owes_what.agent.intake import IntakeDesk
+
+    desk = IntakeDesk.__new__(IntakeDesk)
+    desk.allow = {"9800000002", "919800000001"}
+    desk.allow = {IntakeDesk._key(a) for a in desk.allow}
+    for a in ("919800000002@s.whatsapp.net", "+91 98000 00002", "98000 00002", "919800000002"):
+        assert IntakeDesk._key(a) == "919800000002"
+        assert desk._allowed(a)
+    assert not desk._allowed("919800000077@s.whatsapp.net")
+    assert IntakeDesk._key("sim-buyer") == "sim-buyer"
