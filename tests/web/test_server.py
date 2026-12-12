@@ -413,3 +413,58 @@ def test_gstr2b_rule_e4_pdf_tally_xml_and_sie_verify(server_url):
         },
     )
     assert st == 201 and pdf_res["attachments_report"][0]["kind"] == "pdf_document"
+
+
+def test_whisper_urdu_to_hindi_recovery_and_accepts(tmp_path, monkeypatch):
+    from who_owes_what.agent.loop import accepts
+    from who_owes_what.sie import cache as sie_cache
+
+    wav = tmp_path / "clip.wav"
+    wav.write_bytes(b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 28)
+
+    calls: list[dict] = []
+
+    def fake_extract(model, item, **kwargs):
+        calls.append({"model": model, "kwargs": kwargs})
+        if kwargs.get("options") == {"language": "hi"}:
+            return {
+                "data": {"text": " जी हाँ मैं ये credit accept करना चाहूंगा", "language": "hi"},
+                "usage": {"credits_charged": 25.0},
+            }
+        return {
+            "data": {"text": " جی ہاں میں یہ کریڈٹ ایکسپٹ کرنا چاہوں گا", "language": None},
+            "usage": {"credits_charged": 20.0},
+        }
+
+    monkeypatch.setattr(sie_cache, "extract", fake_extract)
+    monkeypatch.setattr(sie_cache, "is_cached", lambda *a, **kw: False)
+
+    out = sie_cache.transcribe_audio(wav)
+    assert out["retried_hi"] is True
+    assert out["text"] == "जी हाँ मैं ये credit accept करना चाहूंगा"
+    assert out["credits"] == 45.0
+    assert len(calls) == 2 and calls[1]["kwargs"] == {"options": {"language": "hi"}}
+    assert accepts(out["text"]) is True
+
+    # Pure English must NOT trigger a Hindi retry (avoids Whisper language='hi' hallucination on English).
+    calls.clear()
+    monkeypatch.setattr(
+        sie_cache,
+        "extract",
+        lambda model, item, **kw: (
+            calls.append(kw),
+            {"data": {"text": "that is final at 1500"}, "usage": {"credits_charged": 15.0}},
+        )[1],
+    )
+    en_out = sie_cache.transcribe_audio(wav)
+    assert en_out["retried_hi"] is False
+    assert en_out["text"] == "that is final at 1500"
+    assert len(calls) == 1
+
+    # Affirmative vs negated Hindi/English replies
+    assert accepts("Yes") is True
+    assert accepts("जी हाँ मैं 36,288 का रिटाइन क्रेडिट एकसेप्ट करूंगा") is True
+    assert accepts("जी हां मुझे मन्जूर है ये") is True
+    assert accepts("मैं एकसेप्ट नहीं करूंगा") is False
+    assert accepts("मुझे मन्जूर नहीं है") is False
+    assert accepts("no") is False

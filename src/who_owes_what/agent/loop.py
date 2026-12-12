@@ -27,7 +27,9 @@ _GUJARATI_RX = re.compile(r"[\u0A80-\u0AFF]")
 _DEVANAGARI_RX = re.compile(r"[\u0900-\u097F]")
 _ACCEPT_RX = re.compile(
     r"\b(?:accept|agree|theek\s+hai|manzoor|kam\s+kar\s+do|ok\s+for\s+return|wapas\s+le\s+lenge|credit\s+de\s+denge|chalega|chalse|final\s+karo)\b"
-    r"|मानते|मंजूर|कम\s+कर\s+दो|स्वीकार|મંજૂર|ચાલશે|માની|કબૂલ",
+    r"|^\s*(?:yes|yep|yeah|ok|okay|done|haan|ha+n|ji\s+haan|han\s+ji|sahi\s+hai|हाँ|हां|जी\s*हाँ|जी\s*हां|હા|હાં|جی\s*ہاں|ہاں)[\s!.,🙏✅]*$"
+    r"|मानते|मंजूर|मन्जूर|कम\s+कर\s+दो|स्वीकार|एक्सेप्ट|एकसेप्ट|कबूल|ठीक\s+है|મંજૂર|ચાલશે|માની|કબૂલ"
+    r"|جی\s*ہاں|منظور|ایکسپٹ|قبول|ٹھیک\s*ہے",
     re.I,
 )
 _REJECT_RX = re.compile(

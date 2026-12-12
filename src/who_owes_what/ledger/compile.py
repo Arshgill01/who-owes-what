@@ -39,8 +39,9 @@ _RECEIPT_RX = re.compile(
 )
 _NEGATION_TOKENS = frozenset({
     "nahi", "nahin", "nahee", "nhi", "nai", "mat", "nathi", "not", "never", "dont", "didnt", "wont",
-    "cant", "cannot", "havent", "hasnt", "isnt", "wasnt", "nor",
+    "cant", "cannot", "havent", "hasnt", "isnt", "wasnt", "nor", "no",
     "नहीं", "नही", "ना", "न", "मत", "નથી", "ના", "નહીં", "નહિ", "નહી",
+    "نہیں", "نہ", "نا", "مت",
 })
 _TOKEN_SPLIT_RX = re.compile(r"[\s,.;:!?।|\"()\[\]{}…/\-]+")
 

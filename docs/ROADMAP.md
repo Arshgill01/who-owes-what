@@ -54,3 +54,4 @@ Target: **Infer-a-thon 2026 (Track 1: Agentic Businesses in India)** — deadlin
 - [x] Rehearse Real WhatsApp mode against a fake bridge (`scripts/rehearse_real_whatsapp.py`); fix @lid and number matching
 - [x] Record the v3 video as silent live-run scenes (`scripts/video/`), 1440p; tighten & retime into `2:01` v4 cut with cleaned/de-muffled voiceover
 - [x] Upload final `2:01` demo video (`https://youtu.be/vMNA1mwclCs`), host 10-slide deck on GitHub Pages (`https://arshgill01.github.io/who-owes-what/`), and update README links
+- [x] Ship Whisper Hindustani Urdu→Hindi script recovery (`sie/cache.py`), bare-affirmation & Hindi/Urdu accept parsing (`agent/loop.py`), Round 2 pitch deck (`docs/round2_deck.html`), and `5:29` end-to-end walkthrough video (`https://youtu.be/z2mxQFJi-6c`)

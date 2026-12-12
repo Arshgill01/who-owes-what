@@ -309,3 +309,59 @@ def system_one(
     out = json.loads(path.read_text())
     out["cached"] = False
     return out
+
+
+_URDU_SCRIPT_RX = re.compile(r"[\u0600-\u06FF]")
+
+
+def _extract_credits(res: dict[str, Any]) -> float:
+    usage = res.get("usage") or {}
+    return float(usage.get("credits_charged") or (res.get("request") or {}).get("credits_debited") or 0.0)
+
+
+def transcribe_audio(
+    audio_path: Path,
+    *,
+    model: str = "openai/whisper-large-v3-turbo",
+) -> dict[str, Any]:
+    """Transcribe Indian trade audio via SIE Whisper, recovering Hindi when Hindustani is mis-scripted as Urdu.
+
+    Auto-detect preserves English, Gujarati, and Devanagari Hindi in one call (unconditionally forcing
+    language='hi' causes hallucination loops on English speech). When Whisper outputs Arabic/Urdu script
+    (U+0600..U+06FF) for spoken Hindustani, we retry with options={'language': 'hi'} to recover Devanagari
+    Hindi and numeric digits cleanly.
+    """
+    was_cached_1 = is_cached(model, {"audio": audio_path})
+    t0 = time.perf_counter()
+    res = extract(model, {"audio": audio_path})
+    ms_1 = round((time.perf_counter() - t0) * 1000)
+    transcript = str((res.get("data") or {}).get("text") or "").strip()
+    cr_1 = _extract_credits(res)
+    calls: list[dict[str, Any]] = [{"suffix": "", "latency_ms": ms_1, "credits": cr_1, "cached": was_cached_1}]
+    retried_hi = False
+
+    if transcript and _URDU_SCRIPT_RX.search(transcript):
+        try:
+            was_cached_2 = is_cached(model, {"audio": audio_path}, options={"language": "hi"})
+            t1 = time.perf_counter()
+            res_hi = extract(model, {"audio": audio_path}, options={"language": "hi"})
+            ms_2 = round((time.perf_counter() - t1) * 1000)
+            hi_text = str((res_hi.get("data") or {}).get("text") or "").strip()
+            cr_2 = _extract_credits(res_hi)
+            calls.append({"suffix": "_hi", "latency_ms": ms_2, "credits": cr_2, "cached": was_cached_2})
+            if hi_text and not _URDU_SCRIPT_RX.search(hi_text):
+                transcript = hi_text
+                res = res_hi
+                retried_hi = True
+        except Exception:
+            pass  # Demo-mode cache miss or transient retry failure: keep initial transcript
+
+    return {
+        "text": transcript,
+        "raw": res,
+        "latency_ms": sum(c["latency_ms"] for c in calls),
+        "credits": round(sum(c["credits"] for c in calls), 2),
+        "cached": all(c["cached"] for c in calls),
+        "retried_hi": retried_hi,
+        "calls": calls,
+    }

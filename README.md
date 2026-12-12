@@ -1,12 +1,12 @@
 # Who Owes What
 
 <p align="left">
-  <a href="https://youtu.be/vMNA1mwclCs"><img src="https://img.shields.io/badge/Demo_Video-2:01_Watch_Now-E5484D?style=flat-square&logo=youtube&logoColor=white" alt="Demo Video"></a>
+  <a href="https://youtu.be/z2mxQFJi-6c"><img src="https://img.shields.io/badge/Demo_Video-5:29_Full_Walkthrough-E5484D?style=flat-square&logo=youtube&logoColor=white" alt="Full Walkthrough Video"></a>
   <a href="https://arshgill01.github.io/who-owes-what/"><img src="https://img.shields.io/badge/Pitch_Deck-10_Slides_Live-F59E0B?style=flat-square&logo=googlechrome&logoColor=white" alt="Pitch Deck"></a>
   <a href="#superlinked-sie-integration-18-models-benchmarked"><img src="https://img.shields.io/badge/Superlinked_SIE-18_Models_Benchmarked-10B981?style=flat-square" alt="Superlinked SIE"></a>
   <a href="#all-10-real-delhi-commercial-court-decrees-20252026"><img src="https://img.shields.io/badge/Delhi_Court_Decrees-10%2F10_₹0_Diff-10B981?style=flat-square" alt="10/10 Court Decrees"></a>
   <a href="#verified-benchmarks"><img src="https://img.shields.io/badge/GST_OCR_Precision-100%25_(226%2F226)-3B82F6?style=flat-square" alt="100% OCR Precision"></a>
-  <a href="tests/"><img src="https://img.shields.io/badge/Pytest-197_Passing-10B981?style=flat-square" alt="197 Tests Passing"></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/Pytest-198_Passing-10B981?style=flat-square" alt="198 Tests Passing"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-6B7280?style=flat-square" alt="Apache-2.0"></a>
 </p>
 
@@ -17,7 +17,7 @@
 
 > Superlinked has permission to republish this project as an example.
 
-**Quick Links:** [▶ Watch 2:01 Demo Video](https://youtu.be/vMNA1mwclCs) · [Interactive Pitch Deck](https://arshgill01.github.io/who-owes-what/) · [10-Slide Deck (PDF)](https://arshgill01.github.io/who-owes-what/Who_Owes_What_Deck.pdf) · [SIE Findings (§1–§11)](docs/sie_findings.md) · [Commercial Court Rules (E1–E13)](data/real/evidence_rules.md) · [Architecture](docs/ARCHITECTURE.md)
+**Quick Links:** [▶ Watch 5:29 Full Walkthrough](https://youtu.be/z2mxQFJi-6c) · [2:01 Teaser](https://youtu.be/vMNA1mwclCs) · [Interactive Pitch Deck](https://arshgill01.github.io/who-owes-what/) · [10-Slide Deck (PDF)](https://arshgill01.github.io/who-owes-what/Who_Owes_What_Deck.pdf) · [SIE Findings (§1–§11)](docs/sie_findings.md) · [Commercial Court Rules (E1–E13)](data/real/evidence_rules.md) · [Architecture](docs/ARCHITECTURE.md)
 
 ---
 

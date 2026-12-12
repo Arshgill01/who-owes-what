@@ -146,8 +146,7 @@ def fetch_latest_reply(
     if media_type == "audio" and transcribe_voice:
         audio_path = _download_media(row["id"], chat_jid, api_url=api_url)
         if audio_path:
-            res = cache.extract(ASR, {"audio": audio_path})
-            text = (res.get("data") or {}).get("text", "").strip()
+            text = str(cache.transcribe_audio(audio_path, model=ASR).get("text") or "").strip()
             from_voice = True
 
     return {

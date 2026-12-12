@@ -1012,8 +1012,7 @@ class CaseStore:
     def _transcribe_path(self, path: str) -> str:
         if self.demo_mode:
             return ""
-        res = sie_cache.extract(ASR, {"audio": Path(path)})
-        return str((res.get("data") or {}).get("text", "")).strip()
+        return str(sie_cache.transcribe_audio(Path(path), model=ASR).get("text") or "").strip()
 
     def _ensure_ticker(self) -> None:
         if self._ticker and self._ticker.is_alive():
@@ -1655,14 +1654,16 @@ class CaseStore:
                 detail = "Transcribed via Whisper (Rule 5: voice numbers require document proof)"
                 if self.use_sie:
                     try:
-                        was_cached = sie_cache.is_cached(ASR, {"audio": audio_path})
-                        t0 = time.perf_counter()
-                        res = sie_cache.extract(ASR, {"audio": audio_path})
-                        ms = round((time.perf_counter() - t0) * 1000)
-                        transcript = ((res.get("data") or {}).get("text") or "").strip()
-                        usage = res.get("usage") or {}
-                        cr = float(usage.get("credits_charged") or (res.get("request") or {}).get("credits_debited") or 0.0)
-                        self._record_cost(endpoint="compose_asr", model=ASR, latency_ms=ms, credits=cr, cached=was_cached)
+                        asr_out = sie_cache.transcribe_audio(audio_path, model=ASR)
+                        transcript = asr_out["text"]
+                        for call in asr_out["calls"]:
+                            self._record_cost(
+                                endpoint=f"compose_asr{call['suffix']}",
+                                model=ASR,
+                                latency_ms=call["latency_ms"],
+                                credits=call["credits"],
+                                cached=call["cached"],
+                            )
                     except Exception as exc:
                         detail = f"Whisper unavailable: {exc}"
                 else:
@@ -1979,21 +1980,26 @@ class CaseStore:
                 "ticker": self.get_cost_ticker(),
             }
 
-        was_cached = sie_cache.is_cached(ASR, {"audio": audio_path})
-        t0 = time.perf_counter()
-        res = sie_cache.extract(ASR, {"audio": audio_path})
-        ms = round((time.perf_counter() - t0) * 1000)
-        transcript = ((res.get("data") or {}).get("text") or "").strip()
-        usage = res.get("usage") or {}
-        cr = float(usage.get("credits_charged") or (res.get("request") or {}).get("credits_debited") or 0.0)
-        cached = was_cached
-        self._record_cost(endpoint="mic_whisper", model=ASR, latency_ms=ms, credits=cr, cached=cached)
+        asr_out = sie_cache.transcribe_audio(audio_path, model=ASR)
+        transcript = asr_out["text"]
+        ms = asr_out["latency_ms"]
+        cr = asr_out["credits"]
+        cached = asr_out["cached"]
+        for call in asr_out["calls"]:
+            self._record_cost(
+                endpoint=f"mic_whisper{call['suffix']}",
+                model=ASR,
+                latency_ms=call["latency_ms"],
+                credits=call["credits"],
+                cached=call["cached"],
+            )
         return {
             "transcript": transcript,
             "model": ASR,
             "latency_ms": ms,
             "credits": cr,
             "cached": cached,
+            "retried_hi": asr_out["retried_hi"],
             "media_url": media_url,
             "rule_5_note": "Rule 5 active: voice transcript numbers are cross-checked against ledger invoices and never trusted alone.",
             "ticker": self.get_cost_ticker(),
